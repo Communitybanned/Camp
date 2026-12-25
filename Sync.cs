@@ -10,7 +10,7 @@ using System.Windows.Forms;
 using System.Text.RegularExpressions;
 
 partial class Camp {
- static readonly string[] parts={"mods","config","defaultconfigs","kubejs","scripts","resourcepacks","shaderpacks"};
+ static readonly string[] parts={"mods","config","defaultconfigs","kubejs","scripts","resourcepacks","shaderpacks","patchouli_books"};
  static byte[] RandomBytes(){
   byte[] b=new byte[32];using(var r=RandomNumberGenerator.Create())r.GetBytes(b);return b;
  }
@@ -172,11 +172,21 @@ partial class Camp {
   Directory.CreateDirectory(root+"/client/saves");Directory.CreateDirectory(root+"/client/mods");
   File.WriteAllText(root+"/client/saves/world","world");File.WriteAllText(root+"/client/mods/old.jar","old");
   Directory.CreateDirectory(root+"/src/mods");File.WriteAllText(root+"/src/mods/new.jar","new");
-  ZipFile.CreateFromDirectory(root+"/src",root+"/test.zip");
+  bool ru=Directory.Exists(".camp/source/overrides/patchouli_books")&&Directory.Exists(".camp/Riftborn-RU");
+  if(ru){
+   foreach(string part in new[]{"config","kubejs","patchouli_books"})CopyTree(".camp/source/overrides/"+part,root+"/src/"+part);
+   if(!ApplyRussian(root+"/src"))throw new Exception("Localization failed");
+  }
+  CopyPack(root+"/src",root+"/export");
+  ZipFile.CreateFromDirectory(root+"/export",root+"/test.zip");
   var key=RandomBytes();var host=new TcpListener(IPAddress.Loopback,0);host.Start();
   try{
    var send=Task.Run(()=>Serve(host.AcceptTcpClient(),root+"/test.zip",key));
    Receive(IPAddress.Loopback,((IPEndPoint)host.LocalEndpoint).Port,key,root);send.Wait();
+   if(ru)foreach(string file in Directory.GetFiles(".camp/Riftborn-RU","*",SearchOption.AllDirectories)){
+    var target=Path.Combine(root+"/client",file.Substring(".camp/Riftborn-RU".Length+1));
+    if(!File.ReadAllBytes(file).SequenceEqual(File.ReadAllBytes(target)))throw new Exception(target);
+   }
    if(File.Exists(root+"/client/mods/old.jar")||File.ReadAllText(root+"/client/mods/new.jar")!="new"||!File.Exists(root+"/client/saves/world")||!File.Exists(Directory.GetDirectories(root,"backup-*")[0]+"/mods/old.jar"))throw new Exception("sync failed");
   }finally{host.Stop();Directory.Delete(root,true);}
  }

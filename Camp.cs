@@ -38,10 +38,41 @@ partial class Camp : Form {
  }
  static void CopyPack(string root,string dest){
   if(!Directory.Exists(Path.Combine(root,"mods")))throw new Exception("Выбери папку сборки с каталогом mods и готовыми JAR.");
-  foreach(string part in new[]{"mods","config","defaultconfigs","kubejs","scripts","resourcepacks","shaderpacks"}){
+  foreach(string part in parts){
    string src=Path.Combine(root,part);
    if(Directory.Exists(src))CopyTree(src,Path.Combine(dest,part));
   }
+ }
+ static bool ApplyRussian(string dest){
+  if(!File.Exists(dest+"/patchouli_books/riftborn_codex/book.json"))return false;
+  // Validate every source before writing any translated files.
+  var pending=new System.Collections.Generic.Dictionary<string,string[]>();
+  using(var sha=System.Security.Cryptography.SHA256.Create())
+  using(var reader=new StreamReader(typeof(Camp).Assembly.GetManifestResourceStream("Riftborn.ru"))){
+   string line;
+   string[] lines=null;
+   while((line=reader.ReadLine())!=null){
+    if(line.StartsWith("@\t")){
+     var fields=line.Split('\t');
+     string file=Path.Combine(dest,fields[1]);
+     if(!File.Exists(file))return false;
+     byte[] bytes=File.ReadAllBytes(file);
+     string hash=BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","");
+     if(!hash.Equals(fields[3],StringComparison.OrdinalIgnoreCase))return false;
+     lines=System.Text.Encoding.UTF8.GetString(bytes).Split('\n');
+     if(lines.Length!=int.Parse(fields[4]))throw new InvalidDataException(fields[1]);
+     pending.Add(Path.Combine(dest,fields[2]),lines);
+    }else{
+     int tab=line.IndexOf('\t');
+     lines[int.Parse(line.Substring(0,tab))]=line.Substring(tab+1);
+    }
+   }
+  }
+  foreach(var entry in pending){
+   Directory.CreateDirectory(Path.GetDirectoryName(entry.Key));
+   File.WriteAllText(entry.Key,string.Join("\n",entry.Value),new System.Text.UTF8Encoding(false));
+  }
+  return true;
  }
  static void CopyTree(string src,string dst){
   if((File.GetAttributes(src)&FileAttributes.ReparsePoint)!=0)throw new Exception("Ссылки в сборке не поддерживаются.");
@@ -63,7 +94,10 @@ partial class Camp : Form {
   if(dialog.ShowDialog(this)!=DialogResult.OK)return;
   string n=name.Text.Trim(), path="Packs/"+n;
   if(!Regex.IsMatch(n,@"^[\p{L}\d_-][\p{L}\d _-]{0,39}$")||Directory.Exists(path))throw new Exception("Нужно новое имя до 40 символов. Допустимы буквы, цифры, пробел, дефис и подчёркивание.");
-  if(import)CopyPack(src,path+"/client");
+  if(import){
+   CopyPack(src,path+"/client");
+   if(ApplyRussian(path+"/client"))MessageBox.Show("Установлен перевод RIFTBORN 3.4.13. Выбери русский язык в игре и Forge 47.4.10.");
+  }
   Directory.CreateDirectory(path+"/client/mods");
   packs.Items.Add(n);packs.SelectedItem=n;side.Checked=false;
  }
@@ -79,7 +113,7 @@ partial class Camp : Form {
   FormBorderStyle=FormBorderStyle.FixedSingle; StartPosition=FormStartPosition.CenterScreen;
   Font=new Font("Segoe UI",10);BackColor=Color.FromArgb(19,28,38);ForeColor=Color.White;
   Title("CAMP   /   Сборки",24,18,18);
-  Place(new Label{Text="JAVA   1.20.1     •     FORGE   47.4.22"},510,30,270,24);
+  Place(new Label{Text="JAVA   1.20.1     •     FORGE"},510,30,270,24);
   packs.DropDownStyle=ComboBoxStyle.DropDownList;Place(packs,24,80,254,32);
   Btn("+ Создать",24,122,120,()=>Create(false));Btn("Из папки",152,122,126,()=>Create(true));
   Btn("Экспорт клиента в ZIP",24,171,254,Export);
@@ -138,6 +172,3 @@ partial class Camp : Form {
   Application.Run(new Camp());
  }
 }
-
-
-

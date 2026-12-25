@@ -1,4 +1,4 @@
-Camp • Minecraft Java 1.20.1 • Forge 47.4.22
+Camp • Minecraft Java 1.20.1 • Forge 47.4.10 для RIFTBORN 3.4.13
 
 Распакуй ZIP в отдельную папку Windows. Запусти Camp.exe.
 Подключись к той же сети Radmin VPN, что и владелец сборки.
@@ -11,7 +11,7 @@ Camp • Minecraft Java 1.20.1 • Forge 47.4.22
 Укажи эту папку в своём лаунчере как каталог игры. Кнопка открытия лаунчера рассчитана на TLauncher в %APPDATA%\.minecraft.
 Адрес игрового сервера получи отдельно от владельца. Сервер в этот ZIP не входит.
 
-При обновлении заменяются mods, config, defaultconfigs, scripts, kubejs, resourcepacks и shaderpacks.
+При обновлении заменяются mods, config, defaultconfigs, scripts, kubejs, resourcepacks, patchouli_books и shaderpacks.
 Прежние папки сохраняются в Packs\CampFriends\backup-* . Для отката закрой игру, перенеси текущие каталоги из списка в сторону и верни каталоги из нужной копии в client.
 Миры и options.txt остаются на месте. Каждое обновление загружает весь архив и создаёт копию.
 Принимай код только от проверенного владельца. Не публикуй его и не пересылай другим людям.
