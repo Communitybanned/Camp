@@ -9,7 +9,7 @@ using System.Text;
 using System.Security.Cryptography;
 
 partial class Camp {
- class Artifact {public string path {get;set;}}
+ class Artifact {public string url {get;set;} public string sha1 {get;set;} public string path {get;set;}}
  class Downloads {public Artifact artifact {get;set;}}
  class Library {public string name {get;set;} public Downloads downloads {get;set;}}
  class Arguments {public string[] jvm {get;set;} public string[] game {get;set;}}
@@ -61,9 +61,16 @@ partial class Camp {
   return Process.Start(start);
  }
  Process game;
- void LaunchGame(){
+ async void LaunchGame(){
+  try{
   if(game!=null&&!game.HasExited){status.Text="Minecraft уже запущен.";return;}
   var dir=Client;
+  string java=Existing(Path.Combine(mc,@"runtime\java-runtime-gamma\windows\java-runtime-gamma\bin\java.exe"));
+  if(NeedsRepair()){
+   if(MessageBox.Show(this,"Camp может добавить недостающие файлы Minecraft 1.20.1 и при необходимости запустить установщик Forge 47.4.10. Сборка и миры сохранятся. Продолжить?","Восстановление игры",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+   Enabled=false;
+   await System.Threading.Tasks.Task.Run(()=>RepairGame(java,msg=>BeginInvoke((Action)(()=>status.Text=msg))));
+  }
   game=RunClient(dir);
   status.Text="Minecraft запускается • "+packs.Text+" • Forge 47.4.10";
   var timer=new Timer{Interval=1500};
@@ -74,5 +81,6 @@ partial class Camp {
    }else if(game.MainWindowHandle!=IntPtr.Zero)status.Text="Minecraft запущен.";
   };
   timer.Start();
+  }catch(Exception ex){status.Text="Не удалось запустить игру.";MessageBox.Show(this,ex.GetBaseException().Message,"Camp");}finally{Enabled=true;}
  }
 }
