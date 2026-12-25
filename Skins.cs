@@ -110,7 +110,7 @@ partial class Camp {
   if(Directory.GetFiles(dir,"*CustomSkinLoader*.jar").Length>0)throw new IOException("CustomSkinLoader уже есть в этом профиле.");
   using(var web=new WebClient()){
    ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
-   web.Headers["User-Agent"]="Communitybanned/Camp/0.3.0";
+   web.Headers["User-Agent"]="Communitybanned/Camp/0.4.0";
    byte[] data=await web.DownloadDataTaskAsync("https://cdn.modrinth.com/data/idMHQ4n2/versions/MIqTJrm5/"+jar);
    using(var sha=SHA512.Create()){
     if(BitConverter.ToString(sha.ComputeHash(data)).Replace("-","").ToLowerInvariant()!="4b542f088a8b2ffc94c1e890895c344afd46fe94f089c46884007c02e4e4444906334b6c65e29412939e299fcd00b8b28b0166803a6269019bec20b6c0b53ca3")throw new IOException("Контрольная сумма мода не совпала.");
@@ -125,11 +125,11 @@ partial class Camp {
    var view=new Avatar();view.SetBounds(18,18,292,423);f.Controls.Add(view);
    var angle=new TrackBar{Minimum=-180,Maximum=180,Value=22,TickStyle=TickStyle.None};angle.SetBounds(25,449,277,36);f.Controls.Add(angle);
    angle.ValueChanged+=delegate{view.Angle=angle.Value;view.Invalidate();};
-   Action<string,int> label=(t,y)=>{var l=new Label{Text=t,ForeColor=mint};l.SetBounds(334,y,362,24);f.Controls.Add(l);};
+   Action<string,int> label=(t,y)=>{var l=new Label{Text=t,ForeColor=Color.Coral};l.SetBounds(334,y,362,24);f.Controls.Add(l);};
    label("Ник в игре",18);label("Гардероб   /   PNG 64 × 64",92);
    var nick=new TextBox{MaxLength=16};nick.SetBounds(334,45,177,30);f.Controls.Add(nick);
    var model=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList};model.Items.AddRange(new[]{"Steve • 4 px","Alex • 3 px"});model.SelectedIndex=0;model.SetBounds(522,44,174,30);f.Controls.Add(model);
-   var list=new ListBox{BackColor=Color.FromArgb(32,46,59),ForeColor=Color.White,BorderStyle=BorderStyle.None};list.SetBounds(334,120,362,118);f.Controls.Add(list);
+   var list=new ListBox{BackColor=tile,ForeColor=Color.White,BorderStyle=BorderStyle.None};list.SetBounds(334,120,362,118);f.Controls.Add(list);
    var info=new Label{Text="Закрой игру перед применением. Укажи тот же ник в игровом лаунчере."};info.SetBounds(334,433,362,76);f.Controls.Add(info);
    var hint=new Label{Text="Вращение модели",TextAlign=ContentAlignment.MiddleCenter};hint.SetBounds(18,477,292,22);f.Controls.Add(hint);
    Func<string> selected=()=>Path.Combine(closet,(string)list.SelectedItem+".png");
@@ -147,7 +147,7 @@ partial class Camp {
    bool busy=false;
    f.FormClosing+=delegate(object sender,FormClosingEventArgs e){e.Cancel=busy;};
    Action<string,int,int,int,Func<Task>> button=(text,x,y,width,work)=>{
-    var b=new Button{Text=text,FlatStyle=FlatStyle.Flat,BackColor=y==292?mint:Color.FromArgb(46,60,74),ForeColor=y==292?BackColor:Color.White};
+    var b=new Button{Text=text,FlatStyle=FlatStyle.Flat,BackColor=y==292?hot:tile,ForeColor=Color.White};
     b.FlatAppearance.BorderSize=0;b.SetBounds(x,y,width,39);f.Controls.Add(b);
     b.Click+=async delegate{try{busy=true;await work();}catch(Exception e){info.Text=e.GetBaseException().Message;}finally{busy=false;f.Enabled=true;}};
    };

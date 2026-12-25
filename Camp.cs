@@ -9,31 +9,19 @@ using System.Text.RegularExpressions;
 
 partial class Camp : Form {
  static string mc=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),".minecraft");
- static string server=Path.GetFullPath("Server");
+ string server {get{return Path.GetFullPath(packs.Text==Rift && File.Exists("Server/Riftborn/start-server.cmd")?"Server/Riftborn":"Server");}}
  ComboBox packs=new ComboBox();
  ListBox mods=new ListBox();
  CheckBox side=new CheckBox();
  Label count=new Label();
  string Client {get{return Path.GetFullPath("Packs/"+packs.Text+"/client");}}
  string Mods {get{return Path.Combine(side.Checked?server:Client,"mods");}}
- static Color mint=Color.FromArgb(112,232,180);
- void Place(Control c,int x,int y,int w,int h){
-  c.SetBounds(x,y,w,h); Controls.Add(c);
- }
- void Title(string t,int x,int y,int size){
-  Place(new Label{Text=t,Font=new Font("Segoe UI",size,FontStyle.Bold),ForeColor=mint},x,y,410,40);
- }
- void Btn(string t,int x,int y,int w,Action action,bool green=false){
-  var b=new Button{Text=t,FlatStyle=FlatStyle.Flat,BackColor=green?mint:Color.FromArgb(46,60,74),ForeColor=green?BackColor:Color.White,Cursor=Cursors.Hand};
-  b.FlatAppearance.BorderSize=0;
-  b.Click+=delegate{try{action();}catch(Exception e){MessageBox.Show(e.Message,"Camp");}finally{LoadMods();}};
-  Place(b,x,y,w,40);
- }
+
  void LoadMods(){
   if(packs.SelectedIndex<0)return;
   Directory.CreateDirectory(Mods);
   mods.Items.Clear();
-  mods.Items.AddRange(Directory.GetFiles(Mods,"*.jar").Select(f=>Path.GetFileName(f)).OrderBy(s=>s).ToArray());
+  mods.Items.AddRange(Directory.GetFiles(Mods,"*.jar").Select(f=>Path.GetFileName(f)).Where(m=>m.IndexOf(filter.Text,StringComparison.OrdinalIgnoreCase)>=0).OrderBy(s=>s).ToArray());
   count.Text=(side.Checked?"Сервер":"Клиент")+"   /   модов "+mods.Items.Count;
  }
  static void CopyPack(string root,string dest){
@@ -108,30 +96,35 @@ partial class Camp : Form {
   try{CopyPack(Client,tmp);ZipFile.CreateFromDirectory(tmp,save.FileName);}
   finally{if(Directory.Exists(tmp))Directory.Delete(tmp,true);}
  }
- Camp(){
-  Text="Camp   /   Minecraft Java"; ClientSize=new Size(800,660); MaximizeBox=false;
-  FormBorderStyle=FormBorderStyle.FixedSingle; StartPosition=FormStartPosition.CenterScreen;
-  Font=new Font("Segoe UI",10);BackColor=Color.FromArgb(19,28,38);ForeColor=Color.White;
-  Title("CAMP   /   Сборки",24,18,18);
-  Btn("Персонаж",592,17,183,Character,true);
-  packs.DropDownStyle=ComboBoxStyle.DropDownList;Place(packs,24,80,254,32);
-  Btn("+ Создать",24,122,120,()=>Create(false));Btn("Из папки",152,122,126,()=>Create(true));
-  Btn("Экспорт клиента в ZIP",24,171,254,Export);
-  Btn("Папка клиента",24,220,254,()=>Process.Start(Client));
-  Btn("Открыть лаунчер",24,269,254,()=>{
+ Camp(){SetupUi();}
+ void LaunchGame(){
    Clipboard.SetText(Client);
-   MessageBox.Show("Путь к сборке скопирован. Укажи его как папку игры и выбери Forge 1.20.1. Для возврата сохрани прежний путь.");
+   MessageBox.Show("Путь скопирован. Укажи его как папку игры. Для RIFTBORN выбери 1.20.1-forge-47.4.10. Сохрани прежний путь для возврата.");
    if(File.Exists(Path.Combine(mc,"TLauncher.exe")))Process.Start(Path.Combine(mc,"TLauncher.exe"));
-  },true);
-  if(File.Exists(server+"/start-server.cmd")){
-  Title("Общий сервер",24,331,14);
-    var vpn=new CheckBox{Text="Играть через Radmin VPN"};
-  Place(vpn,24,369,260,26);
-  Btn("Папка сервера",24,402,254,()=>Process.Start(server));
-  Btn("Запустить сервер",24,452,254,()=>{
-   if(!File.ReadAllLines(server+"/eula.txt").Contains("eula=true")){
-    MessageBox.Show("Сначала прочитай условия по ссылке в eula.txt. Если согласен, измени eula=false на eula=true и сохрани файл.");
-    Process.Start("notepad.exe",Path.Combine(server,"eula.txt").Insert(0,"\"")+"\"");return;
+ }
+ static readonly Regex EulaLine=new Regex(@"^\s*eula\s*[:=]\s*(.*?)\s*$");
+ static bool Accepted(string path){
+  if(!File.Exists(path))return false;
+  var last=File.ReadLines(path).Select(line=>EulaLine.Match(line)).LastOrDefault(m=>m.Success);
+  return last!=null && last.Groups[1].Value.Equals("true",StringComparison.OrdinalIgnoreCase);
+ }
+ static void SaveAcceptance(string path){
+  var encoding=System.Text.Encoding.GetEncoding(28591);
+  var lines=File.Exists(path)?File.ReadAllLines(path,encoding):new string[0];
+  string tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+  try{
+   File.WriteAllLines(tmp,lines.Where(l=>!EulaLine.IsMatch(l)).Concat(new[]{"eula=true"}).ToArray(),encoding);
+   if(File.Exists(path))File.Replace(tmp,path,null);
+   else File.Move(tmp,path);
+  }finally{if(File.Exists(tmp))File.Delete(tmp);}
+ }
+ void StartServer(){
+   string path=Path.Combine(server,"eula.txt");
+   if(!Accepted(path)){
+    // A normal launch click must never accept a reset or different server's EULA.
+    if(acceptFor!=path){RefreshHome();return;}
+    SaveAcceptance(path);
+    RefreshHome();
    }
    string ip="127.0.0.1";
    if(vpn.Checked){
@@ -145,30 +138,17 @@ partial class Camp : Form {
    var lines=File.ReadAllLines(file,System.Text.Encoding.GetEncoding(28591)).Where(l=>!Regex.IsMatch(l,@"^\s*(server-ip|server-port|online-mode|enforce-secure-profile)\s*[:=]"));
    File.WriteAllLines(file,lines.Concat(new[]{"server-ip="+ip,"server-port=25565","online-mode=false","enforce-secure-profile=false"}).ToArray(),System.Text.Encoding.GetEncoding(28591));
    Process.Start(new ProcessStartInfo("cmd.exe","/d /k start-server.cmd"){WorkingDirectory=server,UseShellExecute=true,WindowStyle=ProcessWindowStyle.Normal});
-  },true);
-  side.Text="Показывать и менять моды общего сервера";Place(side,310,74,465,32);
-  }else{
-   Title("Подключение",24,331,14);
-   Place(new Label{Text="1. Подключись к Radmin VPN.\n2. Вставь код от друга внизу.\n3. Обнови CampFriends.\n4. Выбери папку клиента в своём лаунчере."},24,376,258,128);
-  }
-  Place(count,310,118,460,26);
-  mods.BackColor=Color.FromArgb(28,40,52);mods.ForeColor=ForeColor;mods.BorderStyle=BorderStyle.None;mods.HorizontalScrollbar=true;
-  Place(mods,310,148,465,288);
-  Btn("+ Добавить JAR",310,452,175,()=>{
+ }
+ void AddMods(){
    var d=new OpenFileDialog{Multiselect=true,Filter="Моды|*.jar",InitialDirectory=mc+@"/mods"};
    if(d.ShowDialog()==DialogResult.OK)foreach(string f in d.FileNames)File.Copy(f,Path.Combine(Mods,Path.GetFileName(f)));
-  },true);
-  Btn("Папка mods",495,452,145,()=>Process.Start(Mods));
-  Btn("Обновить",650,452,125,LoadMods);
-  side.CheckedChanged+=delegate{LoadMods();};packs.SelectedIndexChanged+=delegate{LoadMods();};
-  Directory.CreateDirectory("Packs/Survival/client/mods");
-  foreach(string p in Directory.GetDirectories("Packs"))if(Directory.Exists(p+"/client/mods"))packs.Items.Add(Path.GetFileName(p));
-  packs.SelectedIndex=0; if(packs.Items.Contains("CampFriends")&&File.Exists(".camp/friend"))packs.SelectedItem="CampFriends"; SyncPanel();
+  LoadMods();RefreshHome();
  }
  [STAThread] static void Main(string[] args){
   Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
   Application.EnableVisualStyles();
-  if(args.Contains("--sync-test")){try{TestSync();}catch(Exception e){File.WriteAllText("test-error.log",e.ToString());Environment.Exit(1);}return;} if(args.Contains("--test")){using(var c=new Camp()){c.side.Checked=true;c.LoadMods();}return;}
+  if(args.Contains("--install-rift")){try{SetupRift(m=>{});}catch(Exception e){File.WriteAllText(".camp/setup-error.log",e.ToString());Environment.Exit(1);}return;}
+  if(args.Contains("--sync-test")){try{TestSync();}catch(Exception e){File.WriteAllText("test-error.log",e.ToString());Environment.Exit(1);}return;} if(args.Contains("--ui-test")){using(var c=new Camp()){Directory.CreateDirectory(".camp");c.Show();if(c.packs.Items.Contains(Rift)){c.packs.SelectedItem="Survival";if(c.packs.Text!="Survival")Environment.Exit(4);c.packs.SelectedItem=Rift;c.filter.Text="ars_nouveau";if(c.mods.Items.Count!=Directory.GetFiles(c.Mods,"*ars_nouveau*.jar").Length)Environment.Exit(5);c.filter.Text="";}foreach(int i in new[]{0,1,2,3,4}){c.Navigate(i);Application.DoEvents();using(var b=new Bitmap(c.Width,c.Height)){c.DrawToBitmap(b,c.ClientRectangle);b.Save(".camp/ui"+i+".png");}}}return;} if(args.Contains("--test")){using(var c=new Camp()){c.side.Checked=true;c.LoadMods();}return;}
   Application.Run(new Camp());
  }
 }

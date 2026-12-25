@@ -92,6 +92,13 @@ partial class Camp {
  }
  TcpListener listener;
  string snapshot;
+ string activeInvite;
+ Button copyInvite;
+ void CopyInvite(){
+  if(listener==null||string.IsNullOrEmpty(activeInvite))return;
+  Clipboard.SetText(activeInvite);
+  status.Text="Код скопирован. Отправь его друзьям лично и оставь Camp открытым.";
+ }
  Label status=new Label();
  TextBox code=new TextBox();
  const int Port=25576;
@@ -110,6 +117,8 @@ partial class Camp {
   }
  }
  void StopShare(){
+  activeInvite=null;
+  copyInvite.Enabled=false;
   if(listener!=null){listener.Stop();listener=null;}
   if(snapshot!=null){try{File.Delete(snapshot);}catch(IOException){}snapshot=null;}
   status.Text="Раздача остановлена";
@@ -130,9 +139,14 @@ partial class Camp {
    byte[] key=File.ReadAllBytes(path);
    listener=new TcpListener(ip,Port);listener.Start();
    var running=Listen(listener,snapshot,key,src);
-   string invite=ip+"#"+Convert.ToBase64String(key);
-   code.Text=invite;Clipboard.SetText(invite);
-   status.Text="Раздаётся «"+packs.Text+"». Код скопирован. Оставь Camp открытым.";
+   activeInvite=ip+"#"+Convert.ToBase64String(key);
+   copyInvite.Enabled=true;
+   try{
+    CopyInvite();
+    status.Text="Раздаётся «"+packs.Text+"». Код скопирован. Оставь Camp открытым.";
+   }catch(System.Runtime.InteropServices.ExternalException){
+    status.Text="Раздача запущена. Буфер обмена занят, нажми «Скопировать код» ещё раз.";
+   }
   }catch(Exception e){StopShare();MessageBox.Show(e.GetBaseException().Message);}
   finally{Enabled=true;}
  }
@@ -151,23 +165,10 @@ partial class Camp {
    await Task.Run(()=>Receive(ip,Port,Convert.FromBase64String(fields[1]),group));
    Directory.CreateDirectory(".camp");File.WriteAllText(".camp/friend",invite);
    if(!packs.Items.Contains("CampFriends"))packs.Items.Add("CampFriends");
-   packs.SelectedItem="CampFriends";side.Checked=false;LoadMods();
+   packs.SelectedItem="CampFriends";side.Checked=false;LoadMods();RefreshHome();
    status.Text="CampFriends обновлён. Предыдущие файлы сохранены в папке профиля.";
   }catch(Exception e){status.Text="Ошибка обновления";MessageBox.Show(e.GetBaseException().Message);}
   finally{Enabled=true;}
- }
- void SyncPanel(){
-  Title("Сборка для друзей",24,517,14);
-  code.UseSystemPasswordChar=true;
-  if(File.Exists(".camp/friend"))code.Text=File.ReadAllText(".camp/friend");
-  Place(code,310,520,465,30);
-  Btn("Опубликовать",24,562,150,Publish,true);
-  Btn("Остановить",182,562,118,StopShare);
-  Btn("Вставить код",310,562,155,()=>code.Text=Clipboard.GetText());
-  Btn("Обновить CampFriends",475,562,300,DownloadPack,true);
-  status.Text="Владелец публикует сборку. Друзья вставляют код и обновляют CampFriends.";
-  Place(status,24,616,750,36);
-  FormClosing+=delegate(object sender,FormClosingEventArgs e){if(!Enabled)e.Cancel=true;else StopShare();};
  }
  static void TestSync(){
   string root=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
