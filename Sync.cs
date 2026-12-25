@@ -26,11 +26,13 @@ partial class Camp {
   int diff=0;for(int i=0;i<32;i++)diff|=a[i]^b[i];
   if(diff!=0)throw new IOException("Неверный код или повреждённая сборка.");
  }
- static void Serve(TcpClient c,string file,byte[] key){
+ static void Serve(TcpClient c,string file,byte[] key,string client){
   using(c){
    c.SendTimeout=c.ReceiveTimeout=30000;
    var s=c.GetStream();var nonce=RandomBytes();s.Write(nonce,0,32);
-   Check(Read32(s),Sign(key,nonce));
+   var proof=Read32(s);
+   if(proof.SequenceEqual(Sign(key,nonce.Concat(new byte[]{1}).ToArray()))){SkinServer(s,client,nonce,key);return;}
+   Check(proof,Sign(key,nonce));
    var challenge=Read32(s);
    using(var f=File.OpenRead(file))using(var h=SHA256.Create()){
     var tag=Sign(key,challenge.Concat(h.ComputeHash(f)).ToArray());
@@ -99,11 +101,11 @@ partial class Camp {
   if(net==null)throw new IOException("Включи Radmin VPN.");
   return net.GetIPProperties().UnicastAddresses.Select(a=>a.Address).First(a=>a.AddressFamily==AddressFamily.InterNetwork);
  }
- async Task Listen(TcpListener host,string file,byte[] key){
+ async Task Listen(TcpListener host,string file,byte[] key,string client){
   while(listener==host){
    try{
     var c=await host.AcceptTcpClientAsync();
-    await Task.Run(()=>Serve(c,file,key));
+    await Task.Run(()=>Serve(c,file,key,client));
    }catch(Exception e){if(listener==host)status.Text=e.GetBaseException().Message;}
   }
  }
@@ -127,7 +129,7 @@ partial class Camp {
    if(!File.Exists(path))File.WriteAllBytes(path,RandomBytes());
    byte[] key=File.ReadAllBytes(path);
    listener=new TcpListener(ip,Port);listener.Start();
-   var running=Listen(listener,snapshot,key);
+   var running=Listen(listener,snapshot,key,src);
    string invite=ip+"#"+Convert.ToBase64String(key);
    code.Text=invite;Clipboard.SetText(invite);
    status.Text="Раздаётся «"+packs.Text+"». Код скопирован. Оставь Camp открытым.";
@@ -181,8 +183,8 @@ partial class Camp {
   ZipFile.CreateFromDirectory(root+"/export",root+"/test.zip");
   var key=RandomBytes();var host=new TcpListener(IPAddress.Loopback,0);host.Start();
   try{
-   var send=Task.Run(()=>Serve(host.AcceptTcpClient(),root+"/test.zip",key));
-   Receive(IPAddress.Loopback,((IPEndPoint)host.LocalEndpoint).Port,key,root);send.Wait();
+   var send=Task.Run(()=>Serve(host.AcceptTcpClient(),root+"/test.zip",key,root+"/src"));
+   Receive(IPAddress.Loopback,((IPEndPoint)host.LocalEndpoint).Port,key,root);send.Wait();TestSkins(root,host,key);
    if(ru)foreach(string file in Directory.GetFiles(".camp/Riftborn-RU","*",SearchOption.AllDirectories)){
     var target=Path.Combine(root+"/client",file.Substring(".camp/Riftborn-RU".Length+1));
     if(!File.ReadAllBytes(file).SequenceEqual(File.ReadAllBytes(target)))throw new Exception(target);

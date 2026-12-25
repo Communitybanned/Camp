@@ -113,7 +113,7 @@ partial class Camp : Form {
   FormBorderStyle=FormBorderStyle.FixedSingle; StartPosition=FormStartPosition.CenterScreen;
   Font=new Font("Segoe UI",10);BackColor=Color.FromArgb(19,28,38);ForeColor=Color.White;
   Title("CAMP   /   Сборки",24,18,18);
-  Place(new Label{Text="JAVA   1.20.1     •     FORGE"},510,30,270,24);
+  Btn("Персонаж",592,17,183,Character,true);
   packs.DropDownStyle=ComboBoxStyle.DropDownList;Place(packs,24,80,254,32);
   Btn("+ Создать",24,122,120,()=>Create(false));Btn("Из папки",152,122,126,()=>Create(true));
   Btn("Экспорт клиента в ZIP",24,171,254,Export);
