@@ -1,0 +1,6 @@
+Packs/
+Server/
+*.exe
+.camp/
+test-error.log
+CampFriends.zip
