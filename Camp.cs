@@ -123,6 +123,7 @@ partial class Camp : Form {
     RefreshHome();
    }
    string folder=server;
+   using(WorldGuard(folder)){}
    Enabled=false;
    status.Text="Проверка модов сервера…";
    await System.Threading.Tasks.Task.Run(()=>PatchRift(folder));

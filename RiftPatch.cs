@@ -22,6 +22,7 @@ partial class Camp {
    }
    if(!Matches(dest,PacketHash))throw new IOException("Не удалось проверить Packet Fixer.");
   }
+  EnsureSkinLink(root);
   string script=Path.Combine(root,"kubejs/server_scripts/01_first_awaken.js");
   if(!File.Exists(script))return;
   string original=File.ReadAllText(script);

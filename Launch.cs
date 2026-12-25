@@ -48,6 +48,7 @@ partial class Camp {
   }
   cp.Add(Existing(Path.Combine(mc,@"versions\1.20.1\1.20.1.jar")));
   var args=new List<string>{"-Xms1G","-Xmx8G","-Djava.library.path="+Path.Combine(mc,"versions","1.20.1","natives")};
+  PrepareSkin(dir,nick);
   Localize(dir);
   if(Directory.GetFiles(Path.Combine(dir,"mods"),"Essential_*.jar").Length>0){
    string language=Path.GetFullPath(".camp/language-050.jar");

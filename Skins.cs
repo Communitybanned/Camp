@@ -130,7 +130,7 @@ partial class Camp {
    var nick=new TextBox{MaxLength=16};nick.SetBounds(334,45,177,30);f.Controls.Add(nick);
    var model=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList};model.Items.AddRange(new[]{"Steve • 4 px","Alex • 3 px"});model.SelectedIndex=0;model.SetBounds(522,44,174,30);f.Controls.Add(model);
    var list=new ListBox{BackColor=tile,ForeColor=Color.White,BorderStyle=BorderStyle.None};list.SetBounds(334,120,362,118);f.Controls.Add(list);
-   var info=new Label{Text="Закрой игру перед применением. Укажи тот же ник в игровом лаунчере."};info.SetBounds(334,433,362,76);f.Controls.Add(info);
+   var info=new Label{Text="В RIFTBORN скин передаётся при входе на сервер Camp. После смены перезапусти игру."};info.SetBounds(334,433,362,76);f.Controls.Add(info);
    var hint=new Label{Text="Вращение модели",TextAlign=ContentAlignment.MiddleCenter};hint.SetBounds(18,477,292,22);f.Controls.Add(hint);
    Func<string> selected=()=>Path.Combine(closet,(string)list.SelectedItem+".png");
    list.SelectedIndexChanged+=delegate{
@@ -169,8 +169,8 @@ partial class Camp {
     if(view.Slim)File.WriteAllText(selected()+".slim","1");else if(File.Exists(selected()+".slim"))File.Delete(selected()+".slim");
     return body;
    };
-   button("Применить в профиле",334,292,362,()=>{apply();info.Text=Directory.GetFiles(Path.Combine(client,"mods"),"*CustomSkinLoader*.jar").Any()?"Сохранено. Перезапусти игру в этом профиле.":"Сохранено. Для отображения установи мод.";return Task.FromResult(0);});
-   button("Обменяться скинами с друзьями",334,341,362,async ()=>{
+   button("Применить в профиле",334,292,362,()=>{apply();info.Text=Directory.GetFiles(Path.Combine(client,"mods"),"*CustomSkinLoader*.jar").Any()?"Сохранено. Перезапусти игру в этом профиле.":"Сохранено. В RIFTBORN войди на сервер Camp. Для других сборок установи мод.";return Task.FromResult(0);});
+   button("Ручной обмен по коду сборки",334,341,362,async ()=>{
     if(listener!=null)throw new IOException("Владельцу достаточно применить скин в раздаваемом профиле. Друзья нажимают обмен у себя.");
     if(packs.Text!="CampFriends"||!File.Exists(".camp/friend"))throw new IOException("Сначала получи сборку CampFriends от владельца.");
     var fields=File.ReadAllText(".camp/friend").Split('#');
@@ -178,7 +178,15 @@ partial class Camp {
     int count=await Task.Run(()=>Exchange(client,IPAddress.Parse(fields[0]),Port,Convert.FromBase64String(fields[1]),body));
     info.Text="Получено скинов: "+count+". Перезапусти игру. Для новых скинов повтори обмен.";
    });
-   label("Обмен отправит ник и выбранный скин.",394);
+   var privacy=Path.Combine(client,".camp-skin-private");
+   var auto=new CheckBox{Text="Показывать скин на серверах Camp",Checked=!File.Exists(privacy),ForeColor=Color.White};
+   auto.SetBounds(334,389,371,36);f.Controls.Add(auto);
+   auto.CheckedChanged+=delegate{
+    try{
+     if(auto.Checked)File.Delete(privacy);else File.WriteAllText(privacy,"private");
+     info.Text="Настройка вступит в силу после перезапуска игры.";
+    }catch(Exception e){info.Text=e.Message;}
+   };
    f.ShowDialog(this);if(view.Skin!=null)view.Skin.Dispose();
   }
  }

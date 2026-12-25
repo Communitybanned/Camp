@@ -65,7 +65,7 @@ partial class Camp {
   string shaders=Path.Combine(Client,"shaderpacks");
   shaderTotal.Text=Directory.Exists(shaders)?Directory.GetFiles(shaders,"*.zip").Length.ToString():"0";
   bool ready=File.Exists(server+"/start-server.cmd");
-  launchServer.Enabled=serverFolder.Enabled=ready;
+  launchServer.Enabled=serverFolder.Enabled=worldButton.Enabled=ready;
   string eula=Path.Combine(server,"eula.txt");
   acceptFor=ready&&!Accepted(eula)?eula:null;
   launchServer.Text=acceptFor==null?"Запустить сервер":"Принимаю EULA и запускаю";
@@ -73,6 +73,7 @@ partial class Camp {
    ?"Прочитай соглашение Minecraft. Если согласен, нажми «Принимаю EULA и запускаю».\nCamp сохранит твой выбор для этого сервера."
    :"EULA принята для этого сервера. Для остановки введи stop в консоли сервера.";
   serverInfo.Text=ready?(r?"RIFTBORN RU   /   Forge 47.4.10":"Общий сервер   /   Forge 47.4.22"):"На этом ПК нет файлов сервера";
+  if(ready && File.Exists(server+"/server.properties"))serverInfo.Text+="   /   "+WorldName(server);
   if(current==1){
    while(packList.Controls.Count>0)packList.Controls[0].Dispose();
    int y=0;
@@ -162,6 +163,7 @@ partial class Camp {
   vpn.Text="Играть через Radmin VPN";Put(card,vpn,30,121,480,36);
   launchServer=Tap(card,"Запустить сервер",27,181,269,47,StartServer,true);
   serverFolder=Tap(card,"Папка сервера",318,181,180,47,()=>Process.Start(server));
+  worldButton=Tap(card,"Управление мирами",510,181,238,47,Worlds);
   eulaStatus=Txt(host,"",1,350,770,67,11,muted);
   Tap(host,"Прочитать EULA  ↗",1,430,200,44,()=>Process.Start(new ProcessStartInfo("https://aka.ms/MinecraftEULA"){UseShellExecute=true}));
   var friends=screens[4];
