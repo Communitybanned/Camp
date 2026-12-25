@@ -1,0 +1,134 @@
+Allow emote sounds	Звуки эмоций
+Select who you can hear emote sounds from.	Выбери, чьи звуки эмоций слышать.
+Play emotes in third person view	Эмоции от третьего лица
+Emotes will be shown in third-person view. You can still toggle between front and back view.	Во время эмоции камера переключается на вид от третьего лица. Можно менять вид спереди и сзади.
+Emote preview	Предпросмотр эмоций
+When playing emotes, show a model of your character performing the emote in the upper left corner of the screen.	Показывать модель персонажа в левом верхнем углу во время эмоции.
+Emotes	Эмоции
+Better express yourself with emotes.	Выражай настроение с помощью эмоций.
+Share game activity with friends	Показывать друзьям, где я играю
+Displays the server or world you are currently playing on to your friends.	Друзья увидят сервер или мир, в котором ты играешь.
+Hide your cosmetics	Скрыть свои украшения
+Hide your equipped cosmetics for everyone.	Скрыть надетые украшения от всех игроков.
+Hide cosmetic particles in first person	Скрыть частицы от первого лица
+Appear offline	Невидимка
+Hide particle effects coming from your equipped cosmetics in first person.	Скрыть частицы украшений при игре от первого лица.
+Hides your online and activity status.	Скрыть статус в сети и текущую активность.
+Cosmetics & armor visibility on me	Моя броня и украшения
+Cosmetics and armor may conflict with each other on your player. This setting does not affect what other players see.	Броня может перекрывать украшения. Настройка влияет только на то, что видишь ты.
+Cosmetics & armor visibility on others	Броня и украшения других игроков
+Cosmetics and armor may conflict with each other on other players. This setting does not affect what other players see.	У других игроков броня может перекрывать украшения. Настройка действует только для тебя.
+Share activity status on Discord	Показывать активность в Discord
+Hide cosmetics in inventory	Скрыть украшения в инвентаре
+Display Essential as your current activity on Discord.	Показывать Essential как текущую активность в Discord.
+Hides your equipped cosmetics on the player preview inside your inventory.	Скрывать украшения на модели персонажа в инвентаре.
+Hide cosmetics on server skins	Скрыть украшения на серверных скинах
+Share last online time with friends	Показывать время последнего входа
+Displays the last time you were online to your friends.	Друзья увидят, когда ты в последний раз был в сети.
+Cosmetics	Украшения
+Friend request permission	Кто может добавлять меня в друзья
+Enhance your Minecraft character with cosmetics.	Меняй внешний вид персонажа с помощью украшений.
+Determines who can send you a friend request on Essential.	Кто может отправлять тебе заявки в друзья в Essential.
+Everyone	Все
+Friends of friends	Друзья друзей
+Nobody	Никто
+Chat filter	Фильтр чата
+Prevents inappropriate or offensive language from appearing in chat	Скрывать оскорбления и неприемлемые выражения в чате.
+Collect optional telemetry data	Отправлять дополнительные данные
+Give Essential permission to collect additional telemetry data to help improve your experience.	Разрешить Essential собирать дополнительную телеметрию для улучшения мода.
+Terms of Service and Privacy Policy	Условия использования и политика конфиденциальности
+Deny the Essential terms of service and privacy policy. Warning! This will prevent the use of Essential features.	Отказаться от условий использования и политики конфиденциальности Essential. Функции Essential станут недоступны.
+Deny TOS & PP	Отказаться от условий
+Essential menu layout	Расположение кнопок Essential
+Choose the layout of the Essential buttons on the main and pause menu.	Выбери расположение кнопок Essential в главном меню и меню паузы.
+Use Minecraft button texture	Использовать текстуру кнопок Minecraft
+Darken Minecraft button texture	Затемнять текстуру кнопок Minecraft
+Session	Сеанс
+Tints Essential main and pause menu buttons darker to increase read-ability.	Затемнить кнопки Essential в главном меню и меню паузы для лучшей читаемости.
+Date & Time	Дата и время
+Nameplate in third-person	Ник от третьего лица
+Shows your own nameplate when in third-person perspective.	Показывать свой ник при игре от третьего лица.
+Activity Sharing	Видимость активности
+Essential icon on nameplates	Значок Essential рядом с ником
+Friend Requests	Заявки в друзья
+Essential icon in tab-list	Значок Essential в списке игроков
+Shows the Essential icon on Essential players in the tab-list.	Отмечать пользователей Essential в списке игроков.
+Windowed fullscreen	На весь экран без рамки
+Chat Safety	Безопасность чата
+Enables windowed fullscreen, allowing focusing on other windows.	Окно без рамки на весь экран позволяет переключаться между приложениями.
+Enlarge social menu chat metadata	Увеличить служебные подписи в чате
+Main & Pause Menu	Главное меню и пауза
+Nameplates	Ники игроков
+Tab-list	Список игроков
+Fullscreen	Полный экран
+Accessibility	Доступность
+Warnings	Предупреждения
+Friend online alert	Друг в сети
+Receive a notification when a friend comes online.	Уведомлять, когда друг появляется в сети.
+Direct message notifications	Личные сообщения
+Screenshots	Снимки экрана
+Receive a notification when you get a direct message in Essential chat.	Уведомлять о личных сообщениях в чате Essential.
+Group message notifications	Групповые сообщения
+Receive a notification when you get a group message in Essential chat.	Уведомлять о сообщениях в групповых чатах Essential.
+Zoom	Приближение
+Message received sound	Звук сообщения
+Plays a sound when receiving a message.	Воспроизводить звук при получении сообщения.
+Essential update notifications	Обновления Essential
+General	Общие
+Displays a notification modal after Essential has been updated.	Показывать уведомление после обновления Essential.
+Notifications	Уведомления
+Notifications appear in the bottom right corner.	Уведомления появляются в правом нижнем углу.
+Privacy & Data	Личные данные
+Friends	Друзья
+Link opening warning	Открытие ссылок
+Show a confirmation modal before opening any third-party link.	Спрашивать подтверждение перед переходом на сторонний сайт.
+World hosting IP visibility warning	Видимость IP при открытии мира
+Appearance	Внешний вид
+Show an IP warning modal when hosting a world.	Предупреждать о видимости IP при открытии мира для других игроков.
+Quality of Life	Удобство игры
+Screenshot preview	Предпросмотр снимка
+Shows a screenshot preview with quick-actions on capture.	Показывать снимок с кнопками быстрых действий.
+Select an action for the top left screenshot quick-action slot.	Действие верхней левой кнопки снимка.
+Select an action for the top right screenshot quick-action slot.	Действие верхней правой кнопки снимка.
+Select an action for the bottom left screenshot quick-action slot.	Действие нижней левой кнопки снимка.
+Select an action for the bottom right screenshot quick-action slot.	Действие нижней правой кнопки снимка.
+Post screenshot action	После снимка
+Automatically trigger an action after taking a screenshot.	Автоматическое действие после создания снимка.
+Screenshot preview duration	Время показа снимка
+Control for how long the screenshot preview will be shown.	Как долго будет виден предпросмотр снимка.
+Screenshot sounds	Звук снимка
+Plays a capture sound when taking a screenshot.	Воспроизводить звук при создании снимка.
+Essential Settings	Настройки Essential
+Screenshot message	Сообщение о снимке
+Essential adds features that make playing Minecraft easier.	Essential добавляет функции, которые делают игру в Minecraft удобнее.
+Shows the vanilla screenshot capture message in in-game chat.	Показывать стандартное сообщение Minecraft о снимке в игровом чате.
+Smooth zoomed camera	Плавная камера при приближении
+Enables smooth camera while zooming.	Включить плавное движение камеры при приближении.
+Automatic Essential updates	Автообновление Essential
+Downloads and installs new Essential updates on launch, when available.	При запуске скачивать и устанавливать доступные обновления Essential.
+Smooth zooming	Плавное приближение
+Uses a smooth animation when zooming in and out.	Сглаживать приближение и отдаление камеры.
+Automatically refresh session	Автоматически обновлять сеанс
+Toggle to zoom	Приближение по нажатию
+Press the zoom key to toggle zoom, rather than hold.	Нажми клавишу приближения один раз вместо удерживания.
+Timestamps format	Формат времени
+Choose between using 12 or 24 hour time for dates/timestamps in Essential menus.	Выбери 12- или 24-часовой формат времени в меню Essential.
+An unexpected error occurred. Please try again.	Непредвиденная ошибка. Попробуй ещё раз.
+Essential Network Error	Ошибка сети Essential
+Unable to establish connection with the Essential Network.	Не удалось подключиться к сети Essential.
+Failed to toggle cosmetic visibility. Please try again.	Не удалось изменить видимость украшений. Повтори попытку.
+Error	Ошибка
+You cannot disable Essential while hosting a world.	Нельзя отключить Essential во время совместной игры в твоём мире.
+Update Available!	Доступно обновление!
+Community & Chat Rules	Правила сообщества и чата
+Changelog	Что нового
+Open Minecraft Folder	Папка Minecraft
+Update	Обновить
+Website	Сайт
+Privacy Policy	Конфиденциальность
+Terms of Service	Условия использования
+Search	Поиск
+Search...	Поиск…
+Automatically refreshes your Minecraft session when it’s expired, upon connecting to a server.	Обновлять истёкший сеанс Minecraft при подключении к серверу.
+12 Hour	12 часов
+24 Hour	24 часа

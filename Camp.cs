@@ -97,11 +97,6 @@ partial class Camp : Form {
   finally{if(Directory.Exists(tmp))Directory.Delete(tmp,true);}
  }
  Camp(){SetupUi();}
- void LaunchGame(){
-   Clipboard.SetText(Client);
-   MessageBox.Show("Путь скопирован. Укажи его как папку игры. Для RIFTBORN выбери 1.20.1-forge-47.4.10. Сохрани прежний путь для возврата.");
-   if(File.Exists(Path.Combine(mc,"TLauncher.exe")))Process.Start(Path.Combine(mc,"TLauncher.exe"));
- }
  static readonly Regex EulaLine=new Regex(@"^\s*eula\s*[:=]\s*(.*?)\s*$");
  static bool Accepted(string path){
   if(!File.Exists(path))return false;
@@ -126,6 +121,7 @@ partial class Camp : Form {
     SaveAcceptance(path);
     RefreshHome();
    }
+   Localize(server);
    string ip="127.0.0.1";
    if(vpn.Checked){
     var net=System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(i=>i.Name=="Radmin VPN" && i.OperationalStatus==System.Net.NetworkInformation.OperationalStatus.Up);
@@ -147,8 +143,9 @@ partial class Camp : Form {
  [STAThread] static void Main(string[] args){
   Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
   Application.EnableVisualStyles();
+  if(args.Contains("--localize")){Localize("Packs/RIFTBORN RU/client");Localize("Packs/CampFriends/client");Localize("Server/Riftborn");return;}
   if(args.Contains("--install-rift")){try{SetupRift(m=>{});}catch(Exception e){File.WriteAllText(".camp/setup-error.log",e.ToString());Environment.Exit(1);}return;}
   if(args.Contains("--sync-test")){try{TestSync();}catch(Exception e){File.WriteAllText("test-error.log",e.ToString());Environment.Exit(1);}return;} if(args.Contains("--ui-test")){using(var c=new Camp()){Directory.CreateDirectory(".camp");c.Show();if(c.packs.Items.Contains(Rift)){c.packs.SelectedItem="Survival";if(c.packs.Text!="Survival")Environment.Exit(4);c.packs.SelectedItem=Rift;c.filter.Text="ars_nouveau";if(c.mods.Items.Count!=Directory.GetFiles(c.Mods,"*ars_nouveau*.jar").Length)Environment.Exit(5);c.filter.Text="";}foreach(int i in new[]{0,1,2,3,4}){c.Navigate(i);Application.DoEvents();using(var b=new Bitmap(c.Width,c.Height)){c.DrawToBitmap(b,c.ClientRectangle);b.Save(".camp/ui"+i+".png");}}}return;} if(args.Contains("--test")){using(var c=new Camp()){c.side.Checked=true;c.LoadMods();}return;}
-  Application.Run(new Camp());
+  var window=new Camp();window.Shown+=delegate{NotifyReady(args);window.CheckUpdate();};Application.Run(window);
  }
 }

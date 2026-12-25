@@ -104,10 +104,10 @@ partial class Camp {
    screens[i]=Block(this,236,78,776,516,ink,0);
   }
   Tap(bar,"Персонаж",17,529,174,48,()=>{Character();LoadMods();RefreshHome();});
-  Txt(bar,"CAMP    /    0.4.0",29,592,154,26,8,muted,true);
+  Txt(bar,"CAMP    /    "+Installed.ToString(3),29,592,154,26,8,muted,true);
   Txt(this,"ПРОФИЛЬ",238,20,91,36,8,muted,true).MouseDown+=DragWindow;
   profile=Tap(this,"",327,18,215,39,()=>Navigate(1));
-  Txt(this,"Minecraft   /   Java Edition",684,19,211,36,10,muted).MouseDown+=DragWindow;
+  updateButton=Tap(this,"Проверить обновления",602,18,303,39,UpdateClick);
   Tap(this,"—",920,18,41,38,()=>WindowState=FormWindowState.Minimized);
   var close=Tap(this,"×",968,18,43,38,Close);close.Font=new Font("Segoe UI",16);
   var home=screens[0];
@@ -120,7 +120,7 @@ partial class Camp {
   headline.Font=new Font("Segoe UI Black",37);
   summary=Txt(cover,"",32,126,404,35,16,Color.White,true);
   heroVersion=Txt(cover,"",33,164,405,30,10,Color.FromArgb(218,220,236));
-  Tap(cover,"▶     Открыть лаунчер",34,218,206,49,LaunchGame,true);
+  Tap(cover,"▶     Играть",34,218,206,49,LaunchGame,true);
   Tap(cover,"Папка игры",251,218,132,49,()=>Process.Start(Client));
   Txt(home,"Моя сборка",0,315,340,43,15,Color.White,true);
   var modCard=Block(home,0,371,245,137,tile);
@@ -172,6 +172,7 @@ partial class Camp {
   Put(friends,code,0,174,355,31);
   Tap(friends,"Вставить код",372,164,148,44,()=>code.Text=Clipboard.GetText());
   Tap(friends,"Обновить CampFriends",533,164,240,44,DownloadPack,true);
+  Put(friends,transfer,0,229,773,15);transfer.Visible=false;
   Txt(friends,"Поделиться профилем",0,270,611,45,15,Color.White,true);
   Txt(friends,"Подключись к Radmin VPN. После публикации код скопируется автоматически.",0,321,770,49,11,muted);
   Tap(friends,"Опубликовать",0,396,198,45,Publish,true);
