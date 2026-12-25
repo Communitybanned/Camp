@@ -64,13 +64,15 @@ partial class Camp {
     Directory.CreateDirectory(folder);File.Copy(".camp/files/"+p[1]+"/file.bin",Path.Combine(folder,p[4]));
    }
    if(!ApplyRussian(client))throw new IOException("Не удалось проверить исходные файлы перевода.");
+   progress("Проверка Packet Fixer и стартовых предметов…");
+   PatchRift(client);
    File.WriteAllText(client+"/options.txt","lang:ru_ru\r\n");
    Directory.CreateDirectory("Packs");Directory.Move(temp,dest);
   }finally{if(Directory.Exists(temp))Directory.Delete(temp,true);}
  }
  async void InstallRift(){
   if(packs.Items.Contains(Rift)){packs.SelectedItem=Rift;side.Checked=false;Navigate(0);return;}
-  if(MessageBox.Show("Скачать 154 файла с CurseForge и создать профиль RIFTBORN RU? Для игры нужны Forge 47.4.10 и Java 17.","Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+  if(MessageBox.Show("Скачать 154 файла с CurseForge и Packet Fixer с Modrinth и создать профиль RIFTBORN RU? Для игры нужны Forge 47.4.10 и Java 17.","Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
   Enabled=false;
   try{
    await Task.Run(()=>SetupRift(msg=>BeginInvoke((Action)(()=>status.Text=msg))));

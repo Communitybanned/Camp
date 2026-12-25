@@ -1,8 +1,12 @@
-# Camp 0.5.1 • Minecraft Java 1.20.1
+# Camp 0.5.2 • Minecraft Java 1.20.1
 
 **[Скачать CampFriends.zip для Windows](https://github.com/Communitybanned/Camp/releases/latest/download/CampFriends.zip)**
 
 Распакуй архив в отдельную папку и запусти **Camp.exe**. Если Camp уже установлен, закрой его и замени только Camp.exe. Сохрани папки Packs и .camp.
+
+## Подключение к RIFTBORN в 0.5.2
+
+Закрой Minecraft и обнови Camp. При запуске RIFTBORN RU или этой сборки в CampFriends лаунчер проверит Packet Fixer 3.3.2 и исправит выдачу хлеба и факелов. При первом запуске для скачивания мода с Modrinth нужен интернет. Заново скачивать сборку по коду не нужно. Владельцу сервера нужно остановить его командой stop и снова запустить через обновлённый Camp.
 
 ## Восстановление игры в 0.5.1
 

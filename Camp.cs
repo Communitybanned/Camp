@@ -113,7 +113,8 @@ partial class Camp : Form {
    else File.Move(tmp,path);
   }finally{if(File.Exists(tmp))File.Delete(tmp);}
  }
- void StartServer(){
+ async void StartServer(){
+  try{
    string path=Path.Combine(server,"eula.txt");
    if(!Accepted(path)){
     // A normal launch click must never accept a reset or different server's EULA.
@@ -121,6 +122,10 @@ partial class Camp : Form {
     SaveAcceptance(path);
     RefreshHome();
    }
+   string folder=server;
+   Enabled=false;
+   status.Text="Проверка модов сервера…";
+   await System.Threading.Tasks.Task.Run(()=>PatchRift(folder));
    Localize(server);
    string ip="127.0.0.1";
    if(vpn.Checked){
@@ -134,6 +139,9 @@ partial class Camp : Form {
    var lines=File.ReadAllLines(file,System.Text.Encoding.GetEncoding(28591)).Where(l=>!Regex.IsMatch(l,@"^\s*(server-ip|server-port|online-mode|enforce-secure-profile)\s*[:=]"));
    File.WriteAllLines(file,lines.Concat(new[]{"server-ip="+ip,"server-port=25565","online-mode=false","enforce-secure-profile=false"}).ToArray(),System.Text.Encoding.GetEncoding(28591));
    Process.Start(new ProcessStartInfo("cmd.exe","/d /k start-server.cmd"){WorkingDirectory=server,UseShellExecute=true,WindowStyle=ProcessWindowStyle.Normal});
+   status.Text="Сервер запускается…";
+  }catch(Exception e){status.Text="Не удалось запустить сервер.";MessageBox.Show(e.GetBaseException().Message,"Camp");}
+  finally{Enabled=true;}
  }
  void AddMods(){
    var d=new OpenFileDialog{Multiselect=true,Filter="Моды|*.jar",InitialDirectory=mc+@"/mods"};

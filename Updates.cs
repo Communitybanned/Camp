@@ -10,7 +10,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-[assembly: AssemblyVersion("0.5.1.0")]
+[assembly: AssemblyVersion("0.5.2.0")]
 partial class Camp {
  static readonly Version Installed=typeof(Camp).Assembly.GetName().Version;
  const string Repo="Communitybanned/Camp";

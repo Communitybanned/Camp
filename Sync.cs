@@ -157,7 +157,7 @@ partial class Camp {
    StopShare();status.Text="Упаковка сборки…";
    string dir=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
    snapshot=dir+".zip";
-   await Task.Run(()=>{try{CopyPack(src,dir);ZipFile.CreateFromDirectory(dir,snapshot,CompressionLevel.NoCompression,false);}
+   await Task.Run(()=>{try{PatchRift(src);CopyPack(src,dir);ZipFile.CreateFromDirectory(dir,snapshot,CompressionLevel.NoCompression,false);}
     finally{if(Directory.Exists(dir))Directory.Delete(dir,true);}});
    Directory.CreateDirectory(".camp");
    string path=".camp/host.key";

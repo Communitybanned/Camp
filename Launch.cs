@@ -71,6 +71,9 @@ partial class Camp {
    Enabled=false;
    await System.Threading.Tasks.Task.Run(()=>RepairGame(java,msg=>BeginInvoke((Action)(()=>status.Text=msg))));
   }
+  Enabled=false;
+  status.Text="Проверка модов перед запуском…";
+  await System.Threading.Tasks.Task.Run(()=>PatchRift(dir));
   game=RunClient(dir);
   status.Text="Minecraft запускается • "+packs.Text+" • Forge 47.4.10";
   var timer=new Timer{Interval=1500};
