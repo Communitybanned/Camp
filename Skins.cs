@@ -172,8 +172,8 @@ partial class Camp {
    button("Применить в профиле",334,292,362,()=>{apply();info.Text=Directory.GetFiles(Path.Combine(client,"mods"),"*CustomSkinLoader*.jar").Any()?"Сохранено. Перезапусти игру в этом профиле.":"Сохранено. В RIFTBORN войди на сервер Camp. Для других сборок установи мод.";return Task.FromResult(0);});
    button("Ручной обмен по коду сборки",334,341,362,async ()=>{
     if(listener!=null)throw new IOException("Владельцу достаточно применить скин в раздаваемом профиле. Друзья нажимают обмен у себя.");
-    if(packs.Text!="CampFriends"||!File.Exists(".camp/friend"))throw new IOException("Сначала получи сборку CampFriends от владельца.");
-    var fields=File.ReadAllText(".camp/friend").Split('#');
+    if(!File.Exists(Origin))throw new IOException("Сначала получи сборку CampFriends от владельца.");
+    var fields=File.ReadAllText(Origin).Split('#');
     var body=apply();f.Enabled=false;info.Text="Обмен скинами…";
     int count=await Task.Run(()=>Exchange(client,IPAddress.Parse(fields[0]),Port,Convert.FromBase64String(fields[1]),body));
     info.Text="Получено скинов: "+count+". Перезапусти игру. Для новых скинов повтори обмен.";

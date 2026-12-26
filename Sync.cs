@@ -30,14 +30,17 @@ partial class Camp {
  static byte[] HashPack(string file){
   using(var f=File.OpenRead(file))using(var h=SHA256.Create())return h.ComputeHash(f);
  }
- static void Serve(TcpClient c,string file,byte[] key,string client,byte[] digest=null){
+ static void Serve(TcpClient c,string file,byte[] key,string client,byte[] digest=null,byte[] index=null){
   using(c){
    c.SendTimeout=c.ReceiveTimeout=30000;
-   var s=c.GetStream();var nonce=RandomBytes();s.Write(nonce,0,32);
+   var s=c.GetStream();var nonce=RandomBytes();if(index!=null)Delta.CopyTo(nonce,0);s.Write(nonce,0,32);
    var proof=Read32(s);
    if(proof.SequenceEqual(Sign(key,nonce.Concat(new byte[]{1}).ToArray()))){SkinServer(s,client,nonce,key);return;}
    Check(proof,Sign(key,nonce));
    var challenge=Read32(s);
+   if(index!=null&&challenge.Take(Delta.Length).SequenceEqual(Delta)){
+    c.ReceiveTimeout=300000;SendChanges(s,file,key,challenge,index);return;
+   }
    using(var f=File.OpenRead(file))using(var h=SHA256.Create()){
     if(challenge.Take(Marker.Length).SequenceEqual(Marker)){
      byte[] header=new byte[32];Marker.CopyTo(header,0);BitConverter.GetBytes(f.Length).CopyTo(header,16);
@@ -58,7 +61,11 @@ partial class Camp {
     if(!c.ConnectAsync(ip,port).Wait(10000))throw new IOException("Нет связи. Проверь Radmin VPN и публикацию.");
     c.ReceiveTimeout=c.SendTimeout=60000;
     var s=c.GetStream();var challenge=RandomBytes();Marker.CopyTo(challenge,0);
-    var proof=Sign(key,Read32(s));s.Write(proof,0,32);s.Write(challenge,0,32);
+    var nonce=Read32(s);
+    bool delta=nonce.Take(Delta.Length).SequenceEqual(Delta);
+    if(delta)Delta.CopyTo(challenge,0);
+    var proof=Sign(key,nonce);s.Write(proof,0,32);s.Write(challenge,0,32);
+    if(delta){ReceiveChanges(s,root,temp,key,challenge,report);return true;}
     report(-1,"Подключено. Ожидание ответа владельца…");
     var tag=Read32(s);long length=0;
     if(tag.Take(Marker.Length).SequenceEqual(Marker)){
@@ -130,15 +137,15 @@ partial class Camp {
   return net.GetIPProperties().UnicastAddresses.Select(a=>a.Address).First(a=>a.AddressFamily==AddressFamily.InterNetwork);
  }
  readonly System.Threading.SemaphoreSlim slots=new System.Threading.SemaphoreSlim(4);
- async Task SendPack(TcpListener host,TcpClient peer,string file,byte[] key,string client,byte[] digest){
-  try{await Task.Run(()=>Serve(peer,file,key,client,digest));}
+ async Task SendPack(TcpListener host,TcpClient peer,string file,byte[] key,string client,byte[] digest,byte[] manifest){
+  try{await Task.Run(()=>Serve(peer,file,key,client,digest,manifest));}
   catch(Exception e){if(listener==host)status.Text=e.GetBaseException().Message;}
   finally{slots.Release();}
  }
- async Task Listen(TcpListener host,string file,byte[] key,string client,byte[] digest){
+ async Task Listen(TcpListener host,string file,byte[] key,string client,byte[] digest,byte[] manifest){
   while(listener==host){
    try{
-    await slots.WaitAsync();TcpClient c;try{c=await host.AcceptTcpClientAsync();}catch{slots.Release();throw;}var sending=SendPack(host,c,file,key,client,digest);
+    await slots.WaitAsync();TcpClient c;try{c=await host.AcceptTcpClientAsync();}catch{slots.Release();throw;}var sending=SendPack(host,c,file,key,client,digest,manifest);
    }catch(Exception e){if(listener==host)status.Text=e.GetBaseException().Message;}
   }
  }
@@ -160,11 +167,12 @@ partial class Camp {
    await Task.Run(()=>{try{PatchRift(src);CopyPack(src,dir);ZipFile.CreateFromDirectory(dir,snapshot,CompressionLevel.NoCompression,false);}
     finally{if(Directory.Exists(dir))Directory.Delete(dir,true);}});
    Directory.CreateDirectory(".camp");
-   string path=".camp/host.key";
+   string path=CustomPack?"Packs/"+packs.Text+"/share.key":".camp/host.key";
    if(!File.Exists(path))File.WriteAllBytes(path,RandomBytes());
    byte[] key=File.ReadAllBytes(path);
+   var manifest=await Task.Run(()=>IndexPack(snapshot));
    var digest=await Task.Run(()=>HashPack(snapshot));listener=new TcpListener(ip,Port);listener.Start();
-   var running=Listen(listener,snapshot,key,src,digest);
+   var running=Listen(listener,snapshot,key,src,digest,manifest);
    activeInvite=ip+"#"+Convert.ToBase64String(key);
    copyInvite.Enabled=true;
    try{
@@ -183,23 +191,45 @@ partial class Camp {
   if(percent>=0)transfer.Value=Math.Min(100,percent);
   status.Text=message;
  }
- async void DownloadPack(){
+ async void DownloadTo(bool create,bool legacy=false){
+  if(backingUp||managed!=null){status.Text="Дождись остановки сервера и сохранения мира.";return;}
+  string name=legacy?"CampFriends":packs.Text;
+  if(create){
+   name=NameDialog("Скачать в новый профиль","Сборка друга");
+   if(name==null)return;
+   try{CheckPackName(name);}catch(Exception e){MessageBox.Show(this,e.Message,"Camp");return;}
+  }
+  string target="Packs/"+name;
+  string origin=name=="CampFriends"?".camp/friend":target+"/origin";
+  if(!legacy&&!create&&!File.Exists(origin))return;
   Enabled=false;
   try{
-   string invite=code.Text.Trim();var fields=invite.Split('#');
-   IPAddress ip=IPAddress.Parse(fields[0]);
+   if(game!=null&&!game.HasExited)throw new IOException("Закрой Minecraft перед обновлением.");
+   string invite=code.Text.Trim();
+   if(legacy&&packs.Text!="CampFriends"&&File.Exists(Origin)&&File.ReadAllText(Origin)==invite)invite="";
+   if(legacy&&invite==""&&File.Exists(origin))invite=File.ReadAllText(origin);
+   if(!create&&!legacy&&invite=="")invite=File.ReadAllText(origin);var fields=invite.Split('#');
+   IPAddress ip;
+   if(!IPAddress.TryParse(fields[0],out ip))throw new IOException("Сначала вставь код от владельца сборки.");
    if(fields.Length!=2||ip.AddressFamily!=AddressFamily.InterNetwork||ip.GetAddressBytes()[0]!=26||Convert.FromBase64String(fields[1]).Length!=32)throw new IOException("Вставь код от владельца сборки.");
    Vpn();
    if(listener!=null)throw new IOException("Сначала останови свою раздачу.");
-   if(!File.Exists(".camp/friend")||File.ReadAllText(".camp/friend")!=invite){
-    if(MessageBox.Show("Доверяешь отправителю? Моды могут исполнять код на ПК. Обновление заменит моды и настройки профиля CampFriends. Закрой игру.","Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+   if(!File.Exists(origin)||File.ReadAllText(origin)!=invite){
+    if(MessageBox.Show("Доверяешь отправителю? Моды могут исполнять код на ПК. Обновление заменит моды и настройки профиля «"+name+"». Закрой игру.","Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
    }
    Report(-1,"Подключение к владельцу…");
-   await Task.Run(()=>Receive(ip,Port,Convert.FromBase64String(fields[1]),group,(v,t)=>BeginInvoke((Action)(()=>Report(v,t)))));
-   Directory.CreateDirectory(".camp");File.WriteAllText(".camp/friend",invite);
-   if(!packs.Items.Contains("CampFriends"))packs.Items.Add("CampFriends");
-   packs.SelectedItem="CampFriends";side.Checked=false;LoadMods();RefreshHome();
-   status.Text="CampFriends обновлён. Предыдущие файлы сохранены в папке профиля.";
+   string incoming=create?Path.GetFullPath(".camp/receive-"+Guid.NewGuid().ToString("N")):target;
+   try{
+    await Task.Run(()=>Receive(ip,Port,Convert.FromBase64String(fields[1]),incoming,(v,t)=>BeginInvoke((Action)(()=>Report(v,t)))));
+    if(create){
+     File.WriteAllText(incoming+"/origin",invite);
+     Directory.Move(incoming,target);
+    }
+   }finally{if(create&&Directory.Exists(incoming))Directory.Delete(incoming,true);}
+   Directory.CreateDirectory(".camp");if(!create)File.WriteAllText(origin,invite);
+   if(!packs.Items.Contains(name))packs.Items.Add(name);
+   packs.SelectedItem=name;side.Checked=false;LoadMods();RefreshHome();
+   if(!status.Text.StartsWith("Сборка актуальна"))status.Text="Готово: "+name;
   }catch(Exception e){status.Text="Ошибка обновления";MessageBox.Show(e.GetBaseException().Message);}
   finally{transfer.Visible=false;Enabled=true;}
  }
@@ -219,6 +249,7 @@ partial class Camp {
   try{
    var send=Task.Run(()=>Serve(host.AcceptTcpClient(),root+"/test.zip",key,root+"/src"));
    Receive(IPAddress.Loopback,((IPEndPoint)host.LocalEndpoint).Port,key,root);send.Wait();TestSkins(root,host,key);
+   TestChanges(root,host,key);
    if(ru)foreach(string file in Directory.GetFiles(".camp/Riftborn-RU","*",SearchOption.AllDirectories)){
     var target=Path.Combine(root+"/client",file.Substring(".camp/Riftborn-RU".Length+1));
     if(!File.ReadAllBytes(file).SequenceEqual(File.ReadAllBytes(target)))throw new Exception(target);

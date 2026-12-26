@@ -10,7 +10,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-[assembly: AssemblyVersion("0.5.3.0")]
+[assembly: AssemblyVersion("0.6.0.0")]
 partial class Camp {
  static readonly Version Installed=typeof(Camp).Assembly.GetName().Version;
  const string Repo="Communitybanned/Camp";
@@ -94,6 +94,7 @@ partial class Camp {
   finally{if(!IsDisposed)updateButton.Enabled=true;}
  }
  async void UpdateClick(){
+  if(managed!=null||backingUp){status.Text="Останови сервер и дождись сохранения перед обновлением.";return;}
   if(available==null){CheckUpdate();return;}
   if(listener!=null){MessageBox.Show(this,"Дождись завершения загрузок у друзей и останови раздачу перед обновлением.","Camp");return;}
   if(MessageBox.Show(this,"Установить Camp "+available.tag_name+" из GitHub и перезапустить Camp? Сборки, настройки и скины сохранятся.","Обновление Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;

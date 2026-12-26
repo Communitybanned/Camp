@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 
 partial class Camp : Form {
  static string mc=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),".minecraft");
- string server {get{return Path.GetFullPath(packs.Text==Rift && File.Exists("Server/Riftborn/start-server.cmd")?"Server/Riftborn":"Server");}}
+ string server {get{return Path.GetFullPath(CustomPack?"Packs/"+packs.Text+"/server":packs.Text==Rift?"Server/Riftborn":"Server");}}
  ComboBox packs=new ComboBox();
  ListBox mods=new ListBox();
  CheckBox side=new CheckBox();
@@ -65,7 +65,7 @@ partial class Camp : Form {
  static void CopyTree(string src,string dst){
   if((File.GetAttributes(src)&FileAttributes.ReparsePoint)!=0)throw new Exception("Ссылки в сборке не поддерживаются.");
   Directory.CreateDirectory(dst);
-  foreach(string f in Directory.GetFiles(src))File.Copy(f,Path.Combine(dst,Path.GetFileName(f)));
+  foreach(string f in Directory.GetFiles(src)){CheckPlain(f);File.Copy(f,Path.Combine(dst,Path.GetFileName(f)));}
   foreach(string d in Directory.GetDirectories(src))CopyTree(d,Path.Combine(dst,Path.GetFileName(d)));
  }
  void Create(bool import){
@@ -113,12 +113,14 @@ partial class Camp : Form {
    else File.Move(tmp,path);
   }finally{if(File.Exists(tmp))File.Delete(tmp);}
  }
- async void StartServer(){
+ void StartServer(){BeginHost(false);}
+ async void BeginHost(bool play){
+  if(managed!=null||backingUp||Guest)return;
   try{
    string path=Path.Combine(server,"eula.txt");
    if(!Accepted(path)){
     // A normal launch click must never accept a reset or different server's EULA.
-    if(acceptFor!=path){RefreshHome();return;}
+    if(play||acceptFor!=path){RefreshHome();return;}
     SaveAcceptance(path);
     RefreshHome();
    }
@@ -133,13 +135,13 @@ partial class Camp : Form {
     var net=System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(i=>i.Name=="Radmin VPN" && i.OperationalStatus==System.Net.NetworkInformation.OperationalStatus.Up);
     if(net==null)throw new Exception("Включи Radmin VPN.");
     ip=net.GetIPProperties().UnicastAddresses.Select(a=>a.Address).First(a=>a.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork).ToString();
-    Clipboard.SetText(ip+":25565");
-    MessageBox.Show("Адрес скопирован для друзей в Radmin VPN и для тебя: "+ip+":25565");
+    try{Clipboard.SetText(ip+":25565");}catch(System.Runtime.InteropServices.ExternalException){}
+    status.Text="Адрес скопирован: "+ip+":25565";
    }
    string file=server+"/server.properties";
    var lines=File.ReadAllLines(file,System.Text.Encoding.GetEncoding(28591)).Where(l=>!Regex.IsMatch(l,@"^\s*(server-ip|server-port|online-mode|enforce-secure-profile)\s*[:=]"));
    File.WriteAllLines(file,lines.Concat(new[]{"server-ip="+ip,"server-port=25565","online-mode=false","enforce-secure-profile=false"}).ToArray(),System.Text.Encoding.GetEncoding(28591));
-   Process.Start(new ProcessStartInfo("cmd.exe","/d /k start-server.cmd"){WorkingDirectory=server,UseShellExecute=true,WindowStyle=ProcessWindowStyle.Normal});
+   OpenConsole(folder,ip,play);
    status.Text="Сервер запускается…";
   }catch(Exception e){status.Text="Не удалось запустить сервер.";MessageBox.Show(e.GetBaseException().Message,"Camp");}
   finally{Enabled=true;}

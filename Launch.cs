@@ -27,7 +27,7 @@ partial class Camp {
    return BitConverter.ToString(b).Replace("-","").ToLowerInvariant();
   }
  }
- static Process RunClient(string dir){
+ static Process RunClient(string dir,string host,int memory){
   var nickFile=Path.Combine(dir,"camp-character.txt");
   string nick=File.Exists(nickFile)?File.ReadLines(nickFile).FirstOrDefault():"Player";
   ValidateNick(nick??"");
@@ -47,7 +47,7 @@ partial class Camp {
    cp.Add(Existing(Path.Combine(lib,l.downloads.artifact.path.Replace('/','\\'))));
   }
   cp.Add(Existing(Path.Combine(mc,@"versions\1.20.1\1.20.1.jar")));
-  var args=new List<string>{"-Xms1G","-Xmx8G","-Djava.library.path="+Path.Combine(mc,"versions","1.20.1","natives")};
+  var args=new List<string>{"-Xms1G","-Xmx"+memory+"G","-Djava.library.path="+Path.Combine(mc,"versions","1.20.1","natives")};
   PrepareSkin(dir,nick);
   Localize(dir);
   if(Directory.GetFiles(Path.Combine(dir,"mods"),"Essential_*.jar").Length>0){
@@ -58,11 +58,13 @@ partial class Camp {
   args.AddRange(f.arguments.jvm.Select(a=>a.Replace("${library_directory}",lib.Replace('\\','/')).Replace("${classpath_separator}",";").Replace("${version_name}","1.20.1")));
   args.AddRange(new[]{"-cp",string.Join(";",cp),f.mainClass,"--username",nick,"--version",forgeId,"--gameDir",dir,"--assetsDir",assets,"--assetIndex",v.assets,"--uuid",OfflineId(nick),"--accessToken","0","--userType","legacy","--versionType","release"});
   args.AddRange(f.arguments.game);
+  if(host!=null)args.AddRange(new[]{"--quickPlayMultiplayer",host+":25565"});
   var start=new ProcessStartInfo(java,string.Join(" ",args.Select(a=>"\""+a+"\""))){WorkingDirectory=dir,UseShellExecute=false};
   return Process.Start(start);
  }
  Process game;
- async void LaunchGame(){
+ void LaunchGame(){LaunchGameAt(null);}
+ async void LaunchGameAt(string host){
   try{
   if(game!=null&&!game.HasExited){status.Text="Minecraft уже запущен.";return;}
   var dir=Client;
@@ -75,14 +77,14 @@ partial class Camp {
   Enabled=false;
   status.Text="Проверка модов перед запуском…";
   await System.Threading.Tasks.Task.Run(()=>PatchRift(dir));
-  game=RunClient(dir);
+  var started=game=RunClient(dir,host,GameRam(dir));
   status.Text="Minecraft запускается • "+packs.Text+" • Forge 47.4.10";
   var timer=new Timer{Interval=1500};
   timer.Tick+=delegate{
-   if(game.HasExited){
-    status.Text=game.ExitCode==0?"Игра закрыта.":"Ошибка запуска. Проверь logs/latest.log в папке игры.";
-    timer.Stop();timer.Dispose();
-   }else if(game.MainWindowHandle!=IntPtr.Zero)status.Text="Minecraft запущен.";
+   if(started.HasExited){
+    status.Text=started.ExitCode==0?"Игра закрыта.":"Ошибка запуска. Проверь logs/latest.log в папке игры.";
+    timer.Stop();timer.Dispose();if(started.ExitCode!=0)Diagnose(dir,"");
+   }else if(started.MainWindowHandle!=IntPtr.Zero&&status.Text.StartsWith("Minecraft запускается"))status.Text="Minecraft запущен.";
   };
   timer.Start();
   }catch(Exception ex){status.Text="Не удалось запустить игру.";MessageBox.Show(this,ex.GetBaseException().Message,"Camp");}finally{Enabled=true;}
