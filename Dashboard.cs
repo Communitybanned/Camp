@@ -16,6 +16,7 @@ partial class Camp {
  Button profile,launchServer,serverFolder;
  Label eulaStatus;
  string acceptFor;
+ Button gameOnly;
  Label headline,summary,modsTotal,shaderTotal,serverInfo,heroVersion,heroTag;
  Panel packList;
  int current;
@@ -44,6 +45,31 @@ partial class Camp {
   b.Click+=delegate{try{action();}catch(Exception e){MessageBox.Show(this,e.Message,"Camp");}};
   return b;
  }
+ Form ShareDialog(string pack){
+  var f=new Form{Text="Camp — Публикация сборки",FormBorderStyle=FormBorderStyle.None,
+   StartPosition=FormStartPosition.CenterParent,ShowInTaskbar=false,BackColor=tile,
+   ClientSize=new Size(500,350),AutoScaleMode=AutoScaleMode.None};
+  Round(f,17);
+  var body=Block(f,1,1,498,348,ink,16);
+  var title=Txt(body,"CAMP    /    ДРУЗЬЯ",26,15,398,30,9,hot,true);
+  MouseEventHandler drag=delegate(object s,MouseEventArgs e){
+   if(e.Button==MouseButtons.Left){ReleaseCapture();SendMessage(f.Handle,161,2,0);}
+  };
+  title.MouseDown+=drag;body.MouseDown+=drag;
+  var close=Tap(body,"×",442,14,32,32,()=>f.DialogResult=DialogResult.Cancel);
+  close.AccessibleName="Закрыть";close.TabStop=false;
+  Txt(body,"Поделиться сборкой?",24,50,450,42,19,Color.White,true);
+  var card=Block(body,26,105,446,72,rail,11);
+  Txt(card,pack,16,6,414,32,12,Color.White,true).UseMnemonic=false;
+  Txt(card,"Клиент Minecraft   •   Radmin VPN",16,36,414,26,10,muted);
+  Txt(body,"Проверь, нет ли личных данных в папке config и скриптах.",26,188,448,46,10,Color.White);
+  Txt(body,"После обновления сборку нужно опубликовать заново.",26,234,448,28,10,muted);
+  var cancel=Tap(body,"Отмена",146,280,130,44,()=>f.DialogResult=DialogResult.Cancel);
+  var share=Tap(body,"Поделиться",288,280,184,44,()=>f.DialogResult=DialogResult.Yes,true);
+  cancel.TabIndex=0;share.TabIndex=1;f.CancelButton=cancel;f.ActiveControl=cancel;
+  return f;
+ }
+
  void Navigate(int page){
   current=page;
   for(int i=0;i<screens.Length;i++){
@@ -53,16 +79,55 @@ partial class Camp {
   if(page!=2)side.Checked=false;
   LoadMods();RefreshHome();
  }
+ Panel cover;
+ string coverPath;
+ void RefreshCover(bool rc){
+  string path=Path.Combine(Client,"..","cover.png");
+  if(!File.Exists(path)&&rc)path=Path.Combine(Client,"config/fancymenu/slideshows/runecraft_realms/images",SoloProfile?"08_archwood_watchtower.png":"01_thornkeep_at_dusk.png");
+  if(!File.Exists(path))path="";
+  if(path==coverPath)return;
+  Bitmap next=null;
+  if(path!=""){
+   try{
+    using(var src=Image.FromFile(path)){
+     next=new Bitmap(776,297);
+     using(var g=Graphics.FromImage(next))
+     using(var shade=new LinearGradientBrush(new Rectangle(0,0,776,297),Color.FromArgb(240,10,12,22),Color.Transparent,0f)){
+      g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+      float scale=Math.Max(776f/src.Width,297f/src.Height);
+      float w=src.Width*scale,h=src.Height*scale;
+      g.DrawImage(src,(776-w)/2,(297-h)/2,w,h);
+      shade.Blend=new Blend{Positions=new[]{0f,.4f,.82f,1f},Factors=new[]{0f,.23f,.97f,1f}};
+      g.FillRectangle(shade,0,0,776,297);
+     }
+    }
+   }catch(Exception e){
+    if(!(e is IOException||e is ArgumentException||e is OutOfMemoryException||e is UnauthorizedAccessException||e is ExternalException))throw;
+    if(next!=null)next.Dispose();
+    next=null;
+   }
+  }
+  if(next==null){
+   using(var stream=typeof(Camp).Assembly.GetManifestResourceStream("Hero.png"))
+   using(var image=Image.FromStream(stream))next=new Bitmap(image);
+  }
+  var previous=cover.BackgroundImage;
+  cover.BackgroundImage=next;
+  coverPath=path;
+  if(previous!=null)previous.Dispose();
+ }
+
  void RefreshHome(){
   if(packs.SelectedIndex<0||profile==null||headline==null)return;
-  bool r=packs.Text==Rift;
+  bool r=packs.Text==Rift,rc=IsRunecraft(Client);
+  RefreshCover(rc);
   profile.Text="  "+packs.Text+"    ▾";
   headline.Text=r?"RIFTBORN":packs.Text;
   float titleSize=headline.Text.Length>18?17:headline.Text.Length>11?25:37;
   if(headline.Font.Size!=titleSize){var oldFont=headline.Font;headline.Font=new Font("Segoe UI Black",titleSize);oldFont.Dispose();}
-  heroTag.Text=r?"◆    DARK FANTASY     /     RU":"◆    MINECRAFT JAVA";
-  summary.Text=r?"Пепел Иггдрасиля":File.Exists(Origin)?"Сборка друга":"Личная сборка";
-  heroVersion.Text=r?"1.20.1     •     Forge 47.4.10     •     Сага в 6 актах":"1.20.1     •     Forge     •     Java 17";
+  heroTag.Text=rc?"◆    RUNECRAFT    /    BETA 4":r?"◆    DARK FANTASY     /     RU":"◆    MINECRAFT JAVA";
+  summary.Text=rc?(Guest?"Одиночное приключение":"Совместное приключение"):r?"Пепел Иггдрасиля":File.Exists(Origin)?"Сборка друга":"Личная сборка";
+  heroVersion.Text=rc?"1.20.1     •     Forge 47.4.29     •     Java 17":r?"1.20.1     •     Forge 47.4.10     •     Сага в 6 актах":"1.20.1     •     Forge     •     Java 17";
   modsTotal.Text=Directory.GetFiles(Path.Combine(Client,"mods"),"*.jar").Length.ToString();
   string shaders=Path.Combine(Client,"shaderpacks");
   shaderTotal.Text=Directory.Exists(shaders)?Directory.GetFiles(shaders,"*.zip").Length.ToString():"0";
@@ -74,7 +139,7 @@ partial class Camp {
   eulaStatus.Text=!ready?"Сервер запускает владелец сборки.":acceptFor!=null
    ?"Прочитай соглашение Minecraft. Если согласен, нажми «Принимаю EULA и запускаю».\nCamp сохранит твой выбор для этого сервера."
    :"Мир сохраняется при остановке. Копии хранятся в CampBackups. Без Radmin VPN играть можно только на этом ПК.";
-  serverInfo.Text=ready?(r||CustomPack?packs.Text+"   /   Forge 47.4.10":"Общий сервер   /   Forge 47.4.22"):"На этом ПК нет файлов сервера";
+  serverInfo.Text=ready?(r||CustomPack?packs.Text+"   /   Forge "+(rc?"47.4.29":"47.4.10"):"Общий сервер   /   Forge 47.4.22"):"На этом ПК нет файлов сервера";
   if(ready && File.Exists(server+"/server.properties"))serverInfo.Text+="   /   "+WorldName(server);
   side.Visible=ready;
   RefreshControls();
@@ -117,9 +182,8 @@ partial class Camp {
   Tap(this,"—",920,18,41,38,()=>WindowState=FormWindowState.Minimized);
   var close=Tap(this,"×",968,18,43,38,Close);close.Font=new Font("Segoe UI",16);
   var home=screens[0];
-  var cover=Block(home,0,0,776,297,ink,16);
-  using(var stream=typeof(Camp).Assembly.GetManifestResourceStream("Hero.png"))
-  using(var image=Image.FromStream(stream))cover.BackgroundImage=new Bitmap(image);
+  cover=Block(home,0,0,776,297,ink,16);
+  cover.Disposed+=delegate{if(cover.BackgroundImage!=null)cover.BackgroundImage.Dispose();};
   cover.BackgroundImageLayout=ImageLayout.Stretch;
   heroTag=Txt(cover,"",32,30,355,25,9,Color.FromArgb(255,164,125),true);
   headline=Txt(cover,"",26,57,478,76,37,Color.White,true);
@@ -128,7 +192,7 @@ partial class Camp {
   summary=Txt(cover,"",32,126,404,35,16,Color.White,true);
   heroVersion=Txt(cover,"",33,164,405,30,10,Color.FromArgb(218,220,236));
   adventure=Tap(cover,"",30,218,235,49,Adventure,true);
-  Tap(cover,"Только игра",276,218,139,49,LaunchGame);
+  gameOnly=Tap(cover,"Только игра",276,218,139,49,LaunchGame);
   Txt(home,"Моя сборка",0,315,306,43,15,Color.White,true);
   homeVpn=Put(home,new CheckBox{Text="Radmin VPN",ForeColor=muted},427,319,166,35);
   homeVpn.CheckedChanged+=delegate{vpn.Checked=homeVpn.Checked;};
@@ -148,7 +212,11 @@ partial class Camp {
    box.Cursor=Cursors.Hand;box.Click+=delegate{go();};
    foreach(Control c in box.Controls)c.Click+=delegate{go();};
   };
-  link(modCard,()=>Navigate(2));link(shaderCard,()=>{string d=Path.Combine(Client,"shaderpacks");Directory.CreateDirectory(d);Process.Start(d);});link(friendCard,()=>Navigate(3));
+  link(modCard,()=>Navigate(2));link(shaderCard,()=>{string d=Path.Combine(Client,"shaderpacks");Directory.CreateDirectory(d);Process.Start(d);});link(friendCard,()=>{
+   if(!SoloProfile){Navigate(3);return;}
+   var saves=Path.Combine(Client,"saves");
+   Directory.CreateDirectory(saves);Process.Start(saves);
+  });
   for(int i=1;i<5;i++)Txt(screens[i],titles[i],0,0,540,54,23,Color.White,true);
   var lib=screens[1];
   Tap(lib,"+ Создать",0,71,114,43,()=>{Create(false);RefreshHome();});

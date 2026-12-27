@@ -49,7 +49,9 @@ partial class Camp {
    }
   }catch(Exception){return null;}
  }
+ bool SoloProfile {get{return packs.Text=="Runecraft solo" && IsRunecraft(Client);}}
  string TargetIp(){
+  if(SoloProfile)return null;
   if(Guest)return FriendAddress();
   if(managed!=null&&managedRoot==server)return bind;
   if(!File.Exists(server+"/start-server.cmd"))return null;
@@ -58,12 +60,12 @@ partial class Camp {
  }
  bool probing;
  async void Probe(){
-  if(probing||IsDisposed||!IsHandleCreated)return;
+  if(SoloProfile||probing||IsDisposed||!IsHandleCreated)return;
   probing=true;
   try{
    string ip=TargetIp();
    string result=ip==null?null:await Task.Run(()=>Query(ip));
-   if(IsDisposed||ip!=TargetIp())return;
+   if(IsDisposed||SoloProfile||ip!=TargetIp())return;
    bool here=managed!=null&&managedRoot==server&&!Guest;
    var state=here&&!readyToJoin?(stopping?"Остановка…":"Запуск сервера…"):result;
    presence.Text=state??(ip==null?(Guest?"Нужен код сборки":"Нет адреса"):"Нет ответа");
@@ -72,6 +74,7 @@ partial class Camp {
   }finally{probing=false;}
  }
  async void Adventure(){
+  if(SoloProfile){LaunchGame();return;}
   if(game!=null&&!game.HasExited){status.Text="Minecraft уже открыт. Подключись через меню сетевой игры.";return;}
   bool friend=Guest;
   if(!friend&&managed!=null&&managedRoot==server){

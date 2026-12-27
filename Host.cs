@@ -21,11 +21,11 @@ partial class Camp {
  readonly Timer pulse=new Timer{Interval=300};
  int ticks;
  static ProcessStartInfo JavaServer(string root,string ip){
-  string forge=Directory.Exists(Path.Combine(root,"libraries/net/minecraftforge/forge/1.20.1-47.4.10"))?"47.4.10":"47.4.22";
+  string forge=File.Exists(Path.Combine(root,"libraries/net/minecraftforge/forge/1.20.1-47.4.29/win_args.txt"))?"47.4.29":Directory.Exists(Path.Combine(root,"libraries/net/minecraftforge/forge/1.20.1-47.4.10"))?"47.4.10":"47.4.22";
   string arg="libraries/net/minecraftforge/forge/1.20.1-"+forge+"/win_args.txt";
   Existing(Path.Combine(root,arg));
-  var java=Existing(Path.Combine(mc,@"runtime\java-runtime-gamma\windows\java-runtime-gamma\bin\java.exe"));
-  return new ProcessStartInfo(java,"-Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 -Xms1G -Xmx"+(forge=="47.4.10"?6:4)+"G @"+arg+" nogui"){
+  var java=Existing(Path.Combine(EnsureJava(delegate{}),"java.exe"));
+  return new ProcessStartInfo(java,"-Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 -Xms1G -Xmx"+(forge=="47.4.29"?8:forge=="47.4.10"?6:4)+"G @"+arg+" nogui"){
    WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,
    RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8
   };
@@ -51,8 +51,11 @@ partial class Camp {
   homeVpn.Visible=local;
   stopHost.Enabled=active&&!stopping;
   restartHost.Enabled=saveHost.Enabled=sendCommand.Enabled=command.Enabled=active&&readyToJoin&&!stopping;
+  bool solo=SoloProfile;
+  gameOnly.Visible=!solo;
+  if(solo){presence.Text="Мои миры";presence.ForeColor=Color.White;addressLabel.Text="Открыть папку";}
   adventure.Enabled=!backingUp&&!stopping&&(local||Guest);
-  adventure.Text=Guest?"▶   Присоединиться":active&&managedRoot==server?"▶   Войти в мир":"▶   Начать приключение";
+  adventure.Text=solo?"▶   Играть соло":Guest?"▶   Присоединиться":active&&managedRoot==server?"▶   Войти в мир":"▶   Начать приключение";
   autoCopy.Enabled=!backingUp&&!stopping;
   if(active)serverInfo.Text="Сервер   /   "+WorldName(managedRoot)+"    •    "+bind+":25565";
   setupZip.Visible=setupFolder.Visible=CustomPack&&!local&&!active;

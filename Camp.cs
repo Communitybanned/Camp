@@ -30,6 +30,7 @@ partial class Camp : Form {
    string src=Path.Combine(root,part);
    if(Directory.Exists(src))CopyTree(src,Path.Combine(dest,part));
   }
+  WriteRequirements(root,dest);
  }
  static bool ApplyRussian(string dest){
   if(!File.Exists(dest+"/patchouli_books/riftborn_codex/book.json"))return false;
@@ -128,7 +129,7 @@ partial class Camp : Form {
    using(WorldGuard(folder)){}
    Enabled=false;
    status.Text="Проверка модов сервера…";
-   await System.Threading.Tasks.Task.Run(()=>PatchRift(folder));
+   await System.Threading.Tasks.Task.Run(()=>{EnsureJava(msg=>BeginInvoke((Action)(()=>status.Text=msg)));PatchRift(folder);});
    Localize(server);
    string ip="127.0.0.1";
    if(vpn.Checked){

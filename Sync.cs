@@ -107,6 +107,7 @@ partial class Camp {
   }finally{Directory.Delete(temp,true);}
  }
  static void Swap(string root,string stage){
+  RequiredForge(stage);
   string live=root+"/client",backup=root+"/backup-"+Guid.NewGuid().ToString("N");
   Directory.CreateDirectory(live);Directory.CreateDirectory(backup);
   var undo=new System.Collections.Generic.Stack<Action>();
@@ -157,14 +158,14 @@ partial class Camp {
   status.Text="Раздача остановлена";
  }
  async void Publish(){
-  if(MessageBox.Show("Поделиться клиентом «"+packs.Text+"» через Radmin VPN? Проверь config и скрипты на личные данные. Для новой версии повтори публикацию.","Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+  using(var dialog=ShareDialog(packs.Text))if(dialog.ShowDialog(this)!=DialogResult.Yes)return;
   Enabled=false;
   try{
    var ip=Vpn();string src=Client;
    StopShare();status.Text="Упаковка сборки…";
    string dir=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
    snapshot=dir+".zip";
-   await Task.Run(()=>{try{PatchRift(src);CopyPack(src,dir);ZipFile.CreateFromDirectory(dir,snapshot,CompressionLevel.NoCompression,false);}
+   await Task.Run(()=>{try{if(!IsRunecraft(src))PatchRift(src);CopyPack(src,dir);ZipFile.CreateFromDirectory(dir,snapshot,CompressionLevel.NoCompression,false);}
     finally{if(Directory.Exists(dir))Directory.Delete(dir,true);}});
    Directory.CreateDirectory(".camp");
    string path=CustomPack?"Packs/"+packs.Text+"/share.key":".camp/host.key";
@@ -229,7 +230,15 @@ partial class Camp {
    Directory.CreateDirectory(".camp");if(!create)File.WriteAllText(origin,invite);
    if(!packs.Items.Contains(name))packs.Items.Add(name);
    packs.SelectedItem=name;side.Checked=false;LoadMods();RefreshHome();
-   if(!status.Text.StartsWith("Сборка актуальна"))status.Text="Готово: "+name;
+   string received=Path.GetFullPath(target+"/client");
+   Report(-1,"Проверка компонентов игры…");
+   try{
+    await Task.Run(()=>PrepareGame(received,msg=>BeginInvoke((Action)(()=>Report(-1,msg)))));
+    status.Text="Готово: "+name+"  •  Forge "+RequiredForge(received)+"  •  Java 17";
+   }catch(Exception ex){
+    status.Text="Сборка скачана. При запуске Camp повторит установку компонентов.";
+    MessageBox.Show(this,ex.GetBaseException().Message,"Camp");
+   }
   }catch(Exception e){status.Text="Ошибка обновления";MessageBox.Show(e.GetBaseException().Message);}
   finally{transfer.Visible=false;Enabled=true;}
  }
@@ -243,12 +252,20 @@ partial class Camp {
    foreach(string part in new[]{"config","kubejs","patchouli_books"})CopyTree(".camp/source/overrides/"+part,root+"/src/"+part);
    if(!ApplyRussian(root+"/src"))throw new Exception("Localization failed");
   }
+  if(RequiredForge(root+"/src")!="47.4.10")throw new Exception("legacy runtime");
+  File.WriteAllText(root+"/runecraft-47.4.29","1");
   CopyPack(root+"/src",root+"/export");
+  File.Delete(root+"/runecraft-47.4.29");
   ZipFile.CreateFromDirectory(root+"/export",root+"/test.zip");
   var key=RandomBytes();var host=new TcpListener(IPAddress.Loopback,0);host.Start();
   try{
    var send=Task.Run(()=>Serve(host.AcceptTcpClient(),root+"/test.zip",key,root+"/src"));
    Receive(IPAddress.Loopback,((IPEndPoint)host.LocalEndpoint).Port,key,root);send.Wait();TestSkins(root,host,key);
+   if(RequiredForge(root+"/client")!="47.4.29")throw new Exception("runtime transfer");
+   Directory.CreateDirectory(root+"/invalid/config");
+   File.WriteAllText(root+"/invalid/"+requirements,"minecraft=unknown forge=unknown java=unknown");
+   try{Swap(root,root+"/invalid");throw new Exception("unsupported runtime accepted");}
+   catch(IOException){if(!File.Exists(root+"/client/mods/new.jar"))throw new Exception("lost client");}
    TestChanges(root,host,key);
    if(ru)foreach(string file in Directory.GetFiles(".camp/Riftborn-RU","*",SearchOption.AllDirectories)){
     var target=Path.Combine(root+"/client",file.Substring(".camp/Riftborn-RU".Length+1));
