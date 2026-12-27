@@ -134,17 +134,26 @@ partial class Camp {
   Probe();status.Text="Адрес сервера сохранён для "+packs.Text;
  }
  Button setupZip,setupFolder,setAddress,refreshOrigin;
+ ComboBox sharedPack;
+ void ChooseShare(){
+  if(listener!=null)return;
+  string selected=sharedPack.Text;
+  sharedPack.Items.Clear();
+  foreach(string name in packs.Items)sharedPack.Items.Add(name);
+  sharedPack.SelectedItem=sharedPack.Items.Contains(selected)?selected:packs.Text;
+ }
  void FriendPage(Panel page){
   Txt(page,"Получить сборку",0,58,620,43,15,Color.White,true);
   Txt(page,"Вставь код владельца. Новый профиль сохранит остальные сборки.",0,102,765,34,11,muted);
   code.UseSystemPasswordChar=true;code.BackColor=tile;code.ForeColor=Color.White;
   Put(page,code,0,151,358,31);
   Tap(page,"Вставить код",370,143,148,44,()=>code.Text=Clipboard.GetText());
-  Tap(page,"В новый профиль",530,143,242,44,()=>DownloadTo(true),true);
+  Tap(page,"Скачать сборку",530,143,242,44,()=>DownloadTo(true),true);
   refreshOrigin=Tap(page,"Обновить профиль",0,196,357,43,()=>DownloadTo(false));
   Tap(page,"Обновить CampFriends",370,196,402,43,()=>DownloadTo(false,true));
   Put(page,transfer,0,250,772,12);transfer.Visible=false;
-  Txt(page,"Поделиться профилем",0,299,700,39,15,Color.White,true);
+  Txt(page,"Поделиться сборкой",0,299,290,39,15,Color.White,true);
+  sharedPack=Put(page,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,BackColor=tile,ForeColor=Color.White,FlatStyle=FlatStyle.Flat},303,305,469,33);
   Txt(page,"Публикуй только разрешённые для группы файлы. Проверь config и скрипты. Подключитесь к одной сети Radmin VPN.",0,338,756,58,11,muted);
   Tap(page,"Опубликовать",0,407,195,46,Publish,true);
   copyInvite=Tap(page,"Скопировать код",208,407,201,46,CopyInvite);

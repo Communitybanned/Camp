@@ -123,6 +123,8 @@ partial class Camp {
   string client=Client;
   using(var f=new Form{Text="Camp   /   Персонаж   •   "+packs.Text,ClientSize=new Size(714,514),BackColor=BackColor,ForeColor=ForeColor,Font=Font,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false}){
    var view=new Avatar();view.SetBounds(18,18,292,423);f.Controls.Add(view);
+   var backdrop=CropScene(night,new Rectangle(Point.Empty,night.Size),292,423,.51f);
+   view.BackgroundImage=backdrop;StepEdge(view,6);view.Disposed+=delegate{backdrop.Dispose();};
    var angle=new TrackBar{Minimum=-180,Maximum=180,Value=22,TickStyle=TickStyle.None};angle.SetBounds(25,449,277,36);f.Controls.Add(angle);
    angle.ValueChanged+=delegate{view.Angle=angle.Value;view.Invalidate();};
    Action<string,int> label=(t,y)=>{var l=new Label{Text=t,ForeColor=Color.Coral};l.SetBounds(334,y,362,24);f.Controls.Add(l);};
@@ -130,6 +132,21 @@ partial class Camp {
    var nick=new TextBox{MaxLength=16};nick.SetBounds(334,45,177,30);f.Controls.Add(nick);
    var model=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList};model.Items.AddRange(new[]{"Steve • 4 px","Alex • 3 px"});model.SelectedIndex=0;model.SetBounds(522,44,174,30);f.Controls.Add(model);
    var list=new ListBox{BackColor=tile,ForeColor=Color.White,BorderStyle=BorderStyle.None};list.SetBounds(334,120,362,118);f.Controls.Add(list);
+   list.DrawMode=DrawMode.OwnerDrawFixed;list.ItemHeight=38;
+   list.DrawItem+=(sender,e)=>{
+    if(e.Index<0)return;
+    string item=list.Items[e.Index].ToString();
+    var g=e.Graphics;var rect=e.Bounds;
+    using(var brush=new SolidBrush((e.State&DrawItemState.Selected)!=0?Color.FromArgb(97,48,55):tile))g.FillRectangle(brush,rect);
+    try{
+     using(var face=OpenSkin(Path.Combine(closet,item+".png"))){
+      g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+      g.PixelOffsetMode=System.Drawing.Drawing2D.PixelOffsetMode.Half;
+      foreach(int x in new[]{8,40})g.DrawImage(face,new Rectangle(8,rect.Top+5,28,28),x,8,8,8,GraphicsUnit.Pixel);
+     }
+    }catch(Exception err){System.Diagnostics.Debug.WriteLine(err.Message);}
+    TextRenderer.DrawText(g,item,Font,new Rectangle(48,rect.Top,rect.Width-52,38),Color.White,TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis);
+   };
    var info=new Label{Text="В RIFTBORN скин передаётся при входе на сервер Camp. После смены перезапусти игру."};info.SetBounds(334,433,362,76);f.Controls.Add(info);
    var hint=new Label{Text="Вращение модели",TextAlign=ContentAlignment.MiddleCenter};hint.SetBounds(18,477,292,22);f.Controls.Add(hint);
    Func<string> selected=()=>Path.Combine(closet,(string)list.SelectedItem+".png");
@@ -148,7 +165,7 @@ partial class Camp {
    f.FormClosing+=delegate(object sender,FormClosingEventArgs e){e.Cancel=busy;};
    Action<string,int,int,int,Func<Task>> button=(text,x,y,width,work)=>{
     var b=new Button{Text=text,FlatStyle=FlatStyle.Flat,BackColor=y==292?hot:tile,ForeColor=Color.White};
-    b.FlatAppearance.BorderSize=0;b.SetBounds(x,y,width,39);f.Controls.Add(b);
+    b.FlatAppearance.BorderSize=0;b.SetBounds(x,y,width,39);Bevel(b);f.Controls.Add(b);
     b.Click+=async delegate{try{busy=true;await work();}catch(Exception e){info.Text=e.GetBaseException().Message;}finally{busy=false;f.Enabled=true;}};
    };
    button("+ Добавить PNG",334,243,176,async ()=>{

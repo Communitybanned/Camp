@@ -93,6 +93,7 @@ partial class Camp {
      if(length>0&&f.Length!=length)throw new IOException("Загрузка прервалась. Повтори попытку.");report(-1,"Проверка целостности архива…");f.Position=0;Check(tag,Sign(key,challenge.Concat(h.ComputeHash(f)).ToArray()));
     }
    }
+
    string stage=temp+"/stage";
    Directory.CreateDirectory(stage+"/mods");
    using(var z=ZipFile.OpenRead(file)){
@@ -157,33 +158,37 @@ partial class Camp {
  }
  void StopShare(){
   activeInvite=null;
+  sharedPack.Enabled=true;
   copyInvite.Enabled=false;
   if(listener!=null){listener.Stop();listener=null;}
   if(snapshot!=null){try{File.Delete(snapshot);}catch(IOException){}snapshot=null;}
   status.Text="Раздача остановлена";
  }
  async void Publish(){
-  using(var dialog=ShareDialog(packs.Text))if(dialog.ShowDialog(this)!=DialogResult.Yes)return;
+  string share=sharedPack.Text;
+  if(!packs.Items.Contains(share))return;
+  using(var dialog=ShareDialog(share))if(dialog.ShowDialog(this)!=DialogResult.Yes)return;
   Enabled=false;
   try{
-   var ip=Vpn();string src=Client;
+   var ip=Vpn();string root=Path.GetFullPath("Packs/"+share),src=Path.Combine(root,"client");
    StopShare();status.Text="Упаковка сборки…";
    string dir=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
    snapshot=dir+".zip";
    await Task.Run(()=>{try{if(!IsRunecraft(src))PatchRift(src);CopyPack(src,dir);ZipFile.CreateFromDirectory(dir,snapshot,CompressionLevel.NoCompression,false);}
     finally{if(Directory.Exists(dir))Directory.Delete(dir,true);}});
    Directory.CreateDirectory(".camp");
-   string path=CustomPack?"Packs/"+packs.Text+"/share.key":".camp/host.key";
+   string path=File.Exists(root+"/custom")||File.Exists(root+"/origin")?root+"/share.key":".camp/host.key";
    if(!File.Exists(path))File.WriteAllBytes(path,RandomBytes());
    byte[] key=File.ReadAllBytes(path);
    var manifest=await Task.Run(()=>IndexPack(snapshot));
    var digest=await Task.Run(()=>HashPack(snapshot));listener=new TcpListener(ip,Port);listener.Start();
    var running=Listen(listener,snapshot,key,src,digest,manifest);
    activeInvite=ip+"#"+Convert.ToBase64String(key);
+   sharedPack.Enabled=false;
    copyInvite.Enabled=true;
    try{
     CopyInvite();
-    status.Text="Раздаётся «"+packs.Text+"». Код скопирован. Оставь Camp открытым.";
+    status.Text="Раздаётся «"+share+"». Код скопирован. Оставь Camp открытым.";
    }catch(System.Runtime.InteropServices.ExternalException){
     status.Text="Раздача запущена. Буфер обмена занят, нажми «Скопировать код» ещё раз.";
    }

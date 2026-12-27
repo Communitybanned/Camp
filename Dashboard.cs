@@ -8,7 +8,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 partial class Camp {
- static Color ink=Color.FromArgb(16,17,24),rail=Color.FromArgb(23,24,33),tile=Color.FromArgb(32,34,46),muted=Color.FromArgb(168,173,195),hot=Color.FromArgb(247,78,56);
+ static Color ink=Color.FromArgb(16,17,24),rail=Color.FromArgb(23,24,33),tile=Color.FromArgb(32,34,46),muted=Color.FromArgb(168,173,195),hot=Color.FromArgb(227,65,57);
  readonly Panel[] screens=new Panel[5];
  readonly Button[] navigation=new Button[5];
  readonly CheckBox vpn=new CheckBox();
@@ -17,7 +17,7 @@ partial class Camp {
  Label eulaStatus;
  string acceptFor;
  Button gameOnly;
- Label headline,summary,modsTotal,shaderTotal,serverInfo,heroVersion,heroTag;
+ Label headline,serverInfo,heroVersion;
  Panel packList;
  int current;
  [DllImport("user32.dll")]static extern bool ReleaseCapture();
@@ -41,7 +41,7 @@ partial class Camp {
  }
  Button Tap(Control parent,string text,int x,int y,int w,int h,Action action,bool primary=false){
   var b=Put(parent,new Button{Text=text,BackColor=primary?hot:tile,ForeColor=Color.White,Font=new Font("Segoe UI",10,FontStyle.Bold),Cursor=Cursors.Hand,FlatStyle=FlatStyle.Flat},x,y,w,h);
-  b.FlatAppearance.BorderSize=0;b.FlatAppearance.MouseOverBackColor=primary?Color.Tomato:Color.FromArgb(52,54,71);Round(b,9);
+  b.FlatAppearance.BorderSize=0;b.FlatAppearance.MouseOverBackColor=primary?Color.Tomato:Color.FromArgb(52,54,71);Bevel(b);
   b.Click+=delegate{try{action();}catch(Exception e){MessageBox.Show(this,e.Message,"Camp");}};
   return b;
  }
@@ -73,64 +73,22 @@ partial class Camp {
  void Navigate(int page){
   current=page;
   for(int i=0;i<screens.Length;i++){
-   screens[i].Visible=i==page;navigation[i].BackColor=i==page?Color.FromArgb(63,35,39):rail;
+   screens[i].Visible=i==page;navigation[i].BackColor=i==page?Color.FromArgb(52,36,43):rail;
    navigation[i].ForeColor=i==page?Color.FromArgb(255,111,85):muted;
   }
   if(page!=2)side.Checked=false;
   LoadMods();RefreshHome();
  }
- Panel cover;
- string coverPath;
- void RefreshCover(bool rc){
-  string path=Path.Combine(Client,"..","cover.png");
-  if(!File.Exists(path)&&rc)path=Path.Combine(Client,"config/fancymenu/slideshows/runecraft_realms/images",SoloProfile?"08_archwood_watchtower.png":"01_thornkeep_at_dusk.png");
-  if(!File.Exists(path))path="";
-  if(path==coverPath)return;
-  Bitmap next=null;
-  if(path!=""){
-   try{
-    using(var src=Image.FromFile(path)){
-     next=new Bitmap(776,297);
-     using(var g=Graphics.FromImage(next))
-     using(var shade=new LinearGradientBrush(new Rectangle(0,0,776,297),Color.FromArgb(240,10,12,22),Color.Transparent,0f)){
-      g.InterpolationMode=InterpolationMode.HighQualityBicubic;
-      float scale=Math.Max(776f/src.Width,297f/src.Height);
-      float w=src.Width*scale,h=src.Height*scale;
-      g.DrawImage(src,(776-w)/2,(297-h)/2,w,h);
-      shade.Blend=new Blend{Positions=new[]{0f,.4f,.82f,1f},Factors=new[]{0f,.23f,.97f,1f}};
-      g.FillRectangle(shade,0,0,776,297);
-     }
-    }
-   }catch(Exception e){
-    if(!(e is IOException||e is ArgumentException||e is OutOfMemoryException||e is UnauthorizedAccessException||e is ExternalException))throw;
-    if(next!=null)next.Dispose();
-    next=null;
-   }
-  }
-  if(next==null){
-   using(var stream=typeof(Camp).Assembly.GetManifestResourceStream("Hero.png"))
-   using(var image=Image.FromStream(stream))next=new Bitmap(image);
-  }
-  var previous=cover.BackgroundImage;
-  cover.BackgroundImage=next;
-  coverPath=path;
-  if(previous!=null)previous.Dispose();
- }
 
  void RefreshHome(){
   if(packs.SelectedIndex<0||profile==null||headline==null)return;
   bool r=packs.Text==Rift,rc=IsRunecraft(Client);
-  RefreshCover(rc);
-  profile.Text="  "+packs.Text+"    ▾";
-  headline.Text=r?"RIFTBORN":packs.Text;
-  float titleSize=headline.Text.Length>18?17:headline.Text.Length>11?25:37;
-  if(headline.Font.Size!=titleSize){var oldFont=headline.Font;headline.Font=new Font("Segoe UI Black",titleSize);oldFont.Dispose();}
-  heroTag.Text=rc?"◆    RUNECRAFT    /    BETA 4":r?"◆    DARK FANTASY     /     RU":"◆    MINECRAFT JAVA";
-  summary.Text=rc?(Guest?"Одиночное приключение":"Совместное приключение"):r?"Пепел Иггдрасиля":File.Exists(Origin)?"Сборка друга":"Личная сборка";
-  heroVersion.Text=rc?"1.20.1     •     Forge 47.4.29     •     Java 17":r?"1.20.1     •     Forge 47.4.10     •     Сага в 6 актах":"1.20.1     •     Forge     •     Java 17";
-  modsTotal.Text=Directory.GetFiles(Path.Combine(Client,"mods"),"*.jar").Length.ToString();
+  headline.Text=packs.Text;
+  try{heroVersion.Text="1.20.1    /    Forge "+RequiredForge(Client)+"    ▾";}catch(IOException){heroVersion.Text="Проверь Forge";}
+  modCount.Text="Установлено: "+Directory.GetFiles(Path.Combine(Client,"mods"),"*.jar").Length;
   string shaders=Path.Combine(Client,"shaderpacks");
-  shaderTotal.Text=Directory.Exists(shaders)?Directory.GetFiles(shaders,"*.zip").Length.ToString():"0";
+  shadeCount.Text="В папке: "+(Directory.Exists(shaders)?Directory.GetFiles(shaders,"*.zip").Length:0);
+  SkinPreview();
   bool ready=!Guest&&File.Exists(server+"/start-server.cmd");
   launchServer.Enabled=serverFolder.Enabled=worldButton.Enabled=ready;
   string eula=Path.Combine(server,"eula.txt");
@@ -143,88 +101,17 @@ partial class Camp {
   if(ready && File.Exists(server+"/server.properties"))serverInfo.Text+="   /   "+WorldName(server);
   side.Visible=ready;
   RefreshControls();
-  if(current==1){
-   while(packList.Controls.Count>0)packList.Controls[0].Dispose();
-   int y=0;
-   foreach(string item in packs.Items){
-    string name=item;
-    var n=Directory.GetFiles(Path.Combine("Packs",name,"client","mods"),"*.jar").Length;
-    var btn=Tap(packList,"    "+name+"      /      Модов: "+n+(name==packs.Text?"        ✓":""),0,y,744,54,()=>{packs.SelectedItem=name;Navigate(0);},name==packs.Text);
-    btn.TextAlign=ContentAlignment.MiddleLeft;if(name==packs.Text){btn.BackColor=Color.FromArgb(63,35,39);btn.ForeColor=Color.FromArgb(255,132,110);}y+=63;
-   }
-  }
+  if(current==1)ShowPacks();
+  if(current==4)ChooseShare();
  }
  void SetupUi(){
   SuspendLayout();DoubleBuffered=true;AutoScaleMode=AutoScaleMode.None;
   Font=new Font("Segoe UI",10);BackColor=ink;ForeColor=Color.White;
-  FormBorderStyle=FormBorderStyle.None;ClientSize=new Size(1040,642);StartPosition=FormStartPosition.CenterScreen;
+  FormBorderStyle=FormBorderStyle.None;ClientSize=new Size(CW,676);StartPosition=FormStartPosition.CenterScreen;
   Text="Camp   /   Minecraft Java";Round(this,16);MouseDown+=DragWindow;
-  var bar=Block(this,0,0,208,642,rail,0);bar.MouseDown+=DragWindow;
-  var logo=Block(bar,23,23,39,39,hot,10);
-  logo.Paint+=(o,e)=>{e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;e.Graphics.FillPolygon(Brushes.White,new[]{new Point(5,30),new Point(19,6),new Point(33,30),new Point(25,30),new Point(19,19),new Point(13,30)});};
-  Txt(bar,"CAMP",71,17,126,47,19,Color.White,true).MouseDown+=DragWindow;
-  Txt(bar,"МЕНЮ",26,91,130,21,8,muted,true);
-  string[] titles={"Главная","Сборки","Моды","Сервер","Друзья"};
-  string[] icons={"\uE80F","\uE8B7","\uE74C","\uE968","\uE716"};
-  for(int i=0;i<5;i++){
-   int idx=i;
-   var b=navigation[i]=Tap(bar,"           "+titles[i],13,124+i*51,182,44,()=>Navigate(idx));
-   b.TextAlign=ContentAlignment.MiddleLeft;
-   b.Paint+=delegate(object o,PaintEventArgs e){using(var font=new Font("Segoe MDL2 Assets",13))TextRenderer.DrawText(e.Graphics,icons[idx],font,new Point(13,12),b.ForeColor);};
-   screens[i]=Block(this,236,78,776,516,ink,0);
-  }
-  Tap(bar,"Память и журнал",17,473,174,44,Settings);
-  Tap(bar,"Персонаж",17,529,174,48,()=>{Character();LoadMods();RefreshHome();});
-  Txt(bar,"CAMP    /    "+Installed.ToString(3),29,592,154,26,8,muted,true);
-  Txt(this,"ПРОФИЛЬ",238,20,91,36,8,muted,true).MouseDown+=DragWindow;
-  profile=Tap(this,"",327,18,215,39,()=>Navigate(1));
-  updateButton=Tap(this,"Проверить обновления",602,18,303,39,UpdateClick);
-  Tap(this,"—",920,18,41,38,()=>WindowState=FormWindowState.Minimized);
-  var close=Tap(this,"×",968,18,43,38,Close);close.Font=new Font("Segoe UI",16);
-  var home=screens[0];
-  cover=Block(home,0,0,776,297,ink,16);
-  cover.Disposed+=delegate{if(cover.BackgroundImage!=null)cover.BackgroundImage.Dispose();};
-  cover.BackgroundImageLayout=ImageLayout.Stretch;
-  heroTag=Txt(cover,"",32,30,355,25,9,Color.FromArgb(255,164,125),true);
-  headline=Txt(cover,"",26,57,478,76,37,Color.White,true);
-  headline.Font=new Font("Segoe UI Black",37);
-  headline.AutoEllipsis=true;
-  summary=Txt(cover,"",32,126,404,35,16,Color.White,true);
-  heroVersion=Txt(cover,"",33,164,405,30,10,Color.FromArgb(218,220,236));
-  adventure=Tap(cover,"",30,218,235,49,Adventure,true);
-  gameOnly=Tap(cover,"Только игра",276,218,139,49,LaunchGame);
-  Txt(home,"Моя сборка",0,315,306,43,15,Color.White,true);
-  homeVpn=Put(home,new CheckBox{Text="Radmin VPN",ForeColor=muted},427,319,166,35);
-  homeVpn.CheckedChanged+=delegate{vpn.Checked=homeVpn.Checked;};
-  vpn.CheckedChanged+=delegate{homeVpn.Checked=vpn.Checked;Probe();};
-  Tap(home,"Папка игры",604,315,171,42,()=>Process.Start(Client));
-  var modCard=Block(home,0,371,245,137,tile);
-  var shaderCard=Block(home,262,371,245,137,tile);
-  var friendCard=Block(home,524,371,252,137,tile);
-  modsTotal=Txt(modCard,"",19,12,140,62,27,Color.White,true);
-  shaderTotal=Txt(shaderCard,"",19,12,140,62,27,Color.White,true);
-  presence=Txt(friendCard,"Проверка…",15,19,220,43,11,Color.White,true);
-  Txt(modCard,"Моды",21,75,182,38,12,muted,true);
-  Txt(shaderCard,"Шейдеры",21,75,185,38,12,muted,true);
-  addressLabel=Txt(friendCard,"Сервер",16,75,227,38,10,muted,true);
-  Action<Panel,Action> link=(box,go)=>{
-   Txt(box,"↗",box.Width-50,13,39,42,18,Color.Coral,true);
-   box.Cursor=Cursors.Hand;box.Click+=delegate{go();};
-   foreach(Control c in box.Controls)c.Click+=delegate{go();};
-  };
-  link(modCard,()=>Navigate(2));link(shaderCard,()=>{string d=Path.Combine(Client,"shaderpacks");Directory.CreateDirectory(d);Process.Start(d);});link(friendCard,()=>{
-   if(!SoloProfile){Navigate(3);return;}
-   var saves=Path.Combine(Client,"saves");
-   Directory.CreateDirectory(saves);Process.Start(saves);
-  });
-  for(int i=1;i<5;i++)Txt(screens[i],titles[i],0,0,540,54,23,Color.White,true);
-  var lib=screens[1];
-  Tap(lib,"+ Создать",0,71,114,43,()=>{Create(false);RefreshHome();});
-  Tap(lib,"Из папки",124,71,116,43,()=>ImportPack(false,false));
-  Tap(lib,"Из ZIP",250,71,99,43,()=>ImportPack(true,false));
-  Tap(lib,"Экспорт ZIP",359,71,147,43,Export);
-  Tap(lib,Directory.Exists("Packs/"+Rift)?"RIFTBORN RU":"Установить RIFTBORN",516,71,258,43,InstallRift,true);
-  packList=Block(lib,0,139,775,364,ink,0);packList.AutoScroll=true;
+  LobbyShell();
+  for(int i=2;i<5;i++)Txt(screens[i],new[]{"","","Моды","Сервер","Друзья"}[i],0,0,540,54,23,Color.White,true);
+  BuildLibrary(screens[1]);
   var mp=screens[2];
   count.ForeColor=muted;count.TextAlign=ContentAlignment.MiddleRight;Put(mp,count,490,12,279,32);
   filter.BackColor=tile;filter.ForeColor=Color.White;filter.BorderStyle=BorderStyle.FixedSingle;
@@ -238,7 +125,7 @@ partial class Camp {
   var host=screens[3];
   BuildHost(host);
   FriendPage(screens[4]);
-  status.ForeColor=muted;status.Text="Локальный профиль   •   Java 17";Put(this,status,236,597,777,42);
+
   SetupCountdown();
   FormClosing+=CloseHost;
   side.CheckedChanged+=delegate{LoadMods();};packs.SelectedIndexChanged+=delegate{side.Checked=false;if(managed==null)console.Text="Здесь появится журнал сервера, запущенного через Camp.";code.Text=File.Exists(Origin)?File.ReadAllText(Origin):"";LoadMods();RefreshHome();Probe();};

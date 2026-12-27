@@ -10,9 +10,10 @@ class Avatar:Panel {
  public int Angle=22;
  double c,s;
  readonly List<Tuple<double,Action>> faces=new List<Tuple<double,Action>>();
- public Avatar(){DoubleBuffered=true;BackColor=Color.FromArgb(27,41,54);}
+ public float Zoom=11;
+ public Avatar(){SetStyle(ControlStyles.SupportsTransparentBackColor,true);DoubleBuffered=true;BackColor=Color.FromArgb(27,41,54);}
  PointF Project(double x,double y,double z){
-  return new PointF((float)(Width*.5+11*(x*c+z*s)),(float)(Height*.5+11*((y-16)*.986+(z*c-x*s)*.165)));
+  return new PointF((float)(Width*.5+Zoom*(x*c+z*s)),(float)(Height*.5+Zoom*((y-16)*.986+(z*c-x*s)*.165)));
  }
  void Face(Graphics g,int u,int v,int w,int h,double x,double y,double z,double dx,double dz,double back,int light){
   double mx=x+w*dx/2,mz=z+w*dz/2+h*back/2;
@@ -37,11 +38,25 @@ class Avatar:Panel {
    Face(g,u+d,v,w,d,x,y-pad,-d*.5,1,0,1,100);
   }
  }
+ public static Bitmap CampGuest(){
+  var img=new Bitmap(64,64);
+  using(var g=Graphics.FromImage(img)){
+   g.Clear(Color.Transparent);
+   using(var baseColor=new SolidBrush(Color.FromArgb(49,43,77))){
+    g.FillRectangle(baseColor,0,0,32,16);g.FillRectangle(baseColor,0,16,56,16);g.FillRectangle(baseColor,16,48,32,16);
+   }
+   g.FillRectangle(Brushes.MidnightBlue,8,8,8,8);
+   g.FillRectangle(Brushes.Gold,9,11,2,2);g.FillRectangle(Brushes.Gold,13,11,2,2);
+   g.FillRectangle(Brushes.Crimson,0,14,32,2);g.FillRectangle(Brushes.Crimson,16,20,24,2);
+   g.FillRectangle(Brushes.Gold,23,23,2,2);
+  }
+  return img;
+ }
  protected override void OnPaint(PaintEventArgs e){
   base.OnPaint(e);var g=e.Graphics;
   if(Skin==null){TextRenderer.DrawText(g,"Добавь скин в гардероб",Font,ClientRectangle,Color.White,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);return;}
   c=Math.Cos(Angle*Math.PI/180);s=Math.Sin(Angle*Math.PI/180);faces.Clear();
-  using(var shadow=new SolidBrush(Color.FromArgb(14,26,36)))g.FillEllipse(shadow,70,369,152,31);
+  using(var shadow=new SolidBrush(Color.FromArgb(115,9,11,26)))g.FillEllipse(shadow,Width/2-8*Zoom,Height/2+14*Zoom,16*Zoom,3*Zoom);
   int arm=Slim?3:4;
   Box(g,0,0,32,0,-4,0,8,8,8);
   Box(g,16,16,16,32,-4,8,8,12,4);

@@ -67,7 +67,7 @@ partial class Camp {
    if(line==progressLine)return;
    progressLine=line;
    timing.Parent=current==4?(Control)screens[4]:this;
-   timing.SetBounds(current==4?0:236,current==4?264:594,775,current==4?33:45);
+   timing.SetBounds(current==4?0:152,current==4?264:626,775,current==4?33:45);
    status.Visible=line.Length==0;
    timing.Visible=line.Length>0;timing.BringToFront();timing.Invalidate();
   };
