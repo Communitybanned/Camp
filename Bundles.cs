@@ -123,15 +123,19 @@ partial class Camp {
   IPAddress ip;
   return IPAddress.TryParse(address,out ip)&&ip.AddressFamily==AddressFamily.InterNetwork&&ip.GetAddressBytes()[0]==26?ip.ToString():null;
  }
+ static string ParseFriendIp(string input){
+  string value=input.Trim();
+  if(value.EndsWith(":25565",StringComparison.Ordinal))value=value.Substring(0,value.Length-6);
+  IPAddress parsed;
+  if(IPAddress.TryParse(value,out parsed)&&parsed.AddressFamily==AddressFamily.InterNetwork&&parsed.GetAddressBytes()[0]==26&&parsed.ToString()==value)return value;
+  throw new IOException("Введи адрес Radmin вида 26.x.x.x или 26.x.x.x:25565.");
+ }
  void AddressDialog(){
-  string ip=NameDialog("Адрес сервера Radmin VPN без порта",FriendAddress()??"");
+  string ip=NameDialog("Адрес Radmin VPN (можно с портом :25565)",FriendAddress()??"");
   if(ip==null)return;
-  string path="Packs/"+packs.Text+"/address";IPAddress parsed;
-  if(ip=="")File.Delete(path);
-  else if(IPAddress.TryParse(ip,out parsed)&&parsed.AddressFamily==AddressFamily.InterNetwork&&parsed.GetAddressBytes()[0]==26)
-    File.WriteAllText(path,parsed.ToString());
-  else throw new IOException("Введи адрес Radmin вида 26.x.x.x без порта.");
-  Probe();status.Text="Адрес сервера сохранён для "+packs.Text;
+  string path="Packs/"+packs.Text+"/address";
+  if(ip.Trim()=="")File.Delete(path);else File.WriteAllText(path,ParseFriendIp(ip));
+  RefreshControls();Probe();status.Text="Адрес сервера сохранён для "+packs.Text;
  }
  Button setupZip,setupFolder,setAddress,refreshOrigin;
  ComboBox sharedPack;

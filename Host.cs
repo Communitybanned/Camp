@@ -52,6 +52,7 @@ partial class Camp {
   stopHost.Enabled=active&&!stopping;
   restartHost.Enabled=saveHost.Enabled=sendCommand.Enabled=command.Enabled=active&&readyToJoin&&!stopping;
   bool solo=SoloProfile;
+  lobbyCopyIp.Visible=serverCopyIp.Visible=!solo&&(local||Guest);
   gameOnly.Visible=!solo;
   if(solo){presence.Text="Мои миры";presence.ForeColor=Color.White;addressLabel.Text="Открыть папку";}
   adventure.Enabled=!backingUp&&!stopping&&(local||Guest);
@@ -136,7 +137,8 @@ partial class Camp {
   }
  }
  void BuildHost(Panel host){
-  serverInfo=Txt(host,"",2,48,765,34,13,Color.White,true);
+  serverInfo=Txt(host,"",2,44,556,34,12,Color.White,true);
+  serverCopyIp=Tap(host,"Копировать адрес",565,38,207,37,CopyServerAddress);
   vpn.Text="Radmin VPN";Put(host,vpn,2,86,147,31);
   autoCopy=Put(host,new CheckBox{Text="Копия после остановки",Checked=!File.Exists(".camp/no-auto-copy")},156,86,241,31);
   autoCopy.CheckedChanged+=delegate{

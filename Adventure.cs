@@ -58,6 +58,17 @@ partial class Camp {
   if(!vpn.Checked)return "127.0.0.1";
   try{return Vpn().ToString();}catch{return null;}
  }
+ Button lobbyCopyIp,serverCopyIp;
+ void CopyServerAddress(){
+  string ip=TargetIp();
+  if(ip==null){status.Text=Guest?"Укажи адрес друга на вкладке «Сервер».":"Проверь подключение к Radmin VPN.";return;}
+  if(ip=="127.0.0.1"){status.Text="Для друзей запусти сервер с включённым Radmin VPN.";return;}
+  string address=ip+":25565";
+  try{
+   Clipboard.SetText(address);
+   status.Text="Адрес скопирован: "+address+"   •   Вставь через Ctrl+V.";
+  }catch(System.Runtime.InteropServices.ExternalException){status.Text="Буфер обмена занят. Повтори попытку.";}
+ }
  bool probing;
  async void Probe(){
   if(SoloProfile||probing||IsDisposed||!IsHandleCreated)return;
@@ -75,7 +86,7 @@ partial class Camp {
  }
  async void Adventure(){
   if(SoloProfile){LaunchGame();return;}
-  if(game!=null&&!game.HasExited){status.Text="Minecraft уже открыт. Подключись через меню сетевой игры.";return;}
+  if(game!=null&&!game.HasExited){status.Text="Minecraft уже открыт. Скопируй адрес и вставь его в «Прямое подключение».";return;}
   bool friend=Guest;
   if(!friend&&managed!=null&&managedRoot==server){
    if(stopping)return;
