@@ -1,6 +1,8 @@
-# Camp 0.6.2 • Windows x64 • Minecraft Java 1.20.1 • Forge 47.4.10 и 47.4.29 • Java 17
+# Camp 0.6.3 • Windows x64 • Minecraft Java 1.20.1 • Forge 47.4.10 и 47.4.29 • Java 17
 
 [Скачать CampFriends.zip для Windows](https://github.com/Communitybanned/Camp/releases/latest/download/CampFriends.zip)
+
+При скачивании сборки Camp показывает скорость и примерное время до конца передачи. Прогноз появляется через несколько секунд, если известен размер загрузки. При обновлении учитываются только запрошенные файлы. Распаковка и настройка Java и Forge займут дополнительное время.
 
 При первом запуске распакуй ZIP в отдельную папку. Для обновления нажми «Обновить и перезапустить» в Camp или закрой Camp и замени только Camp.exe. Сохрани Packs, Server и .camp. Закрой Minecraft перед обновлением сборки.
 

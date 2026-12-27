@@ -65,7 +65,7 @@ partial class Camp {
    for(int i=0;i<files.Length;i++)if(request[i]==1)using(var input=files[i].Open())input.CopyTo(s);
   }
  }
- static void ReceiveChanges(Stream s,string root,string work,byte[] key,byte[] challenge,Action<int,string> report){
+ static void ReceiveChanges(Stream s,string root,string work,byte[] key,byte[] challenge,Action<int,string> report,DownloadClock meter){
   var reader=new BinaryReader(s);
   int length=reader.ReadInt32();
   if(length<4||length>32*1024*1024)throw new IOException("Ошибка размера списка файлов.");
@@ -93,6 +93,7 @@ partial class Camp {
    if(i==0||clock.ElapsedMilliseconds>150){report(i*100/list.Count,"Сверка файлов   "+(i+1)+" / "+list.Count);clock.Restart();}
   }
   s.Write(ask,0,ask.Length);
+  if(needed>0)meter.Start(needed);
   long done=0;var buffer=new byte[81920];clock.Restart();long stamp=-250;
   for(int i=0;i<list.Count;i++)if(ask[i]!=0){
    var e=list[i];var dst=Path.Combine(stage,e.name);
@@ -101,7 +102,7 @@ partial class Camp {
     while(left>0){
      int read=s.Read(buffer,0,(int)Math.Min(left,buffer.Length));
      if(read==0)throw new EndOfStreamException("Загрузка прервалась.");
-     output.Write(buffer,0,read);left-=read;done+=read;
+     output.Write(buffer,0,read);left-=read;done+=read;meter.Add(read);
      if(clock.ElapsedMilliseconds-stamp>=200){
       stamp=clock.ElapsedMilliseconds;
       report((int)(done*100/needed),string.Format("Изменения   {0:F1} / {1:F1} МБ    •    {2:F1} МБ/с",done/1048576d,needed/1048576d,done/1048576d/Math.Max(.1,clock.Elapsed.TotalSeconds)));
@@ -110,6 +111,7 @@ partial class Camp {
    }
    if(!Matches(dst,e.hash))throw new IOException("Ошибка проверки "+e.name);
   }
+  meter.Stop();
   int changes=ask.Count(x=>x==1);
   bool removed=parts.Any(p=>Directory.Exists(root+"/client/"+p)&&Directory.EnumerateFiles(root+"/client/"+p,"*",SearchOption.AllDirectories)
     .Any(f=>!names.Contains(f.Substring((root+"/client/").Length).Replace('/','\\'))));

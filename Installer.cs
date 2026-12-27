@@ -17,6 +17,9 @@ partial class Camp {
    return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","")==expected;
  }
  static string Fetch(string url,string cache,string hash){
+  return FetchFile(url,cache,hash,null);
+ }
+ static string FetchFile(string url,string cache,string hash,DownloadClock meter){
   if(Matches(cache,hash))return cache;
   Directory.CreateDirectory(Path.GetDirectoryName(cache));
   for(int n=0;;n++){
@@ -24,7 +27,20 @@ partial class Camp {
    try{
     using(var web=new WebClient()){
      web.Headers["User-Agent"]="Communitybanned/Camp/0.4.0";
-     web.DownloadFile(url,tmp);
+     if(meter==null)web.DownloadFile(url,tmp);
+     else{
+      long received=0;
+      try{
+       using(var input=web.OpenRead(url))using(var output=File.Create(tmp)){
+        byte[] buffer=new byte[81920];int read;
+        while((read=input.Read(buffer,0,buffer.Length))>0){
+         output.Write(buffer,0,read);received+=read;meter.Add(read);
+        }
+        long size;
+        if(long.TryParse(web.ResponseHeaders["Content-Length"],out size)&&received!=size)throw new WebException("Загрузка прервалась.");
+       }
+      }catch{meter.Add(-received);throw;}
+     }
     }
     if(!Matches(tmp,hash))throw new IOException("Файл отличается от проверенной версии: "+url);
     File.Copy(tmp,cache,true);return cache;
@@ -32,23 +48,31 @@ partial class Camp {
    finally{if(File.Exists(tmp))File.Delete(tmp);}
   }
  }
- static void SetupRift(Action<string> progress){
+ static void SetupRift(Action<string> progress,DownloadClock meter=null){
   string dest=Path.GetFullPath("Packs/"+Rift);
   if(Directory.Exists(dest))throw new IOException("Профиль RIFTBORN RU уже существует. Выбери его в списке.");
   ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
   ServicePointManager.DefaultConnectionLimit=6;
-  progress("Скачивание RIFTBORN 3.4.13…");
-  string archive=Fetch("https://www.curseforge.com/api/v1/mods/1660482/files/8703837/download",".camp/rift.zip",ArchiveHash);
+  progress("Проверка кэша RIFTBORN…");
   string[] rows;
   using(var r=new StreamReader(typeof(Camp).Assembly.GetManifestResourceStream("Riftborn.files")))
    rows=r.ReadToEnd().Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);
   if(rows.Length!=154)throw new IOException("Неполный список файлов.");
-  int done=0;
-  Parallel.ForEach(rows,new ParallelOptions{MaxDegreeOfParallelism=5},row=>{
-   var p=row.Split('|');
-   Fetch("https://www.curseforge.com/api/v1/mods/"+p[0]+"/files/"+p[1]+"/download",".camp/files/"+p[1]+"/file.bin",p[2]);
+  string archive=".camp/rift.zip";
+  bool needArchive=!Matches(archive,ArchiveHash);
+  var missing=rows.Select(row=>row.Split('|')).Where(p=>!Matches(".camp/files/"+p[1]+"/file.bin",p[2])).ToArray();
+  long needed=(needArchive?50698995L:0L)+missing.Sum(p=>long.Parse(p[5]));
+  if(needed>0&&meter!=null)meter.Start(needed);
+  if(needArchive){
+   progress("Скачивание RIFTBORN 3.4.13…");
+   FetchFile("https://www.curseforge.com/api/v1/mods/1660482/files/8703837/download",archive,ArchiveHash,meter);
+  }
+  int done=rows.Length-missing.Length;
+  Parallel.ForEach(missing,new ParallelOptions{MaxDegreeOfParallelism=5},p=>{
+   FetchFile("https://www.curseforge.com/api/v1/mods/"+p[0]+"/files/"+p[1]+"/download",".camp/files/"+p[1]+"/file.bin",p[2],meter);
    progress("Проверено файлов RIFTBORN: "+Interlocked.Increment(ref done)+" / "+rows.Length);
   });
+  if(meter!=null)meter.Stop();
   string temp=Path.GetFullPath(".camp/setup-"+Guid.NewGuid().ToString("N")),client=temp+"/client";
   Directory.CreateDirectory(client);
   try{
@@ -75,10 +99,11 @@ partial class Camp {
   if(MessageBox.Show("Скачать 154 файла с CurseForge и Packet Fixer с Modrinth и создать профиль RIFTBORN RU? Для игры нужны Forge 47.4.10 и Java 17.","Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
   Enabled=false;
   try{
-   await Task.Run(()=>SetupRift(msg=>BeginInvoke((Action)(()=>status.Text=msg))));
+   countdown.Start();
+   await Task.Run(()=>SetupRift(msg=>BeginInvoke((Action)(()=>status.Text=msg)),download));
    packs.Items.Add(Rift);packs.SelectedItem=Rift;side.Checked=false;Navigate(0);
    status.Text="RIFTBORN установлен. Выбери Forge 47.4.10 и папку клиента в игровом лаунчере.";
   }catch(Exception e){status.Text="Установка прервана. Нажми ещё раз для продолжения.";MessageBox.Show(e.GetBaseException().Message);}
-  finally{Enabled=true;}
+  finally{FinishCountdown();Enabled=true;}
  }
 }

@@ -144,8 +144,8 @@ partial class Camp {
   refreshOrigin=Tap(page,"Обновить профиль",0,196,357,43,()=>DownloadTo(false));
   Tap(page,"Обновить CampFriends",370,196,402,43,()=>DownloadTo(false,true));
   Put(page,transfer,0,250,772,12);transfer.Visible=false;
-  Txt(page,"Поделиться профилем",0,280,700,44,15,Color.White,true);
-  Txt(page,"Публикуй только разрешённые для группы файлы. Проверь config и скрипты. Подключитесь к одной сети Radmin VPN.",0,329,756,58,11,muted);
+  Txt(page,"Поделиться профилем",0,299,700,39,15,Color.White,true);
+  Txt(page,"Публикуй только разрешённые для группы файлы. Проверь config и скрипты. Подключитесь к одной сети Radmin VPN.",0,338,756,58,11,muted);
   Tap(page,"Опубликовать",0,407,195,46,Publish,true);
   copyInvite=Tap(page,"Скопировать код",208,407,201,46,CopyInvite);
   copyInvite.Enabled=false;

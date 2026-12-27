@@ -239,6 +239,7 @@ partial class Camp {
   BuildHost(host);
   FriendPage(screens[4]);
   status.ForeColor=muted;status.Text="Локальный профиль   •   Java 17";Put(this,status,236,597,777,42);
+  SetupCountdown();
   FormClosing+=CloseHost;
   side.CheckedChanged+=delegate{LoadMods();};packs.SelectedIndexChanged+=delegate{side.Checked=false;if(managed==null)console.Text="Здесь появится журнал сервера, запущенного через Camp.";code.Text=File.Exists(Origin)?File.ReadAllText(Origin):"";LoadMods();RefreshHome();Probe();};
   Directory.CreateDirectory("Packs/Survival/client/mods");

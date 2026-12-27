@@ -51,7 +51,10 @@ partial class Camp {
    }
   }
  }
- static bool Receive(IPAddress ip,int port,byte[] key,string root,Action<int,string> report=null){if(report==null)report=(v,t)=>{};
+ static bool Receive(IPAddress ip,int port,byte[] key,string root,Action<int,string> report=null){
+  return ReceiveWithClock(ip,port,key,root,report,new DownloadClock());
+ }
+ static bool ReceiveWithClock(IPAddress ip,int port,byte[] key,string root,Action<int,string> report,DownloadClock meter){if(report==null)report=(v,t)=>{};
   Directory.CreateDirectory(root);
   string temp=Path.Combine(root,Guid.NewGuid().ToString("N"));
   Directory.CreateDirectory(temp);
@@ -65,7 +68,7 @@ partial class Camp {
     bool delta=nonce.Take(Delta.Length).SequenceEqual(Delta);
     if(delta)Delta.CopyTo(challenge,0);
     var proof=Sign(key,nonce);s.Write(proof,0,32);s.Write(challenge,0,32);
-    if(delta){ReceiveChanges(s,root,temp,key,challenge,report);return true;}
+    if(delta){ReceiveChanges(s,root,temp,key,challenge,report,meter);return true;}
     report(-1,"Подключено. Ожидание ответа владельца…");
     var tag=Read32(s);long length=0;
     if(tag.Take(Marker.Length).SequenceEqual(Marker)){
@@ -73,18 +76,20 @@ partial class Camp {
      if(length<=0||length>3L*1024*1024*1024)throw new IOException("Недопустимый размер сборки.");
      tag=Read32(s);
     }
+    meter.Start(length);
     var clock=System.Diagnostics.Stopwatch.StartNew();long last=-300;
     using(var f=File.Create(file))using(var h=SHA256.Create()){
      byte[] b=new byte[81920];int n;
      while((n=s.Read(b,0,b.Length))>0){
       if(f.Length+n>3L*1024*1024*1024)throw new IOException("Архив больше 3 ГБ.");
-      f.Write(b,0,n);
+      f.Write(b,0,n);meter.Add(n);
       if(clock.ElapsedMilliseconds-last>=250){
        last=clock.ElapsedMilliseconds;
        int percent=length==0?-1:(int)Math.Min(100,f.Length*100/length);
        report(percent,"Загрузка    "+(percent<0?"":percent+"%    ")+(f.Length/1048576d).ToString("F1")+(length>0?" из "+(length/1048576d).ToString("F1"):"")+" МБ    •    "+(f.Length/1048576d/Math.Max(.1,clock.Elapsed.TotalSeconds)).ToString("F1")+" МБ/с");
       }
      }
+     meter.Stop();
      if(length>0&&f.Length!=length)throw new IOException("Загрузка прервалась. Повтори попытку.");report(-1,"Проверка целостности архива…");f.Position=0;Check(tag,Sign(key,challenge.Concat(h.ComputeHash(f)).ToArray()));
     }
    }
@@ -218,10 +223,12 @@ partial class Camp {
    if(!File.Exists(origin)||File.ReadAllText(origin)!=invite){
     if(MessageBox.Show("Доверяешь отправителю? Моды могут исполнять код на ПК. Обновление заменит моды и настройки профиля «"+name+"». Закрой игру.","Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
    }
+   countdown.Start();
    Report(-1,"Подключение к владельцу…");
    string incoming=create?Path.GetFullPath(".camp/receive-"+Guid.NewGuid().ToString("N")):target;
    try{
-    await Task.Run(()=>Receive(ip,Port,Convert.FromBase64String(fields[1]),incoming,(v,t)=>BeginInvoke((Action)(()=>Report(v,t)))));
+    await Task.Run(()=>ReceiveWithClock(ip,Port,Convert.FromBase64String(fields[1]),incoming,(v,t)=>BeginInvoke((Action)(()=>Report(v,t))),download));
+    FinishCountdown();
     if(create){
      File.WriteAllText(incoming+"/origin",invite);
      Directory.Move(incoming,target);
@@ -240,7 +247,7 @@ partial class Camp {
     MessageBox.Show(this,ex.GetBaseException().Message,"Camp");
    }
   }catch(Exception e){status.Text="Ошибка обновления";MessageBox.Show(e.GetBaseException().Message);}
-  finally{transfer.Visible=false;Enabled=true;}
+  finally{FinishCountdown();transfer.Visible=false;Enabled=true;}
  }
  static void TestSync(){
   string root=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
