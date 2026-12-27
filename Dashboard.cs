@@ -129,7 +129,8 @@ partial class Camp {
   SetupCountdown();
   FormClosing+=CloseHost;
   side.CheckedChanged+=delegate{LoadMods();};packs.SelectedIndexChanged+=delegate{side.Checked=false;if(managed==null)console.Text="Здесь появится журнал сервера, запущенного через Camp.";code.Text=File.Exists(Origin)?File.ReadAllText(Origin):"";LoadMods();RefreshHome();Probe();};
-  Directory.CreateDirectory("Packs/Survival/client/mods");
+  Directory.CreateDirectory("Packs");
+  if(!Directory.GetDirectories("Packs").Any(p=>Directory.Exists(p+"/client/mods")))Directory.CreateDirectory("Packs/Survival/client/mods");
   foreach(string p in Directory.GetDirectories("Packs"))if(Directory.Exists(p+"/client/mods"))packs.Items.Add(Path.GetFileName(p));
   packs.SelectedIndex=0;if(packs.Items.Contains(Rift))packs.SelectedItem=Rift;else if(packs.Items.Contains("CampFriends")&&File.Exists(".camp/friend"))packs.SelectedItem="CampFriends";
   Navigate(0);ResumeLayout();

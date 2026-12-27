@@ -159,9 +159,9 @@ partial class Camp {
   Txt(page,"Поделиться сборкой",0,299,290,39,15,Color.White,true);
   sharedPack=Put(page,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,BackColor=tile,ForeColor=Color.White,FlatStyle=FlatStyle.Flat},303,305,469,33);
   shareHint=Txt(page,"",0,338,756,58,11,muted);
-  publishButton=Tap(page,"Опубликовать",0,407,300,46,Publish,true);
-  copyInvite=Tap(page,"Скопировать код",0,407,300,46,CopyInvite,true);
-  stopSharing=Tap(page,"Остановить раздачу",313,407,237,46,StopShare);
+  publishButton=Tap(page,"Опубликовать",0,407,226,46,Publish);
+  Tap(page,"Скопировать код",238,407,262,46,()=>{if(listener==null)Publish();else CopyInvite();},true);
+  stopSharing=Tap(page,"Остановить раздачу",512,407,260,46,StopShare);
   ShowSharing(false);
  }
 }

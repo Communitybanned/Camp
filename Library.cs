@@ -7,20 +7,23 @@ using System.Windows.Forms;
 using System.Diagnostics;
 
 partial class Camp {
+ Button riftInstall;
  void BuildLibrary(Panel lib){
   Txt(lib,"Библиотека",0,0,290,50,22,Color.White,true);
   Tap(lib,"+  Создать",321,4,125,43,()=>{Create(false);RefreshHome();});
   Tap(lib,"Из папки",456,4,121,43,()=>ImportPack(false,false));
   Tap(lib,"Из ZIP",587,4,99,43,()=>ImportPack(true,false));
   Tap(lib,"Экспорт ZIP",696,4,129,43,Export);
-  Tap(lib,Directory.Exists("Packs/"+Rift)?"RIFTBORN RU":"Установить RIFTBORN",835,4,195,43,InstallRift,true);
+  riftInstall=Tap(lib,Directory.Exists("Packs/"+Rift)?"RIFTBORN RU":"Установить RIFTBORN",835,4,195,43,InstallRift,true);
   Txt(lib,"Поиск",1,60,67,33,10,muted,true);
   librarySearch=Put(lib,new TextBox{BackColor=tile,ForeColor=Color.White,BorderStyle=BorderStyle.FixedSingle},72,64,360,29);
   librarySearch.TextChanged+=delegate{ShowPacks();};
-  Txt(lib,"Выбери сборку, чтобы перейти в лобби",655,58,370,37,10,muted).TextAlign=ContentAlignment.MiddleRight;
+  Tap(lib,"Корзина сборок",835,59,195,39,PackBin);
+  Txt(lib,"Нажми на карточку для выбора",448,59,370,37,10,muted);
   packList=Block(lib,0,107,1030,428,ink,0);packList.AutoScroll=true;
  }
  void ShowPacks(){
+  riftInstall.Text=packs.Items.Contains(Rift)?"RIFTBORN RU":"Установить RIFTBORN";
   packList.SuspendLayout();
   try{
    while(packList.Controls.Count>0)packList.Controls[0].Dispose();
@@ -30,6 +33,7 @@ partial class Camp {
     if(item.IndexOf(librarySearch.Text.Trim(),StringComparison.OrdinalIgnoreCase)<0)continue;
     string name=item;
     string root=Path.Combine("Packs",name,"client");
+    if(!Directory.Exists(Path.Combine(root,"mods")))continue;
     string version;
     try{version="Forge "+RequiredForge(root);}catch(IOException){version="Проверь Forge";}
     int n=Directory.GetFiles(Path.Combine(root,"mods"),"*.jar").Length;
@@ -65,5 +69,7 @@ partial class Camp {
    c.MouseEnter+=delegate{card.Invalidate();};c.MouseLeave+=delegate{card.Invalidate();};
   }
   ClickArea(card,open);
+  var remove=Tap(card,"Удалить",213,12,100,32,()=>RemovePack(title));
+  remove.ForeColor=Color.FromArgb(255,182,155);remove.AccessibleName="Удалить сборку "+title;
  }
 }

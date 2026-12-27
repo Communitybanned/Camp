@@ -128,14 +128,14 @@ partial class Camp {
  TcpListener listener;
  string snapshot;
  string activeInvite;
- Button copyInvite,lobbyCopyInvite,publishButton,stopSharing;
+ Button lobbyCopyInvite,publishButton,stopSharing;
  Label shareHint,lobbyShareName;
  void ShowSharing(bool live){
   sharedPack.Enabled=!live;
-  copyInvite.Visible=lobbyCopyInvite.Visible=lobbyShareName.Visible=stopSharing.Visible=live;
-  publishButton.Visible=!live;
+  lobbyCopyInvite.Visible=lobbyShareName.Visible=stopSharing.Visible=live;
+  publishButton.Text=live?"Обновить раздачу":"Опубликовать";
   lobbyShareName.Text=live?"Раздача  •  "+sharedPack.Text:"";
-  shareHint.Text=live?"Идёт раздача. Код можно копировать сколько угодно, пока Camp открыт. Отправляй его только друзьям.":"Выбери сборку и нажми «Опубликовать». Для копирования кода нужна активная раздача. Подключитесь к одной сети Radmin VPN.";
+  shareHint.Text=live?"Идёт раздача. Код можно копировать сколько угодно, пока Camp открыт. Отправляй его только друзьям.":"Раздача остановлена. Нажми «Скопировать код» и подтверди публикацию выбранной сборки в Radmin VPN.";
  }
  void CopyInvite(){
   if(listener==null||string.IsNullOrEmpty(activeInvite))return;
@@ -150,6 +150,22 @@ partial class Camp {
  Label status=new Label();
  TextBox code=new TextBox();
  const int Port=25576;
+ [System.Runtime.InteropServices.DllImport("kernel32.dll",SetLastError=true)]
+ static extern bool SetHandleInformation(IntPtr handle,uint mask,uint flags);
+ static TcpListener StartSharingSocket(IPAddress ip,int port){
+  var host=new TcpListener(ip,port);
+  try{
+   // Java inherits the redirected console handles, but must never keep the share socket alive.
+   if(!SetHandleInformation(host.Server.Handle,1,0))throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
+   host.Start();
+   return host;
+  }catch(SocketException ex){
+   host.Stop();
+   if(ex.SocketErrorCode==SocketError.AddressAlreadyInUse)
+    throw new IOException("Порт раздачи "+port+" занят. Проверь другие окна Camp. Если раздача уже идёт, скопируй код в том окне.",ex);
+   throw;
+  }catch{host.Stop();throw;}
+ }
  const string group="Packs/CampFriends";
  static IPAddress Vpn(){
   var net=System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(i=>i.Name=="Radmin VPN"&&i.OperationalStatus==System.Net.NetworkInformation.OperationalStatus.Up);
@@ -193,7 +209,7 @@ partial class Camp {
    if(!File.Exists(path))File.WriteAllBytes(path,RandomBytes());
    byte[] key=File.ReadAllBytes(path);
    var manifest=await Task.Run(()=>IndexPack(snapshot));
-   var digest=await Task.Run(()=>HashPack(snapshot));listener=new TcpListener(ip,Port);listener.Start();
+   var digest=await Task.Run(()=>HashPack(snapshot));listener=StartSharingSocket(ip,Port);
    var running=Listen(listener,snapshot,key,src,digest,manifest);
    activeInvite=ip+"#"+Convert.ToBase64String(key);
    ShowSharing(true);CopyInvite();
