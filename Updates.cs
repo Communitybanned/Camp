@@ -10,7 +10,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-[assembly: AssemblyVersion("0.6.1.0")]
+[assembly: AssemblyVersion("0.6.2.0")]
 partial class Camp {
  static readonly Version Installed=typeof(Camp).Assembly.GetName().Version;
  const string Repo="Communitybanned/Camp";
@@ -25,38 +25,106 @@ partial class Camp {
    Headers["User-Agent"]="Camp/"+Installed.ToString(3);
   }
  }
+ const string Releases="https://github.com/"+Repo+"/releases/";
+ const int MaxUpdateBytes=67108864;
+ static UpdateWeb FreshWeb(){
+  var web=new UpdateWeb();
+  web.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
+  web.Headers[HttpRequestHeader.CacheControl]="no-cache";
+  web.Encoding=System.Text.Encoding.UTF8;
+  return web;
+ }
+ static Release ReadRelease(string data){
+  var r=new JavaScriptSerializer().Deserialize<Release>(data);
+  Version v;
+  if(r==null||r.draft||r.prerelease||!Regex.IsMatch(r.tag_name??"",@"\Av\d+\.\d+\.\d+\z")||
+     !Version.TryParse(r.tag_name.Substring(1),out v))throw new InvalidDataException("Неизвестный формат версии GitHub.");
+  Package(r);
+  return r;
+ }
+ static Release FetchRelease(bool backup){
+  string url=backup?Releases+"latest/download/CampUpdate.json":"https://api.github.com/repos/"+Repo+"/releases/latest";
+  using(var web=FreshWeb())return ReadRelease(web.DownloadString(url+"?check="+Guid.NewGuid().ToString("N")));
+ }
+ static string UpdateError(Exception ex){
+  var web=ex as WebException;
+  if(web==null)return ex is InvalidDataException?ex.Message:"неверный ответ";
+  var response=web.Response as HttpWebResponse;
+  if(response!=null){
+   if(response.Headers["X-RateLimit-Remaining"]=="0")return "исчерпан лимит запросов";
+   return "HTTP "+(int)response.StatusCode;
+  }
+  switch(web.Status){
+   case WebExceptionStatus.Timeout:return "истекло время ожидания";
+   case WebExceptionStatus.NameResolutionFailure:return "ошибка DNS";
+   case WebExceptionStatus.TrustFailure:
+   case WebExceptionStatus.SecureChannelFailure:return "ошибка TLS";
+   default:return "нет соединения";
+  }
+ }
  static Release Latest(){
-  using(var web=new UpdateWeb()){
-   var data=web.DownloadString("https://api.github.com/repos/"+Repo+"/releases/latest");
-   var r=new JavaScriptSerializer().Deserialize<Release>(data);
-   if(r==null||r.draft||r.prerelease||!Regex.IsMatch(r.tag_name??"",@"\Av\d+\.\d+\.\d+\z"))throw new InvalidDataException("Неизвестный формат версии GitHub.");
-   return r;
+  try{return FetchRelease(false);}
+  catch(Exception api){
+   try{return FetchRelease(true);}
+   catch(Exception backup){
+    throw new IOException("GitHub API — "+UpdateError(api)+". Резервная проверка — "+UpdateError(backup)+".");
+   }
   }
  }
  static Version Number(Release r){return new Version(r.tag_name.Substring(1)+".0");}
  static Asset Package(Release r){
-  var a=r.assets.Single(x=>x.name=="CampFriends.zip");
-  if(a.size<=0||a.size>67108864||!Regex.IsMatch(a.digest??"",@"\Asha256:[0-9a-f]{64}\z"))throw new InvalidDataException("Нет корректной контрольной суммы GitHub.");
+  var found=(r.assets??new Asset[0]).Where(x=>x!=null&&x.name=="CampFriends.zip").ToArray();
+  if(found.Length!=1)throw new InvalidDataException("В выпуске должен быть один файл CampFriends.zip.");
+  var a=found[0];
+  if(a.size<=0||a.size>MaxUpdateBytes||!Regex.IsMatch(a.digest??"",@"\Asha256:[0-9a-f]{64}\z"))throw new InvalidDataException("Нет корректной контрольной суммы GitHub.");
   return a;
+ }
+ class MismatchedPackage:IOException {
+  public MismatchedPackage():base("Размер или SHA-256 архива не совпадает с данными GitHub. Обновление отменено."){}
  }
  static void Unpack(Release r,string zip,string next){
   var a=Package(r);
-  if(new FileInfo(zip).Length!=a.size||!Matches(zip,a.digest.Substring(7).ToUpperInvariant()))throw new InvalidDataException("Контрольная сумма обновления не совпала.");
+  if(new FileInfo(zip).Length!=a.size||!Matches(zip,a.digest.Substring(7).ToUpperInvariant()))throw new MismatchedPackage();
   using(var archive=ZipFile.OpenRead(zip)){
    var exe=archive.Entries.Single(x=>x.FullName=="Camp.exe");
-   if(exe.Length>67108864)throw new InvalidDataException();
+   if(exe.Length>MaxUpdateBytes)throw new InvalidDataException();
    exe.ExtractToFile(next);
   }
   var meta=AssemblyName.GetAssemblyName(next);
-  if(meta.Name!="Camp"||meta.Version!=Number(r))throw new InvalidDataException("Версия файла отличается от выпуска.");
+  if(meta.Name!="Camp"||meta.Version!=Number(r))throw new InvalidDataException("Имя или версия Camp.exe не соответствует "+r.tag_name+".");
+ }
+ static void DownloadPackage(Release r,string zip){
+  string url=Releases+"download/"+r.tag_name+"/CampFriends.zip?sha256="+Package(r).digest.Substring(7);
+  using(var web=FreshWeb())
+  using(var input=web.OpenRead(url+"&request="+Guid.NewGuid().ToString("N")))
+  using(var output=File.Create(zip)){
+   byte[] buffer=new byte[65536];
+   int n;
+   while((n=input.Read(buffer,0,buffer.Length))>0){
+    if(output.Length+n>MaxUpdateBytes)throw new InvalidDataException("Архив обновления слишком большой.");
+    output.Write(buffer,0,n);
+   }
+  }
  }
  static string Prepare(Release r){
+  return PrepareVerified(r,DownloadPackage,Latest);
+ }
+ static string PrepareVerified(Release r,Action<Release,string> download,Func<Release> refresh){
   Package(r);
   string dir=Path.GetFullPath(".camp/update-"+Guid.NewGuid().ToString("N"));
   Directory.CreateDirectory(dir);
   string zip=dir+"/release.zip",next=dir+"/Camp.exe";
-  using(var web=new UpdateWeb())web.DownloadFile("https://github.com/"+Repo+"/releases/download/"+r.tag_name+"/CampFriends.zip",zip);
-  Unpack(r,zip,next);File.Delete(zip);return next;
+  try{
+   download(r,zip);
+   try{Unpack(r,zip,next);}
+   catch(MismatchedPackage){
+    var fresh=refresh();
+    if(fresh.tag_name!=r.tag_name)throw new IOException("На GitHub появился другой выпуск. Проверь обновления ещё раз.");
+    download(fresh,zip);
+    Unpack(fresh,zip,next);
+   }
+   File.Delete(zip);return next;
+  }catch{try{Directory.Delete(dir,true);}catch(IOException){}catch(UnauthorizedAccessException){}throw;}
  }
  static async Task ReplaceAndStart(string next,string target){
   string backup=Path.Combine(Path.GetDirectoryName(next),"previous.exe");
@@ -82,6 +150,7 @@ partial class Camp {
  Release available;
  Button updateButton;
  async void CheckUpdate(){
+  available=null;updateButton.BackColor=tile;
   updateButton.Enabled=false;updateButton.Text="Проверяю обновления…";
   try{
    var r=await Task.Run(()=>Latest());
@@ -90,7 +159,12 @@ partial class Camp {
     Package(r);available=r;updateButton.BackColor=hot;updateButton.Text="Обновить и перезапустить";
     status.Text="Доступен Camp "+r.tag_name+".";
    }else updateButton.Text="Установлена последняя версия";
-  }catch(Exception){if(!IsDisposed)updateButton.Text="Повторить проверку";}
+  }catch(Exception ex){
+   if(!IsDisposed){
+    updateButton.Text="Повторить проверку";
+    status.Text=ex.Message;
+   }
+  }
   finally{if(!IsDisposed)updateButton.Enabled=true;}
  }
  async void UpdateClick(){
@@ -106,7 +180,8 @@ partial class Camp {
    await ReplaceAndStart(next,Application.ExecutablePath);
    Enabled=true;Close();
   }catch(Exception ex){
-   Enabled=true;status.Text="Не удалось обновить Camp. Можно повторить попытку.";
+   Enabled=true;available=null;updateButton.Text="Повторить проверку";updateButton.BackColor=tile;
+   status.Text="Не удалось обновить Camp. Можно повторить проверку.";
    MessageBox.Show(this,ex.GetBaseException().Message,"Обновление Camp");
   }
  }
