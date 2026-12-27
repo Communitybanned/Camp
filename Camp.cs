@@ -136,8 +136,8 @@ partial class Camp : Form {
     var net=System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(i=>i.Name=="Radmin VPN" && i.OperationalStatus==System.Net.NetworkInformation.OperationalStatus.Up);
     if(net==null)throw new Exception("Включи Radmin VPN.");
     ip=net.GetIPProperties().UnicastAddresses.Select(a=>a.Address).First(a=>a.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork).ToString();
-    try{Clipboard.SetText(ip+":25565");}catch(System.Runtime.InteropServices.ExternalException){}
-    status.Text="Адрес скопирован: "+ip+":25565";
+    if(listener==null)try{Clipboard.SetText(ip+":25565");}catch(System.Runtime.InteropServices.ExternalException){}
+    status.Text="Адрес сервера: "+ip+":25565";
    }
    string file=server+"/server.properties";
    var lines=File.ReadAllLines(file,System.Text.Encoding.GetEncoding(28591)).Where(l=>!Regex.IsMatch(l,@"^\s*(server-ip|server-port|online-mode|enforce-secure-profile)\s*[:=]"));

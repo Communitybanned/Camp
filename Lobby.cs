@@ -173,6 +173,11 @@ partial class Camp {
   addressLabel=Txt(serverCard,"Сервер",15,40,218,28,10,muted);
   ClickArea(serverCard,()=>{if(!SoloProfile)Navigate(3);else{var saves=Path.Combine(Client,"saves");Directory.CreateDirectory(saves);Process.Start(saves);}});
   lobbyCopyIp=Tap(scene,"Копировать адрес",812,110,242,39,CopyServerAddress);
+  lobbyCopyInvite=Tap(scene,"Скопировать код",812,156,242,42,CopyInvite,true);
+  lobbyCopyInvite.Visible=false;
+  lobbyShareName=Txt(scene,"",812,204,242,32,10,Color.White,true);
+  lobbyShareName.UseMnemonic=false;lobbyShareName.TextAlign=ContentAlignment.MiddleCenter;
+  lobbyShareName.BackColor=Color.FromArgb(18,26,44);lobbyShareName.Visible=false;
   var strip=Block(home,0,440,CW,116,ink,0);
   var choice=Block(strip,24,16,383,84,tile,0);StepEdge(choice,5);
   profileImage=Put(choice,new PictureBox(),4,4,116,76);

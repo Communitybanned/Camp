@@ -128,11 +128,24 @@ partial class Camp {
  TcpListener listener;
  string snapshot;
  string activeInvite;
- Button copyInvite;
+ Button copyInvite,lobbyCopyInvite,publishButton,stopSharing;
+ Label shareHint,lobbyShareName;
+ void ShowSharing(bool live){
+  sharedPack.Enabled=!live;
+  copyInvite.Visible=lobbyCopyInvite.Visible=lobbyShareName.Visible=stopSharing.Visible=live;
+  publishButton.Visible=!live;
+  lobbyShareName.Text=live?"Раздача  •  "+sharedPack.Text:"";
+  shareHint.Text=live?"Идёт раздача. Код можно копировать сколько угодно, пока Camp открыт. Отправляй его только друзьям.":"Выбери сборку и нажми «Опубликовать». Для копирования кода нужна активная раздача. Подключитесь к одной сети Radmin VPN.";
+ }
  void CopyInvite(){
   if(listener==null||string.IsNullOrEmpty(activeInvite))return;
-  Clipboard.SetText(activeInvite);
-  status.Text="Код скопирован. Отправь его друзьям лично и оставь Camp открытым.";
+  try{
+   Clipboard.SetDataObject(activeInvite,true,5,80);
+   status.Text="Код сборки «"+sharedPack.Text+"» скопирован. Отправь его друзьям лично.";
+   shareHint.Text="Код скопирован. Вставь его в чат с другом через Ctrl+V. Повторно публиковать сборку не нужно.";
+  }catch(System.Runtime.InteropServices.ExternalException){
+   status.Text=shareHint.Text="Буфер обмена занят. Раздача работает. Нажми «Скопировать код» ещё раз.";
+  }
  }
  Label status=new Label();
  TextBox code=new TextBox();
@@ -158,8 +171,7 @@ partial class Camp {
  }
  void StopShare(){
   activeInvite=null;
-  sharedPack.Enabled=true;
-  copyInvite.Enabled=false;
+  ShowSharing(false);
   if(listener!=null){listener.Stop();listener=null;}
   if(snapshot!=null){try{File.Delete(snapshot);}catch(IOException){}snapshot=null;}
   status.Text="Раздача остановлена";
@@ -184,14 +196,7 @@ partial class Camp {
    var digest=await Task.Run(()=>HashPack(snapshot));listener=new TcpListener(ip,Port);listener.Start();
    var running=Listen(listener,snapshot,key,src,digest,manifest);
    activeInvite=ip+"#"+Convert.ToBase64String(key);
-   sharedPack.Enabled=false;
-   copyInvite.Enabled=true;
-   try{
-    CopyInvite();
-    status.Text="Раздаётся «"+share+"». Код скопирован. Оставь Camp открытым.";
-   }catch(System.Runtime.InteropServices.ExternalException){
-    status.Text="Раздача запущена. Буфер обмена занят, нажми «Скопировать код» ещё раз.";
-   }
+   ShowSharing(true);CopyInvite();
   }catch(Exception e){StopShare();MessageBox.Show(e.GetBaseException().Message);}
   finally{transfer.Visible=false;Enabled=true;}
  }
