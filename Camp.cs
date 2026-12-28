@@ -112,7 +112,7 @@ partial class Camp : Form {
   }finally{if(File.Exists(tmp))File.Delete(tmp);}
  }
  void StartServer(){BeginHost(false);}
- async void BeginHost(bool play){
+ async void BeginHost(bool play,bool guided=false){
   if(managed!=null||backingUp)return;
   if(play&&HostPack!=packs.Text)SelectHost(packs.Text);
   if(!CanHost(HostPack))return;
@@ -144,6 +144,7 @@ partial class Camp : Form {
    var lines=File.ReadAllLines(file,System.Text.Encoding.GetEncoding(28591)).Where(l=>!Regex.IsMatch(l,@"^\s*(server-ip|server-port|online-mode|enforce-secure-profile)\s*[:=]"));
    File.WriteAllLines(file,lines.Concat(new[]{"server-ip="+ip,"server-port=25565","online-mode=false","enforce-secure-profile=false"}).ToArray(),System.Text.Encoding.GetEncoding(28591));
    OpenConsole(folder,ip,play);
+   if(guided)BeginInvoke((Action)(()=>{if(managed!=null)ServerGuide();}));
    status.Text="Сервер запускается…";
   }catch(Exception e){status.Text="Не удалось запустить сервер.";CampMessage.Show(e.GetBaseException().Message,"Camp");}
   finally{Enabled=true;}

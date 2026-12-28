@@ -12,10 +12,11 @@ partial class Camp {
  string HostRoot {get{return ServerRoot(HostPack);}}
  static bool IsCustom(string name){return File.Exists("Packs/"+name+"/custom")||File.Exists("Packs/"+name+"/origin");}
  static string ServerRoot(string name){
-  return Path.GetFullPath(IsCustom(name)?"Packs/"+name+"/server":name==Rift?"Server/Riftborn":"Server");
+  string own="Packs/"+name+"/server";
+  return Path.GetFullPath(IsCustom(name)||name=="CampFriends"||File.Exists(own+"/start-server.cmd")?own:name==Rift?"Server/Riftborn":"Server");
  }
  static bool RemoteProfile(string name){
-  return name=="CampFriends"||IsCustom(name)&&!File.Exists(ServerRoot(name)+"/start-server.cmd");
+  return (name=="CampFriends"||IsCustom(name))&&!File.Exists(ServerRoot(name)+"/start-server.cmd");
  }
  static bool CanHost(string name){
   return !RemoteProfile(name)&&File.Exists(ServerRoot(name)+"/start-server.cmd");

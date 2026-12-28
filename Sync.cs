@@ -203,7 +203,7 @@ partial class Camp {
    StopShare();status.Text="Упаковка сборки…";
    string dir=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
    snapshot=dir+".zip";
-   await Task.Run(()=>{try{if(!IsRunecraft(src))PatchRift(src);CopyPack(src,dir);ZipFile.CreateFromDirectory(dir,snapshot,CompressionLevel.NoCompression,false);}
+   await Task.Run(()=>{try{if(!IsRunecraft(src))PatchRift(src);CopyPack(src,dir);ShareServerPlan(share,dir);ZipFile.CreateFromDirectory(dir,snapshot,CompressionLevel.NoCompression,false);}
     finally{if(Directory.Exists(dir))Directory.Delete(dir,true);}});
    Directory.CreateDirectory(".camp");
    string path=File.Exists(root+"/custom")||File.Exists(root+"/origin")?root+"/share.key":".camp/host.key";

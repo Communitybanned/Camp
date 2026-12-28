@@ -7,6 +7,11 @@ using System.Web.Script.Serialization;
 using System.Security.Cryptography;
 
 partial class Camp {
+ static string ForgeInstaller(string version){
+  string hash=version=="47.4.29"?"A60F4E219ABC6AE5AB5C9C0458741FBB8ABA15DEAF444810FF61BF3E94E907F4":"1912760B4CB6B803D8A826DE603C9076B1DA71EC2765E9A1F8C1CA78F65278E3";
+  string forge="1.20.1-"+version;
+  return Path.GetFullPath(Fetch("https://maven.minecraftforge.net/net/minecraftforge/forge/"+forge+"/forge-"+forge+"-installer.jar",".camp/repair/forge-"+version+".jar",hash));
+ }
  const string baseJson="versions/1.20.1/1.20.1.json",baseJar="versions/1.20.1/1.20.1.jar";
  const string baseHash="2FD6966AB8F75942995164E4E50E748E235869145C80A1B40A6B7E8819810FC4";
  const string clientHash="56B71336D2B4FDFFD197F56595B0DA93E32A946F78F382A299B8F4B92758BB0F";
@@ -160,9 +165,7 @@ partial class Camp {
   }
   if(!NeedForge(version))return;
   progress("Установка Forge "+version+"…");
-  string hash=version=="47.4.29"?"A60F4E219ABC6AE5AB5C9C0458741FBB8ABA15DEAF444810FF61BF3E94E907F4":"1912760B4CB6B803D8A826DE603C9076B1DA71EC2765E9A1F8C1CA78F65278E3";
-  string forge="1.20.1-"+version;
-  string installer=Path.GetFullPath(Fetch("https://maven.minecraftforge.net/net/minecraftforge/forge/"+forge+"/forge-"+forge+"-installer.jar",".camp/repair/forge-"+version+".jar",hash));
+  string installer=ForgeInstaller(version);
   string stage=Path.GetFullPath(".camp/repair/forge-client-"+version);
   Directory.CreateDirectory(stage);
   File.WriteAllText(stage+"/launcher_profiles.json","{\"profiles\":{}}");

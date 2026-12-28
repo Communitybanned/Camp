@@ -67,31 +67,20 @@ partial class Camp {
   }
   if(!HasMods(dest))throw new IOException("Папка mods пуста.");
  }
- static void InstallBundle(string source,string name,bool host){
+ static void InstallBundle(string source,string name){
   string stage=Path.GetFullPath(".camp/import-"+Guid.NewGuid().ToString("N"));
-  string target="Packs/"+name+(host?"/server":"");
+  string target="Packs/"+name;
   try{
-   if(host){
-    var baseDir=Path.GetFullPath("Server/Riftborn");
-    Existing(baseDir+"/libraries/net/minecraftforge/forge/1.20.1-47.4.10/win_args.txt");
-    ImportContent(source,stage);
-    CopyTree(baseDir+"/libraries",stage+"/libraries");
-    File.WriteAllText(stage+"/start-server.cmd","@echo off\r\necho Start this server from Camp.\r\n");
-    File.WriteAllText(stage+"/server.properties","level-name=world\r\nserver-ip=127.0.0.1\r\nserver-port=25565\r\nwhite-list=true\r\nenforce-whitelist=true\r\n");
-    File.WriteAllText(stage+"/eula.txt","eula=false\r\n");
-    if(File.Exists(baseDir+"/whitelist.json"))File.Copy(baseDir+"/whitelist.json",stage+"/whitelist.json");
-   }else{
     ImportContent(source,stage+"/client");
     ApplyRussian(stage+"/client");
     File.WriteAllText(stage+"/custom","1");
-   }
    Directory.CreateDirectory("Packs");
    Directory.Move(stage,target);
   }finally{if(Directory.Exists(stage))Directory.Delete(stage,true);}
  }
  async void ImportPack(bool zip,bool host){
   try{
-   if(host&&(managed!=null||backingUp||!IsCustom(HostPack)||Directory.Exists("Packs/"+HostPack+"/server")))throw new IOException("Выбери новую сборку без сервера и останови запущенный сервер.");
+   if(host&&(managed!=null||backingUp||CanHost(HostPack)||Directory.Exists("Packs/"+HostPack+"/server")))throw new IOException("Выбери новую сборку без сервера и останови запущенный сервер.");
    string source;
    if(zip){
     using(var d=new OpenFileDialog{Title=host?"Серверная сборка Forge 1.20.1":"Готовая сборка Forge 1.20.1",Filter="ZIP|*.zip"}){
@@ -105,11 +94,11 @@ partial class Camp {
    string name=host?HostPack:NameDialog("Название сборки Forge 1.20.1",Path.GetFileNameWithoutExtension(source));
    if(name==null)return;
    if(!host)CheckPackName(name);
-   if(host&&CampMessage.Show(this,"Нужен серверный комплект для Forge 47.4.10 с папкой mods. Camp создаст отдельный мир и скопирует белый список RIFTBORN. Консольные скрипты, миры и настройки входа из архива не импортируются. Продолжить?","Отдельный сервер",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+   if(host&&CampMessage.Show(this,"Установить сервер Forge "+RequiredForge("Packs/"+name+"/client")+" с новым миром и пустым белым списком? Моды выполняют код на ПК. Продолжай, только если доверяешь источнику.","Отдельный сервер",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
    Enabled=false;status.Text="Импорт файлов сборки…";
-   await Task.Run(()=>InstallBundle(source,name,host));
+   if(host)await Task.Run(()=>PrepareServer(name,source,ServerProgress));else await Task.Run(()=>InstallBundle(source,name));
    if(!host){packs.Items.Add(name);packs.SelectedItem=name;}
-   Navigate(host?3:0);
+   Navigate(host?3:0);if(host){SelectHost(name);BeginInvoke((Action)ServerGuide);}
    status.Text=host?"Сервер создан. Перед запуском проверь белый список.":"Сборка добавлена. Для передачи открой «Друзья».";
   }catch(Exception e){CampMessage.Show(this,e.GetBaseException().Message,"Импорт");status.Text="Импорт не завершён.";}
   finally{Enabled=true;}

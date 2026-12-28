@@ -59,22 +59,22 @@ partial class Camp {
   serverCopyIp.Visible=local||remote;
   gameOnly.Visible=!solo;
   if(solo){presence.Text="Мои миры";presence.ForeColor=Color.White;addressLabel.Text="Открыть папку";}
-  adventure.Enabled=!backingUp&&!stopping&&(homeLocal||Guest);
-  adventure.Text=solo?"▶   Играть соло":Guest?"▶   Присоединиться":active&&managedRoot==server?"▶   Войти в мир":"▶   Начать приключение";
+  adventure.Enabled=!backingUp&&!stopping&&(homeLocal||Guest||!active);
+  adventure.Text=!homeLocal&&!Guest&&!solo?"Создать сервер":solo?"▶   Играть соло":Guest?"▶   Присоединиться":active&&managedRoot==server?"▶   Войти в мир":"▶   Начать приключение";
   autoCopy.Enabled=!backingUp&&!stopping;
   if(active)serverInfo.Text="Сервер   /   "+WorldName(managedRoot)+"    •    "+bind+":25565";
-  setupZip.Visible=setupFolder.Visible=IsCustom(HostPack)&&!local&&!active;
+  setupZip.Visible=setupFolder.Visible=(IsCustom(HostPack)||HostPack=="CampFriends")&&!local&&!active;
   setAddress.Visible=remote&&!active;
   refreshOrigin.Enabled=File.Exists(Origin);
   refreshOrigin.Text="Обновить выбранный профиль";
-  if(!local&&!active)eulaStatus.Text=IsCustom(HostPack)?"Для своего сервера добавь серверную сборку Forge 47.4.10. Для входа к другу укажи его адрес Radmin.":"Сервер запускает владелец сборки.";
+  if(!local&&!active)eulaStatus.Text="Нажми «Мастер сервера» слева, чтобы установить сервер и создать свой мир.";
   if(remote&&!active)serverInfo.Text="Сервер группы   /   "+(FriendAddressFor(HostPack)??"Адрес не указан");
   if(remote&&!active){serverFolder.Visible=worldButton.Visible=vpn.Visible=autoCopy.Visible=false;}
   else serverFolder.Visible=worldButton.Visible=vpn.Visible=autoCopy.Visible=true;
   launchServer.Visible=stopHost.Visible=restartHost.Visible=saveHost.Visible=command.Visible=sendCommand.Visible=active||local;
   if(!active&&remote){
    console.Text="Выбери «Адрес друга», если сервер запускает другой игрок. Затем нажми «Присоединиться» на главной."+
-    (IsCustom(HostPack)?"\r\n\r\nДля своего сервера нужен отдельный серверный комплект от автора. Выбери «Сервер из ZIP» или «Сервер из папки».":"");
+    "\r\n\r\nХочешь запустить свой мир? Нажми «Мастер сервера» слева.";
   }
   if(!active&&local)serverInfo.Text=HostPack==packs.Text?"Готов к настройке":"В лобби выбрана другая сборка";
   if(!active&&!remote&&!local)serverInfo.Text="Сервер не установлен";
@@ -90,7 +90,7 @@ partial class Camp {
    if(!sawReady&&Regex.IsMatch(line,@"\[Server thread/INFO\].*:\s*Done \([0-9.,]+s\)!")){
     sawReady=true;
     if(!stopping&&!ended){
-     readyToJoin=true;status.Text="Мир готов. Адрес: "+bind+":25565";
+     readyToJoin=true;status.Text="Мир готов • "+bind+":25565 • Добавь игроков в «Мастере сервера»";
      RefreshControls();Probe();
      if(joinWhenReady&&!Guest&&managedRoot==server){joinWhenReady=false;LaunchGameAt(bind);}
     }

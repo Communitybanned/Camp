@@ -86,6 +86,7 @@ partial class Camp {
  }
  async void Adventure(){
   if(SoloProfile){LaunchGame();return;}
+  if(managed==null&&!Guest&&!CanHost(packs.Text)){SelectHost(packs.Text);Navigate(3);ServerGuide();return;}
   if(game!=null&&!game.HasExited){status.Text="Minecraft уже открыт. Скопируй адрес и вставь его в «Прямое подключение».";return;}
   bool friend=Guest;
   if(managed!=null&&!friend&&managedRoot!=server){Navigate(3);status.Text="Уже запущен сервер «"+HostPack+"». Выбери эту сборку в библиотеке для входа.";return;}
