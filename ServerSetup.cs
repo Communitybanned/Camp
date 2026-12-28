@@ -6,6 +6,10 @@ using System.Diagnostics;
 using System.Text.RegularExpressions;
 
 partial class Camp {
+ const string FlightSetting="allow-flight=true";
+ static string[] WithFlight(string[] lines){
+  return lines.Where(line=>!Regex.IsMatch(line,@"^\s*allow-flight(?:[\s:=]|$)")).Concat(new[]{FlightSetting}).ToArray();
+ }
  const string ServerPlan="config/camp-server-mods.txt";
  static string ServerArgs(string version){return "libraries/net/minecraftforge/forge/1.20.1-"+version+"/win_args.txt";}
  static string JarDigest(string path){
@@ -87,7 +91,7 @@ partial class Camp {
     }
    }
    File.WriteAllText(stage+"/start-server.cmd","@echo off\r\necho Start this server from Camp.\r\n");
-   File.WriteAllText(stage+"/server.properties","level-name=world\r\nserver-ip=127.0.0.1\r\nserver-port=25565\r\nwhite-list=true\r\nenforce-whitelist=true\r\n");
+   File.WriteAllText(stage+"/server.properties","level-name=world\r\nserver-ip=127.0.0.1\r\nserver-port=25565\r\nwhite-list=true\r\nenforce-whitelist=true\r\n"+FlightSetting+"\r\n");
    File.WriteAllText(stage+"/whitelist.json","[]");
    File.WriteAllText(stage+"/eula.txt","eula=false\r\n");
    Directory.Move(stage,target);

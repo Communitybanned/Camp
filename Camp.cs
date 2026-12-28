@@ -141,7 +141,7 @@ partial class Camp : Form {
    }
    ApplyServerWorld(folder,requested);
    string file=folder+"/server.properties";
-   var lines=File.ReadAllLines(file,System.Text.Encoding.GetEncoding(28591)).Where(l=>!Regex.IsMatch(l,@"^\s*(server-ip|server-port|online-mode|enforce-secure-profile)\s*[:=]"));
+   var lines=WithFlight(File.ReadAllLines(file,propEncoding)).Where(l=>!Regex.IsMatch(l,@"^\s*(server-ip|server-port|online-mode|enforce-secure-profile)\s*[:=]"));
    File.WriteAllLines(file,lines.Concat(new[]{"server-ip="+ip,"server-port=25565","online-mode=false","enforce-secure-profile=false"}).ToArray(),System.Text.Encoding.GetEncoding(28591));
    OpenConsole(folder,ip,play);
    if(guided)BeginInvoke((Action)(()=>{if(managed!=null)ServerGuide();}));
