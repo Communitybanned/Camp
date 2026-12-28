@@ -133,9 +133,10 @@ partial class Camp {
  void ShowSharing(bool live){
   sharedPack.Enabled=!live;
   lobbyCopyInvite.Visible=lobbyShareName.Visible=stopSharing.Visible=live;
+  RefreshPosters();
   publishButton.Text=live?"Обновить раздачу":"Опубликовать";
   lobbyShareName.Text=live?"Раздача  •  "+sharedPack.Text:"";
-  shareHint.Text=live?"Идёт раздача. Код можно копировать сколько угодно, пока Camp открыт. Отправляй его только друзьям.":"Раздача остановлена. Нажми «Скопировать код» и подтверди публикацию выбранной сборки в Radmin VPN.";
+  shareHint.Text=live?"Идёт раздача. Код можно копировать сколько угодно, пока Camp открыт. Отправляй его только друзьям.":"Подключись к Radmin VPN, нажми «Скопировать код» и подтверди раздачу.";
  }
  void CopyInvite(){
   if(listener==null||string.IsNullOrEmpty(activeInvite))return;
@@ -187,8 +188,8 @@ partial class Camp {
  }
  void StopShare(){
   activeInvite=null;
-  ShowSharing(false);
   if(listener!=null){listener.Stop();listener=null;}
+  ShowSharing(false);
   if(snapshot!=null){try{File.Delete(snapshot);}catch(IOException){}snapshot=null;}
   status.Text="Раздача остановлена";
  }
@@ -213,7 +214,7 @@ partial class Camp {
    var running=Listen(listener,snapshot,key,src,digest,manifest);
    activeInvite=ip+"#"+Convert.ToBase64String(key);
    ShowSharing(true);CopyInvite();
-  }catch(Exception e){StopShare();MessageBox.Show(e.GetBaseException().Message);}
+  }catch(Exception e){StopShare();CampMessage.Show(e.GetBaseException().Message);}
   finally{transfer.Visible=false;Enabled=true;}
  }
  ProgressBar transfer=new ProgressBar();
@@ -229,7 +230,7 @@ partial class Camp {
   if(create){
    name=NameDialog("Скачать в новый профиль","Сборка друга");
    if(name==null)return;
-   try{CheckPackName(name);}catch(Exception e){MessageBox.Show(this,e.Message,"Camp");return;}
+   try{CheckPackName(name);}catch(Exception e){CampMessage.Show(this,e.Message,"Camp");return;}
   }
   string target="Packs/"+name;
   string origin=name=="CampFriends"?".camp/friend":target+"/origin";
@@ -247,7 +248,7 @@ partial class Camp {
    Vpn();
    if(listener!=null)throw new IOException("Сначала останови свою раздачу.");
    if(!File.Exists(origin)||File.ReadAllText(origin)!=invite){
-    if(MessageBox.Show("Доверяешь отправителю? Моды могут исполнять код на ПК. Обновление заменит моды и настройки профиля «"+name+"». Закрой игру.","Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+    if(CampMessage.Show("Доверяешь отправителю? Моды могут исполнять код на ПК. Обновление заменит моды и настройки профиля «"+name+"». Закрой игру.","Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
    }
    countdown.Start();
    Report(-1,"Подключение к владельцу…");
@@ -270,9 +271,9 @@ partial class Camp {
     status.Text="Готово: "+name+"  •  Forge "+RequiredForge(received)+"  •  Java 17";
    }catch(Exception ex){
     status.Text="Сборка скачана. При запуске Camp повторит установку компонентов.";
-    MessageBox.Show(this,ex.GetBaseException().Message,"Camp");
+    CampMessage.Show(this,ex.GetBaseException().Message,"Camp");
    }
-  }catch(Exception e){status.Text="Ошибка обновления";MessageBox.Show(e.GetBaseException().Message);}
+  }catch(Exception e){status.Text="Ошибка обновления";CampMessage.Show(e.GetBaseException().Message);}
   finally{FinishCountdown();transfer.Visible=false;Enabled=true;}
  }
  static void TestSync(){

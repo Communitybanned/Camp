@@ -134,9 +134,9 @@ partial class Camp {
   string log=TailLog(file);
   string message=Diagnosis(log+"\n"+extra);
   status.Text=message;
-  if(File.Exists(file)&&MessageBox.Show(this,message+"\n\nОткрыть журнал?","Диагностика Camp",MessageBoxButtons.YesNo)==DialogResult.Yes)
+  if(File.Exists(file)&&CampMessage.Show(this,message+"\n\nОткрыть журнал?","Диагностика Camp",MessageBoxButtons.YesNo)==DialogResult.Yes)
    Process.Start("notepad.exe","\""+file+"\"");
-  else if(!File.Exists(file))MessageBox.Show(this,message,"Диагностика Camp");
+  else if(!File.Exists(file))CampMessage.Show(this,message,"Диагностика Camp");
  }
  int GameRam(string dir){
   int n;string file=Path.Combine(dir,"camp-ram.txt");
@@ -151,7 +151,7 @@ partial class Camp {
    Txt(f,"Оставь память для Windows и сервера. Для сервера RIFTBORN предусмотрено до 6 ГБ.",24,114,441,60,10,muted);
    Tap(f,"Диагностика игры",24,186,202,46,()=>Diagnose(dir,""));
    Tap(f,"Сохранить",243,186,218,46,()=>{File.WriteAllText(Path.Combine(dir,"camp-ram.txt"),size.Value.ToString());f.Close();},true);
-   f.ShowDialog(this);
+   Popup(f);
   }
   RefreshHome();
  }

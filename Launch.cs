@@ -85,6 +85,6 @@ partial class Camp {
    }else if(started.MainWindowHandle!=IntPtr.Zero&&status.Text.StartsWith("Minecraft запускается"))status.Text="Minecraft запущен.";
   };
   timer.Start();
-  }catch(Exception ex){status.Text="Не удалось запустить игру.";MessageBox.Show(this,ex.GetBaseException().Message,"Camp");}finally{Enabled=true;}
+  }catch(Exception ex){status.Text="Не удалось запустить игру.";CampMessage.Show(this,ex.GetBaseException().Message,"Camp");}finally{Enabled=true;}
  }
 }

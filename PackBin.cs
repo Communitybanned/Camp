@@ -62,7 +62,7 @@ partial class Camp {
   if(packs.Items.Count==1&&name=="Survival")throw new IOException("Это последняя сборка. Сначала создай другую.");
   string folder=DirectFolder("Packs",name,true);
   string details=Directory.Exists(Path.Combine(folder,"server"))?"В корзину попадёт и сервер этой сборки со всеми его мирами.":"Серверы вне папки сборки останутся на месте.";
-  if(MessageBox.Show(this,"Переместить «"+name+"» в корзину Camp вместе с модами, настройками и сохранениями?\r\n\r\n"+details+"\r\n\r\nВосстановить можно в библиотеке. Место на диске пока не освободится.","Удаление сборки",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+  if(CampMessage.Show(this,"Переместить «"+name+"» в корзину Camp вместе с модами, настройками и сохранениями?\r\n\r\n"+details+"\r\n\r\nВосстановить можно в библиотеке. Место на диске пока не освободится.","Удаление сборки",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
   ArchivePack(name);
  }
  void ArchivePack(string name){
@@ -84,6 +84,7 @@ partial class Camp {
     .SelectMany(p=>Directory.GetDirectories(p)).Where(p=>Directory.Exists(p+"/client/mods")).OrderByDescending(p=>p).ToArray();
    Txt(f,entries.Length==0?"Корзина пуста":"Выбери сборку для восстановления",20,10,530,43,14,Color.White,true);
    var list=Put(f,new ListBox{BackColor=tile,ForeColor=Color.White,BorderStyle=BorderStyle.None,Font=new Font("Segoe UI",11)},20,62,530,188);
+   DrawRows(list,false);
    foreach(string path in entries){
     string id=Path.GetFileName(Path.GetDirectoryName(path));
     list.Items.Add(id.Substring(6,2)+"."+id.Substring(4,2)+"."+id.Substring(0,4)+"   "+id.Substring(8,2)+":"+id.Substring(10,2)+"     "+Path.GetFileName(path));
@@ -92,7 +93,7 @@ partial class Camp {
    Tap(f,"Открыть папку",20,273,158,43,()=>System.Diagnostics.Process.Start(Path.GetFullPath(BinRoot)));
    Tap(f,"Закрыть",190,273,130,43,()=>f.Close());
    Tap(f,"Восстановить",332,273,218,43,()=>f.DialogResult=DialogResult.OK,true).Enabled=entries.Length>0;
-   if(f.ShowDialog(this)!=DialogResult.OK||list.SelectedIndex<0)return;
+   if(Popup(f)!=DialogResult.OK||list.SelectedIndex<0)return;
    CheckIdle();
    string selected=entries[list.SelectedIndex],name=Path.GetFileName(selected);
    MoveProfile(name,Path.GetFileName(Path.GetDirectoryName(selected)),true);

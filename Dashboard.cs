@@ -42,15 +42,15 @@ partial class Camp {
  Button Tap(Control parent,string text,int x,int y,int w,int h,Action action,bool primary=false){
   var b=Put(parent,new Button{Text=text,BackColor=primary?hot:tile,ForeColor=Color.White,Font=new Font("Segoe UI",10,FontStyle.Bold),Cursor=Cursors.Hand,FlatStyle=FlatStyle.Flat},x,y,w,h);
   b.FlatAppearance.BorderSize=0;b.FlatAppearance.MouseOverBackColor=primary?Color.Tomato:Color.FromArgb(52,54,71);Bevel(b);
-  b.Click+=delegate{try{action();}catch(Exception e){MessageBox.Show(this,e.Message,"Camp");}};
+  b.Click+=delegate{try{action();}catch(Exception e){CampMessage.Show(this,e.Message,"Camp");}};
   return b;
  }
  Form ShareDialog(string pack){
   var f=new Form{Text="Camp — Публикация сборки",FormBorderStyle=FormBorderStyle.None,
    StartPosition=FormStartPosition.CenterParent,ShowInTaskbar=false,BackColor=tile,
    ClientSize=new Size(500,350),AutoScaleMode=AutoScaleMode.None};
-  Round(f,17);
-  var body=Block(f,1,1,498,348,ink,16);
+  StepEdge(f,7);
+  var body=Block(f,1,1,498,348,ink,0);StepEdge(body,7);
   var title=Txt(body,"CAMP    /    ДРУЗЬЯ",26,15,398,30,9,hot,true);
   MouseEventHandler drag=delegate(object s,MouseEventArgs e){
    if(e.Button==MouseButtons.Left){ReleaseCapture();SendMessage(f.Handle,161,2,0);}
@@ -59,7 +59,8 @@ partial class Camp {
   var close=Tap(body,"×",442,14,32,32,()=>f.DialogResult=DialogResult.Cancel);
   close.AccessibleName="Закрыть";close.TabStop=false;
   Txt(body,"Поделиться сборкой?",24,50,450,42,19,Color.White,true);
-  var card=Block(body,26,105,446,72,rail,11);
+  var card=Block(body,26,105,446,72,rail,0);StepEdge(card,5);
+  var cover=PackArt(pack,446,72);Shade(cover,Color.FromArgb(245,13,16,29),Color.FromArgb(68,13,16,29),0);SetArt(card,cover);
   Txt(card,pack,16,6,414,32,12,Color.White,true).UseMnemonic=false;
   Txt(card,"Клиент Minecraft   •   Radmin VPN",16,36,414,26,10,muted);
   Txt(body,"Проверь, нет ли личных данных в папке config и скриптах.",26,188,448,46,10,Color.White);
@@ -94,6 +95,7 @@ partial class Camp {
   RefreshControls();
   if(current==1)ShowPacks();
   if(current==4)ChooseShare();
+  RefreshPosters();
  }
  void SetupUi(){
   SuspendLayout();DoubleBuffered=true;AutoScaleMode=AutoScaleMode.None;
@@ -101,7 +103,7 @@ partial class Camp {
   FormBorderStyle=FormBorderStyle.None;ClientSize=new Size(CW,676);StartPosition=FormStartPosition.CenterScreen;
   Text="Camp   /   Minecraft Java";Round(this,16);MouseDown+=DragWindow;
   LobbyShell();
-  for(int i=2;i<5;i++)Txt(screens[i],new[]{"","","Моды","Сервер","Друзья"}[i],0,0,i==3?180:540,54,23,Color.White,true);
+  for(int i=2;i<5;i++)Txt(screens[i],new[]{"","","Список модов","Запуск","Обмен сборками"}[i],0,0,i==3?180:540,54,23,Color.White,true);
   BuildLibrary(screens[1]);
   var mp=screens[2];
   count.ForeColor=muted;count.TextAlign=ContentAlignment.MiddleRight;Put(mp,count,490,12,279,32);
@@ -117,6 +119,7 @@ partial class Camp {
   BuildHost(host);
   FriendPage(screens[4]);
 
+  StylePages();
   SetupCountdown();
   FormClosing+=CloseHost;
   side.CheckedChanged+=delegate{LoadMods();};packs.SelectedIndexChanged+=delegate{side.Checked=false;if(managed==null)console.Text="Здесь появится журнал сервера, запущенного через Camp.";code.Text=File.Exists(Origin)?File.ReadAllText(Origin):"";LoadMods();RefreshHome();Probe();};

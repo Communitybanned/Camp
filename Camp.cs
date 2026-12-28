@@ -76,16 +76,13 @@ partial class Camp : Form {
    if(d.ShowDialog()!=DialogResult.OK)return;
    src=d.SelectedPath;
   }
-  var dialog=new Form{Text="Название сборки",ClientSize=new Size(320,100),StartPosition=FormStartPosition.CenterParent};
-  var name=new TextBox{Left=12,Top=12,Width=290};
-  var ok=new Button{Text="Создать",DialogResult=DialogResult.OK,Left=185,Top=52,Width=116};
-  dialog.Controls.AddRange(new Control[]{name,ok}); dialog.AcceptButton=ok;
-  if(dialog.ShowDialog(this)!=DialogResult.OK)return;
-  string n=name.Text.Trim(), path="Packs/"+n;
+  string n=NameDialog("Название сборки","");
+  if(n==null)return;
+  string path="Packs/"+n;
   if(!Regex.IsMatch(n,@"^[\p{L}\d_-][\p{L}\d _-]{0,39}$")||Directory.Exists(path))throw new Exception("Нужно новое имя до 40 символов. Допустимы буквы, цифры, пробел, дефис и подчёркивание.");
   if(import){
    CopyPack(src,path+"/client");
-   if(ApplyRussian(path+"/client"))MessageBox.Show("Установлен перевод RIFTBORN 3.4.13. Выбери русский язык в игре и Forge 47.4.10.");
+   if(ApplyRussian(path+"/client"))CampMessage.Show("Установлен перевод RIFTBORN 3.4.13. Выбери русский язык в игре и Forge 47.4.10.");
   }
   Directory.CreateDirectory(path+"/client/mods");
   packs.Items.Add(n);packs.SelectedItem=n;side.Checked=false;
@@ -148,7 +145,7 @@ partial class Camp : Form {
    File.WriteAllLines(file,lines.Concat(new[]{"server-ip="+ip,"server-port=25565","online-mode=false","enforce-secure-profile=false"}).ToArray(),System.Text.Encoding.GetEncoding(28591));
    OpenConsole(folder,ip,play);
    status.Text="Сервер запускается…";
-  }catch(Exception e){status.Text="Не удалось запустить сервер.";MessageBox.Show(e.GetBaseException().Message,"Camp");}
+  }catch(Exception e){status.Text="Не удалось запустить сервер.";CampMessage.Show(e.GetBaseException().Message,"Camp");}
   finally{Enabled=true;}
  }
  void AddMods(){

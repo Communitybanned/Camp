@@ -96,14 +96,14 @@ partial class Camp {
  }
  async void InstallRift(){
   if(packs.Items.Contains(Rift)){packs.SelectedItem=Rift;side.Checked=false;Navigate(0);return;}
-  if(MessageBox.Show("Скачать 154 файла с CurseForge и Packet Fixer с Modrinth и создать профиль RIFTBORN RU? Для игры нужны Forge 47.4.10 и Java 17.","Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+  if(CampMessage.Show("Скачать 154 файла с CurseForge и Packet Fixer с Modrinth и создать профиль RIFTBORN RU? Для игры нужны Forge 47.4.10 и Java 17.","Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
   Enabled=false;
   try{
    countdown.Start();
    await Task.Run(()=>SetupRift(msg=>BeginInvoke((Action)(()=>status.Text=msg)),download));
    packs.Items.Add(Rift);packs.SelectedItem=Rift;side.Checked=false;Navigate(0);
    status.Text="RIFTBORN установлен. Выбери Forge 47.4.10 и папку клиента в игровом лаунчере.";
-  }catch(Exception e){status.Text="Установка прервана. Нажми ещё раз для продолжения.";MessageBox.Show(e.GetBaseException().Message);}
+  }catch(Exception e){status.Text="Установка прервана. Нажми ещё раз для продолжения.";CampMessage.Show(e.GetBaseException().Message);}
   finally{FinishCountdown();Enabled=true;}
  }
 }

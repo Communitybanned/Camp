@@ -127,10 +127,10 @@ partial class Camp {
    view.BackgroundImage=backdrop;StepEdge(view,6);view.Disposed+=delegate{backdrop.Dispose();};
    var angle=new TrackBar{Minimum=-180,Maximum=180,Value=22,TickStyle=TickStyle.None};angle.SetBounds(25,449,277,36);f.Controls.Add(angle);
    angle.ValueChanged+=delegate{view.Angle=angle.Value;view.Invalidate();};
-   Action<string,int> label=(t,y)=>{var l=new Label{Text=t,ForeColor=Color.Coral};l.SetBounds(334,y,362,24);f.Controls.Add(l);};
+   Action<string,int> label=(t,y)=>{var l=new Label{Text=t,ForeColor=ember};l.SetBounds(334,y,362,24);f.Controls.Add(l);};
    label("Ник в игре",18);label("Гардероб   /   PNG 64 × 64",92);
    var nick=new TextBox{MaxLength=16};nick.SetBounds(334,45,177,30);f.Controls.Add(nick);
-   var model=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList};model.Items.AddRange(new[]{"Steve • 4 px","Alex • 3 px"});model.SelectedIndex=0;model.SetBounds(522,44,174,30);f.Controls.Add(model);
+   var model=new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList};model.Items.AddRange(new[]{"Steve • 4 px","Alex • 3 px"});model.SelectedIndex=0;model.SetBounds(522,44,174,30);f.Controls.Add(model);
    var list=new ListBox{BackColor=tile,ForeColor=Color.White,BorderStyle=BorderStyle.None};list.SetBounds(334,120,362,118);f.Controls.Add(list);
    list.DrawMode=DrawMode.OwnerDrawFixed;list.ItemHeight=38;
    list.DrawItem+=(sender,e)=>{
@@ -204,7 +204,7 @@ partial class Camp {
      info.Text="Настройка вступит в силу после перезапуска игры.";
     }catch(Exception e){info.Text=e.Message;}
    };
-   f.ShowDialog(this);if(view.Skin!=null)view.Skin.Dispose();
+   Popup(f);if(view.Skin!=null)view.Skin.Dispose();
   }
  }
 }

@@ -61,6 +61,10 @@ partial class Camp {
  static void Bevel(Button b){
   StepEdge(b,4);
   b.Paint+=(s,e)=>{
+   if(!b.Enabled){
+    using(var bg=new SolidBrush(rail))e.Graphics.FillRectangle(bg,b.ClientRectangle);
+    TextRenderer.DrawText(e.Graphics,b.Text,b.Font,b.ClientRectangle,Color.FromArgb(141,150,173),rowFlags|TextFormatFlags.HorizontalCenter);
+   }
    using(var top=new SolidBrush(Color.FromArgb(40,255,255,255)))
    using(var low=new SolidBrush(Color.FromArgb(65,0,0,0))){
     e.Graphics.FillRectangle(top,4,0,b.Width-8,3);
@@ -73,7 +77,7 @@ partial class Camp {
  }
  static void ClickArea(Control panel,Action open){
   panel.Cursor=Cursors.Hand;
-  EventHandler click=delegate{try{open();}catch(Exception ex){MessageBox.Show(ex.Message,"Camp");}};
+  EventHandler click=delegate{try{open();}catch(Exception ex){CampMessage.Show(ex.Message,"Camp");}};
   panel.Click+=click;
   foreach(Control child in panel.Controls)child.Click+=click;
  }
@@ -127,8 +131,11 @@ partial class Camp {
   for(int i=0;i<tabs.Length;i++){
    int idx=i;
    var tab=navigation[i]=Tap(header,tabs[i],182+i*105,8,100,48,()=>Navigate(idx));
-   tab.BackColor=rail;tab.Region=null;
-   tab.Paint+=(s,e)=>{if(current==idx)using(var pen=new SolidBrush(hot))e.Graphics.FillRectangle(pen,14,44,72,3);};
+   tab.BackColor=rail;tab.Region=null;tab.FlatAppearance.MouseOverBackColor=Color.FromArgb(47,45,59);
+   tab.Paint+=(s,e)=>{
+    using(var clear=new SolidBrush(tab.BackColor)){e.Graphics.FillRectangle(clear,0,0,100,3);e.Graphics.FillRectangle(clear,0,44,100,4);}
+    if(current==idx)using(var pen=new SolidBrush(hot)){e.Graphics.FillRectangle(pen,12,44,76,3);e.Graphics.FillRectangle(pen,46,41,8,4);}
+   };
    screens[i]=i==0?Block(this,0,64,CW,556,ink,0):i==1?Block(this,25,76,1030,539,ink,0):Block(this,152,80,776,516,ink,0);
   }
   playerButton=Tap(header,"",736,12,168,41,OpenWardrobe);playerButton.UseMnemonic=false;playerButton.AutoEllipsis=true;
@@ -142,7 +149,7 @@ partial class Camp {
   Tap(header,"×",1020,12,44,41,Close).Font=new Font("Segoe UI",16);
   var foot=Block(this,0,620,CW,56,rail,0);
   Txt(foot,"CAMP    "+Installed.ToString(3),24,9,119,38,9,muted,true);
-  status.TextAlign=ContentAlignment.MiddleLeft;status.ForeColor=muted;status.Text="Локальный профиль   •   Java 17";Put(foot,status,147,4,625,48);
+  status.UseMnemonic=false;status.TextAlign=ContentAlignment.MiddleLeft;status.ForeColor=muted;status.Text="Локальный профиль   •   Java 17";Put(foot,status,147,4,625,48);
   updateButton=Tap(foot,"Проверить обновления",784,9,273,38,UpdateClick);
   var home=screens[0];
   var scene=Block(home,0,0,CW,440,ink,0);
@@ -152,9 +159,10 @@ partial class Camp {
    var card=Block(scene,25,66+i*105,194,88,rail,0);StepEdge(card,5);
    var picture=Landscape(new[]{0,1,3}[i],194,88);
    using(var g=Graphics.FromImage(picture))
-   using(var gradient=new LinearGradientBrush(new Rectangle(0,0,194,88),Color.FromArgb(238,9,14,30),Color.FromArgb(45,9,14,30),0f))g.FillRectangle(gradient,0,0,194,88);
+   using(var gradient=new LinearGradientBrush(new Rectangle(0,0,194,88),Color.FromArgb(248,9,14,30),Color.FromArgb(75,9,14,30),0f))g.FillRectangle(gradient,0,0,194,88);
    card.BackgroundImage=picture;Border(card,Color.FromArgb(85,101,132),2);
    Txt(card,shortcuts[i],15,13,170,34,13,Color.White,true);
+   Txt(card,"›",166,22,22,39,16,ember,true);
    var count=Txt(card,"Обмен сборкой",16,45,165,27,10,Color.FromArgb(234,236,255),true);
    if(i==0){modCount=count;ClickArea(card,()=>Navigate(2));}
    if(i==1){shadeCount=count;ClickArea(card,()=>{var d=Path.Combine(Client,"shaderpacks");Directory.CreateDirectory(d);Process.Start(d);});}
@@ -167,7 +175,8 @@ partial class Camp {
   player.MouseMove+=(o,e)=>{if(e.Button==MouseButtons.Left){player.Angle+=e.X-drag;drag=e.X;player.Invalidate();}};
   nickPlate=Txt(scene,"",444,22,192,32,12,Color.White,true);
   nickPlate.BackColor=Color.FromArgb(175,10,12,24);nickPlate.TextAlign=ContentAlignment.MiddleCenter;nickPlate.UseMnemonic=false;
-  var skin=Tap(scene,"Сменить скин",448,372,184,43,OpenWardrobe);skin.BackColor=Color.FromArgb(44,100,170);
+  var skin=Tap(scene,"Сменить скин",448,372,184,43,OpenWardrobe);
+  skin.BackColor=Color.FromArgb(45,76,127);skin.FlatAppearance.MouseOverBackColor=Color.FromArgb(54,99,167);
   var serverCard=Block(scene,812,24,242,80,Color.FromArgb(18,26,44),0);StepEdge(serverCard,5);
   presence=Txt(serverCard,"Проверка…",15,9,215,32,11,Color.White,true);
   addressLabel=Txt(serverCard,"Сервер",15,40,218,28,10,muted);

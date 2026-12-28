@@ -119,7 +119,7 @@ partial class Camp {
    try{
     await Task.Run(()=>ManageWorld(root,2,"","",WorldName(root),""));
     status.Text="Мир сохранён. Резервная копия в CampBackups.";
-   }catch(Exception e){again=closing=false;status.Text="Ошибка резервной копии.";MessageBox.Show(this,e.GetBaseException().Message,"Camp");}
+   }catch(Exception e){again=closing=false;status.Text="Ошибка резервной копии.";CampMessage.Show(this,e.GetBaseException().Message,"Camp");}
    finally{backingUp=false;RefreshHome();}
   }
   if(closing)Close();
@@ -137,7 +137,7 @@ partial class Camp {
   if(managed==null){StopShare();return;}
   e.Cancel=true;
   if(stopping){exitAfter=true;restartAfter=false;return;}
-  if(MessageBox.Show(this,"Остановить сервер, сохранить мир и закрыть Camp? Игроки будут отключены.","Сервер работает",MessageBoxButtons.YesNo)==DialogResult.Yes){
+  if(CampMessage.Show(this,"Остановить сервер, сохранить мир и закрыть Camp? Игроки будут отключены.","Сервер работает",MessageBoxButtons.YesNo)==DialogResult.Yes){
    exitAfter=true;restartAfter=false;SendLine("stop");
   }
  }

@@ -23,8 +23,8 @@ partial class Camp {
  void BuildServerChoices(Panel host){
   Txt(host,"Сборка сервера",2,47,371,25,10,muted,true);
   Txt(host,"Мир для запуска",397,47,370,25,10,muted,true);
-  hostPack=Put(host,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=tile,ForeColor=Color.White,AccessibleName="Сборка сервера"},2,76,377,33);
-  hostWorld=Put(host,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=tile,ForeColor=Color.White,AccessibleName="Мир для запуска"},397,76,375,33);
+  hostPack=Put(host,new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=tile,ForeColor=Color.White,AccessibleName="Сборка сервера"},2,76,377,33);
+  hostWorld=Put(host,new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=tile,ForeColor=Color.White,AccessibleName="Мир для запуска"},397,76,375,33);
   hostPack.SelectedIndexChanged+=delegate{
    if(fillingHost||hostPack.SelectedIndex<0||managed!=null||backingUp)return;
    SelectHost(HostPack);

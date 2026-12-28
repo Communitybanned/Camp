@@ -20,7 +20,7 @@ partial class Camp {
    var field=Put(f,new TextBox{Text=suggestion,BackColor=tile,ForeColor=Color.White,MaxLength=40},22,26,420,32);
    f.AcceptButton=Tap(f,"Готово",252,78,190,43,()=>f.DialogResult=DialogResult.OK,true);
    Tap(f,"Отмена",22,78,158,43,()=>f.DialogResult=DialogResult.Cancel);
-   return f.ShowDialog(this)==DialogResult.OK?field.Text.Trim():null;
+   return Popup(f)==DialogResult.OK?field.Text.Trim():null;
   }
  }
  static bool HasMods(string dir){
@@ -105,13 +105,13 @@ partial class Camp {
    string name=host?HostPack:NameDialog("Название сборки Forge 1.20.1",Path.GetFileNameWithoutExtension(source));
    if(name==null)return;
    if(!host)CheckPackName(name);
-   if(host&&MessageBox.Show(this,"Нужен серверный комплект для Forge 47.4.10 с папкой mods. Camp создаст отдельный мир и скопирует белый список RIFTBORN. Консольные скрипты, миры и настройки входа из архива не импортируются. Продолжить?","Отдельный сервер",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+   if(host&&CampMessage.Show(this,"Нужен серверный комплект для Forge 47.4.10 с папкой mods. Camp создаст отдельный мир и скопирует белый список RIFTBORN. Консольные скрипты, миры и настройки входа из архива не импортируются. Продолжить?","Отдельный сервер",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
    Enabled=false;status.Text="Импорт файлов сборки…";
    await Task.Run(()=>InstallBundle(source,name,host));
    if(!host){packs.Items.Add(name);packs.SelectedItem=name;}
    Navigate(host?3:0);
    status.Text=host?"Сервер создан. Перед запуском проверь белый список.":"Сборка добавлена. Для передачи открой «Друзья».";
-  }catch(Exception e){MessageBox.Show(this,e.GetBaseException().Message,"Импорт");status.Text="Импорт не завершён.";}
+  }catch(Exception e){CampMessage.Show(this,e.GetBaseException().Message,"Импорт");status.Text="Импорт не завершён.";}
   finally{Enabled=true;}
  }
  bool CustomPack {get{return IsCustom(packs.Text);}}
@@ -149,7 +149,7 @@ partial class Camp {
  }
  void FriendPage(Panel page){
   Txt(page,"Получить сборку",0,58,620,43,15,Color.White,true);
-  Txt(page,"Вставь код владельца. Новый профиль сохранит остальные сборки.",0,102,765,34,11,muted);
+  Txt(page,"Вставь код друга, чтобы скачать сборку в отдельный профиль.",0,102,765,34,11,muted);
   code.UseSystemPasswordChar=true;code.BackColor=tile;code.ForeColor=Color.White;
   Put(page,code,0,151,358,31);
   Tap(page,"Вставить код",370,143,148,44,()=>code.Text=Clipboard.GetText());
@@ -158,7 +158,7 @@ partial class Camp {
   Tap(page,"Обновить CampFriends",370,196,402,43,()=>DownloadTo(false,true));
   Put(page,transfer,0,250,772,12);transfer.Visible=false;
   Txt(page,"Поделиться сборкой",0,299,290,39,15,Color.White,true);
-  sharedPack=Put(page,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,BackColor=tile,ForeColor=Color.White,FlatStyle=FlatStyle.Flat},303,305,469,33);
+  sharedPack=Put(page,new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList,BackColor=tile,ForeColor=Color.White,FlatStyle=FlatStyle.Flat},303,305,469,33);
   shareHint=Txt(page,"",0,338,756,58,11,muted);
   publishButton=Tap(page,"Опубликовать",0,407,226,46,Publish);
   Tap(page,"Скопировать код",238,407,262,46,()=>{if(listener==null)Publish();else CopyInvite();},true);

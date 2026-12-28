@@ -109,13 +109,13 @@ partial class Camp {
    Txt(f,"Перед изменениями останови сервер командой stop. Мир сменится при запуске.",26,56,650,32,10,muted);
    var panel=Block(f,22,101,650,106,tile);
    Txt(panel,"Сохранённые миры",16,5,270,33,11,Color.White,true);
-   var worlds=Put(panel,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList},16,49,264,31);
+   var worlds=Put(panel,new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList},16,49,264,31);
    Txt(f,"Имя новой папки мира",26,222,273,27,10,muted);
    Txt(f,"Сид • пусто для случайного",310,222,235,27,10,muted);
    var name=Put(f,new TextBox{MaxLength=48},26,255,262,32);
    var seed=Put(f,new TextBox{MaxLength=64},310,255,202,32);
    Txt(f,"Резервные копии",26,310,300,30,11,Color.White,true);
-   var backups=Put(f,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList},26,347,383,32);
+   var backups=Put(f,new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList},26,347,383,32);
    var note=Txt(f,"Для восстановления укажи новое имя папки выше. Исходный мир сохранится.",26,396,640,71,10,muted);
    Action refresh=()=>{
     var currentName=WorldName(root);
@@ -144,7 +144,7 @@ partial class Camp {
    Tap(panel,"Создать копию",440,40,194,43,()=>run(2)).BackColor=rail;
    Tap(f,"Создать мир",523,246,147,44,()=>run(0),true);
    Tap(f,"Восстановить как новый",422,339,248,44,()=>run(3));
-   f.ShowDialog(this);
+   Popup(f);
    if(before!=WorldName(root))worldSource=null;
    RefreshHome();
   }

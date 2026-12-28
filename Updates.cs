@@ -10,7 +10,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-[assembly: AssemblyVersion("0.7.4.0")]
+[assembly: AssemblyVersion("0.7.5.0")]
 partial class Camp {
  static readonly Version Installed=typeof(Camp).Assembly.GetName().Version;
  const string Repo="Communitybanned/Camp";
@@ -170,8 +170,8 @@ partial class Camp {
  async void UpdateClick(){
   if(managed!=null||backingUp){status.Text="Останови сервер и дождись сохранения перед обновлением.";return;}
   if(available==null){CheckUpdate();return;}
-  if(listener!=null){MessageBox.Show(this,"Дождись завершения загрузок у друзей и останови раздачу перед обновлением.","Camp");return;}
-  if(MessageBox.Show(this,"Установить Camp "+available.tag_name+" из GitHub и перезапустить Camp? Сборки, настройки и скины сохранятся.","Обновление Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+  if(listener!=null){CampMessage.Show(this,"Дождись завершения загрузок у друзей и останови раздачу перед обновлением.","Camp");return;}
+  if(CampMessage.Show(this,"Установить Camp "+available.tag_name+" из GitHub и перезапустить Camp? Сборки, настройки и скины сохранятся.","Обновление Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
   Enabled=false;
   try{
    status.Text="Загрузка и проверка обновления…";
@@ -182,7 +182,7 @@ partial class Camp {
   }catch(Exception ex){
    Enabled=true;available=null;updateButton.Text="Повторить проверку";updateButton.BackColor=tile;
    status.Text="Не удалось обновить Camp. Можно повторить проверку.";
-   MessageBox.Show(this,ex.GetBaseException().Message,"Обновление Camp");
+   CampMessage.Show(this,ex.GetBaseException().Message,"Обновление Camp");
   }
  }
 }
