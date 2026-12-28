@@ -43,36 +43,41 @@ partial class Camp {
  }
  void RefreshControls(){
   bool active=managed!=null;
-  bool local=!Guest&&File.Exists(server+"/start-server.cmd");
-  launchServer.Enabled=local&&!active&&!backingUp;
+  bool local=CanHost(HostPack),homeLocal=CanHost(packs.Text),remote=RemoteProfile(HostPack);
+  hostPack.Enabled=!active&&!backingUp;
+  hostWorld.Enabled=local&&!active&&!backingUp&&hostWorld.Items.Count>0;
+  launchServer.Enabled=local&&!active&&!backingUp&&hostWorld.SelectedIndex>=0;
   worldButton.Enabled=local&&!active&&!backingUp;
   serverFolder.Enabled=local;
-  vpn.Enabled=homeVpn.Enabled=local&&!active&&!backingUp;
-  homeVpn.Visible=local;
+  vpn.Enabled=local&&!active&&!backingUp;
+  homeVpn.Enabled=homeLocal&&!active&&!backingUp;
+  homeVpn.Visible=homeLocal;
   stopHost.Enabled=active&&!stopping;
   restartHost.Enabled=saveHost.Enabled=sendCommand.Enabled=command.Enabled=active&&readyToJoin&&!stopping;
   bool solo=SoloProfile;
-  lobbyCopyIp.Visible=serverCopyIp.Visible=!solo&&(local||Guest);
+  lobbyCopyIp.Visible=!solo&&(homeLocal||Guest);
+  serverCopyIp.Visible=local||remote;
   gameOnly.Visible=!solo;
   if(solo){presence.Text="Мои миры";presence.ForeColor=Color.White;addressLabel.Text="Открыть папку";}
-  adventure.Enabled=!backingUp&&!stopping&&(local||Guest);
+  adventure.Enabled=!backingUp&&!stopping&&(homeLocal||Guest);
   adventure.Text=solo?"▶   Играть соло":Guest?"▶   Присоединиться":active&&managedRoot==server?"▶   Войти в мир":"▶   Начать приключение";
   autoCopy.Enabled=!backingUp&&!stopping;
   if(active)serverInfo.Text="Сервер   /   "+WorldName(managedRoot)+"    •    "+bind+":25565";
-  setupZip.Visible=setupFolder.Visible=CustomPack&&!local&&!active;
-  setAddress.Visible=Guest&&!active;
+  setupZip.Visible=setupFolder.Visible=IsCustom(HostPack)&&!local&&!active;
+  setAddress.Visible=remote&&!active;
   refreshOrigin.Enabled=File.Exists(Origin);
   refreshOrigin.Text="Обновить выбранный профиль";
-  if(!local&&!active)eulaStatus.Text=CustomPack?"Для своего сервера добавь серверную сборку Forge 47.4.10. Для входа к другу укажи его адрес Radmin.":"Сервер запускает владелец сборки.";
-  if(Guest&&!active)serverInfo.Text="Сервер группы   /   "+(FriendAddress()??"Адрес не указан");
-  if(Guest&&!active){serverFolder.Visible=worldButton.Visible=vpn.Visible=autoCopy.Visible=false;}
+  if(!local&&!active)eulaStatus.Text=IsCustom(HostPack)?"Для своего сервера добавь серверную сборку Forge 47.4.10. Для входа к другу укажи его адрес Radmin.":"Сервер запускает владелец сборки.";
+  if(remote&&!active)serverInfo.Text="Сервер группы   /   "+(FriendAddressFor(HostPack)??"Адрес не указан");
+  if(remote&&!active){serverFolder.Visible=worldButton.Visible=vpn.Visible=autoCopy.Visible=false;}
   else serverFolder.Visible=worldButton.Visible=vpn.Visible=autoCopy.Visible=true;
   launchServer.Visible=stopHost.Visible=restartHost.Visible=saveHost.Visible=command.Visible=sendCommand.Visible=active||local;
-  if(!active&&Guest){
+  if(!active&&remote){
    console.Text="Выбери «Адрес друга», если сервер запускает другой игрок. Затем нажми «Присоединиться» на главной."+
-    (CustomPack?"\r\n\r\nДля своего сервера нужен отдельный серверный комплект от автора. Выбери «Сервер из ZIP» или «Сервер из папки».":"");
+    (IsCustom(HostPack)?"\r\n\r\nДля своего сервера нужен отдельный серверный комплект от автора. Выбери «Сервер из ZIP» или «Сервер из папки».":"");
   }
-  if(!active&&local&&File.Exists(server+"/server.properties"))serverInfo.Text=packs.Text+"   /   "+WorldName(server);
+  if(!active&&local)serverInfo.Text=HostPack==packs.Text?"Готов к настройке":"В лобби выбрана другая сборка";
+  if(!active&&!remote&&!local)serverInfo.Text="Сервер не установлен";
  }
  void Pump(){
   if(++ticks%20==1)Probe();
@@ -118,7 +123,7 @@ partial class Camp {
    finally{backingUp=false;RefreshHome();}
   }
   if(closing)Close();
-  else if(again&&root==server)BeginHost(false);
+  else if(again&&root==HostRoot)BeginHost(false);
  }
  void SendLine(string text){
   if(managed==null||managed.HasExited||stopping)return;
@@ -137,31 +142,32 @@ partial class Camp {
   }
  }
  void BuildHost(Panel host){
-  serverInfo=Txt(host,"",2,44,556,34,12,Color.White,true);
-  serverCopyIp=Tap(host,"Копировать адрес",565,38,207,37,CopyServerAddress);
-  vpn.Text="Radmin VPN";Put(host,vpn,2,86,147,31);
-  autoCopy=Put(host,new CheckBox{Text="Копия после остановки",Checked=!File.Exists(".camp/no-auto-copy")},156,86,241,31);
+  BuildServerChoices(host);
+  serverInfo=Txt(host,"",185,8,372,36,10,muted,true);
+  serverCopyIp=Tap(host,"Копировать адрес",565,7,207,37,CopyHostAddress);
+  vpn.Text="Radmin VPN";Put(host,vpn,2,118,147,31);
+  autoCopy=Put(host,new CheckBox{Text="Копия после остановки",Checked=!File.Exists(".camp/no-auto-copy")},156,118,241,31);
   autoCopy.CheckedChanged+=delegate{
    Directory.CreateDirectory(".camp");
    if(autoCopy.Checked)File.Delete(".camp/no-auto-copy");else File.WriteAllText(".camp/no-auto-copy","1");
   };
-  worldButton=Tap(host,"Управление мирами",404,81,197,40,Worlds);
-  serverFolder=Tap(host,"Папка сервера",610,81,162,40,()=>Process.Start(server));
-  launchServer=Tap(host,"Запустить сервер",1,132,260,44,StartServer,true);
-  stopHost=Tap(host,"Остановить",270,132,151,44,()=>SendLine("stop"));
-  restartHost=Tap(host,"Перезапустить",430,132,167,44,()=>{restartAfter=true;SendLine("stop");});
-  saveHost=Tap(host,"Сохранить мир",606,132,166,44,()=>SendLine("save-all flush"));
-  console=Put(host,new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,BackColor=rail,ForeColor=Color.FromArgb(206,221,238),BorderStyle=BorderStyle.None,Font=new Font("Consolas",9),Text="Здесь появится журнал сервера, запущенного через Camp."},2,190,770,171);
+  worldButton=Tap(host,"Управление мирами",404,113,197,40,Worlds);
+  serverFolder=Tap(host,"Папка сервера",610,113,162,40,()=>Process.Start(HostRoot));
+  launchServer=Tap(host,"Запустить сервер",1,163,260,44,StartServer,true);
+  stopHost=Tap(host,"Остановить",270,163,151,44,()=>SendLine("stop"));
+  restartHost=Tap(host,"Перезапустить",430,163,167,44,()=>{restartAfter=true;SendLine("stop");});
+  saveHost=Tap(host,"Сохранить мир",606,163,166,44,()=>SendLine("save-all flush"));
+  console=Put(host,new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,BackColor=rail,ForeColor=Color.FromArgb(206,221,238),BorderStyle=BorderStyle.None,Font=new Font("Consolas",9),Text="Здесь появится журнал сервера, запущенного через Camp."},2,219,770,142);
   command=Put(host,new TextBox{BackColor=tile,ForeColor=Color.White,Font=new Font("Consolas",12),MaxLength=500},2,381,505,32);
   Action submit=()=>{SendLine(command.Text);command.Clear();};
   sendCommand=Tap(host,"Отправить",518,373,123,40,submit,true);
   command.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;submit();}};
-  Tap(host,"Журнал",650,373,122,40,()=>Diagnose(managed==null?server:managedRoot,console.Text));
+  Tap(host,"Журнал",650,373,122,40,()=>Diagnose(managed==null?HostRoot:managedRoot,console.Text));
   eulaStatus=Txt(host,"",1,422,578,85,10,muted);
   Tap(host,"Читать EULA ↗",596,442,175,40,()=>Process.Start(new ProcessStartInfo("https://aka.ms/MinecraftEULA"){UseShellExecute=true}));
-  setupZip=Tap(host,"Сервер из ZIP",255,81,213,40,()=>ImportPack(true,true));
-  setupFolder=Tap(host,"Сервер из папки",480,81,244,40,()=>ImportPack(false,true));
-  setAddress=Tap(host,"Адрес друга",1,81,242,40,AddressDialog);
+  setupZip=Tap(host,"Сервер из ZIP",255,113,213,40,()=>ImportPack(true,true));
+  setupFolder=Tap(host,"Сервер из папки",480,113,244,40,()=>ImportPack(false,true));
+  setAddress=Tap(host,"Адрес друга",1,113,242,40,AddressDialog);
   pulse.Tick+=delegate{Pump();};Shown+=delegate{pulse.Start();};
   FormClosed+=delegate{pulse.Dispose();};
  }

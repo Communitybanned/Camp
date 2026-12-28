@@ -59,9 +59,9 @@ partial class Camp {
   try{return Vpn().ToString();}catch{return null;}
  }
  Button lobbyCopyIp,serverCopyIp;
- void CopyServerAddress(){
-  string ip=TargetIp();
-  if(ip==null){status.Text=Guest?"Укажи адрес друга на вкладке «Сервер».":"Проверь подключение к Radmin VPN.";return;}
+ void CopyServerAddress(){CopyAddress(TargetIp(),Guest);}
+ void CopyAddress(string ip,bool guest){
+  if(ip==null){status.Text=guest?"Укажи адрес друга на вкладке «Сервер».":"Проверь подключение к Radmin VPN.";return;}
   if(ip=="127.0.0.1"){status.Text="Для друзей запусти сервер с включённым Radmin VPN.";return;}
   string address=ip+":25565";
   try{
@@ -88,6 +88,8 @@ partial class Camp {
   if(SoloProfile){LaunchGame();return;}
   if(game!=null&&!game.HasExited){status.Text="Minecraft уже открыт. Скопируй адрес и вставь его в «Прямое подключение».";return;}
   bool friend=Guest;
+  if(managed!=null&&!friend&&managedRoot!=server){Navigate(3);status.Text="Уже запущен сервер «"+HostPack+"». Выбери эту сборку в библиотеке для входа.";return;}
+  if(managed==null)SelectHost(packs.Text);
   if(!friend&&managed!=null&&managedRoot==server){
    if(stopping)return;
    if(readyToJoin)LaunchGameAt(bind);

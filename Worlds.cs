@@ -102,7 +102,8 @@ partial class Camp {
   }
  }
  void Worlds(){
-  string root=server;
+  string root=HostRoot;
+  string before=WorldName(root);
   using(var f=new Form{Text="Camp   /   Миры сервера",ClientSize=new Size(694,488),BackColor=ink,ForeColor=Color.White,Font=Font,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false}){
    var title=Txt(f,"",24,12,646,42,16,Color.White,true);
    Txt(f,"Перед изменениями останови сервер командой stop. Мир сменится при запуске.",26,56,650,32,10,muted);
@@ -144,6 +145,7 @@ partial class Camp {
    Tap(f,"Создать мир",523,246,147,44,()=>run(0),true);
    Tap(f,"Восстановить как новый",422,339,248,44,()=>run(3));
    f.ShowDialog(this);
+   if(before!=WorldName(root))worldSource=null;
    RefreshHome();
   }
  }

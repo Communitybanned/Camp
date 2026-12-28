@@ -89,17 +89,8 @@ partial class Camp {
   string shaders=Path.Combine(Client,"shaderpacks");
   shadeCount.Text="В папке: "+(Directory.Exists(shaders)?Directory.GetFiles(shaders,"*.zip").Length:0);
   SkinPreview();
-  bool ready=!Guest&&File.Exists(server+"/start-server.cmd");
-  launchServer.Enabled=serverFolder.Enabled=worldButton.Enabled=ready;
-  string eula=Path.Combine(server,"eula.txt");
-  acceptFor=ready&&!Accepted(eula)?eula:null;
-  launchServer.Text=acceptFor==null?"Запустить сервер":"Принимаю EULA и запускаю";
-  eulaStatus.Text=!ready?"Сервер запускает владелец сборки.":acceptFor!=null
-   ?"Прочитай соглашение Minecraft. Если согласен, нажми «Принимаю EULA и запускаю».\nCamp сохранит твой выбор для этого сервера."
-   :"Мир сохраняется при остановке. Копии хранятся в CampBackups. Без Radmin VPN играть можно только на этом ПК.";
-  serverInfo.Text=ready?(r||CustomPack?packs.Text+"   /   Forge "+(rc?"47.4.29":"47.4.10"):"Общий сервер   /   Forge 47.4.22"):"На этом ПК нет файлов сервера";
-  if(ready && File.Exists(server+"/server.properties"))serverInfo.Text+="   /   "+WorldName(server);
-  side.Visible=ready;
+  side.Visible=CanHost(packs.Text);
+  RefreshServerChoices();
   RefreshControls();
   if(current==1)ShowPacks();
   if(current==4)ChooseShare();
@@ -110,7 +101,7 @@ partial class Camp {
   FormBorderStyle=FormBorderStyle.None;ClientSize=new Size(CW,676);StartPosition=FormStartPosition.CenterScreen;
   Text="Camp   /   Minecraft Java";Round(this,16);MouseDown+=DragWindow;
   LobbyShell();
-  for(int i=2;i<5;i++)Txt(screens[i],new[]{"","","Моды","Сервер","Друзья"}[i],0,0,540,54,23,Color.White,true);
+  for(int i=2;i<5;i++)Txt(screens[i],new[]{"","","Моды","Сервер","Друзья"}[i],0,0,i==3?180:540,54,23,Color.White,true);
   BuildLibrary(screens[1]);
   var mp=screens[2];
   count.ForeColor=muted;count.TextAlign=ContentAlignment.MiddleRight;Put(mp,count,490,12,279,32);

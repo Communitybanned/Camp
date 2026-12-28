@@ -91,7 +91,7 @@ partial class Camp {
  }
  async void ImportPack(bool zip,bool host){
   try{
-   if(host&&(managed!=null||backingUp||!CustomPack||Directory.Exists("Packs/"+packs.Text+"/server")))throw new IOException("Выбери новую сборку без сервера и останови запущенный сервер.");
+   if(host&&(managed!=null||backingUp||!IsCustom(HostPack)||Directory.Exists("Packs/"+HostPack+"/server")))throw new IOException("Выбери новую сборку без сервера и останови запущенный сервер.");
    string source;
    if(zip){
     using(var d=new OpenFileDialog{Title=host?"Серверная сборка Forge 1.20.1":"Готовая сборка Forge 1.20.1",Filter="ZIP|*.zip"}){
@@ -102,7 +102,7 @@ partial class Camp {
      if(d.ShowDialog(this)!=DialogResult.OK)return;source=d.SelectedPath;
     }
    }
-   string name=host?packs.Text:NameDialog("Название сборки Forge 1.20.1",Path.GetFileNameWithoutExtension(source));
+   string name=host?HostPack:NameDialog("Название сборки Forge 1.20.1",Path.GetFileNameWithoutExtension(source));
    if(name==null)return;
    if(!host)CheckPackName(name);
    if(host&&MessageBox.Show(this,"Нужен серверный комплект для Forge 47.4.10 с папкой mods. Camp создаст отдельный мир и скопирует белый список RIFTBORN. Консольные скрипты, миры и настройки входа из архива не импортируются. Продолжить?","Отдельный сервер",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
@@ -114,12 +114,13 @@ partial class Camp {
   }catch(Exception e){MessageBox.Show(this,e.GetBaseException().Message,"Импорт");status.Text="Импорт не завершён.";}
   finally{Enabled=true;}
  }
- bool CustomPack {get{return File.Exists("Packs/"+packs.Text+"/custom")||File.Exists("Packs/"+packs.Text+"/origin");}}
+ bool CustomPack {get{return IsCustom(packs.Text);}}
  string Origin {get{return packs.Text=="CampFriends"?".camp/friend":"Packs/"+packs.Text+"/origin";}}
- bool Guest {get{return packs.Text=="CampFriends"||CustomPack&&!File.Exists(server+"/start-server.cmd");}}
- string FriendAddress(){
-  string path="Packs/"+packs.Text+"/address";
-  string address=File.Exists(path)?File.ReadAllText(path):File.Exists(Origin)?File.ReadAllText(Origin).Split('#')[0]:"";
+ bool Guest {get{return RemoteProfile(packs.Text);}}
+ string FriendAddress(){return FriendAddressFor(packs.Text);}
+ static string FriendAddressFor(string name){
+  string path="Packs/"+name+"/address",origin=name=="CampFriends"?".camp/friend":"Packs/"+name+"/origin";
+  string address=File.Exists(path)?File.ReadAllText(path):File.Exists(origin)?File.ReadAllText(origin).Split('#')[0]:"";
   IPAddress ip;
   return IPAddress.TryParse(address,out ip)&&ip.AddressFamily==AddressFamily.InterNetwork&&ip.GetAddressBytes()[0]==26?ip.ToString():null;
  }
@@ -131,11 +132,11 @@ partial class Camp {
   throw new IOException("Введи адрес Radmin вида 26.x.x.x или 26.x.x.x:25565.");
  }
  void AddressDialog(){
-  string ip=NameDialog("Адрес Radmin VPN (можно с портом :25565)",FriendAddress()??"");
+  string ip=NameDialog("Адрес Radmin VPN (можно с портом :25565)",FriendAddressFor(HostPack)??"");
   if(ip==null)return;
-  string path="Packs/"+packs.Text+"/address";
+  string path="Packs/"+HostPack+"/address";
   if(ip.Trim()=="")File.Delete(path);else File.WriteAllText(path,ParseFriendIp(ip));
-  RefreshControls();Probe();status.Text="Адрес сервера сохранён для "+packs.Text;
+  RefreshControls();Probe();status.Text="Адрес сервера сохранён для "+HostPack;
  }
  Button setupZip,setupFolder,setAddress,refreshOrigin;
  ComboBox sharedPack;

@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 
 partial class Camp : Form {
  static string mc=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),".minecraft");
- string server {get{return Path.GetFullPath(CustomPack?"Packs/"+packs.Text+"/server":packs.Text==Rift?"Server/Riftborn":"Server");}}
+ string server {get{return ServerRoot(packs.Text);}}
  ComboBox packs=new ComboBox();
  ListBox mods=new ListBox();
  CheckBox side=new CheckBox();
@@ -116,21 +116,24 @@ partial class Camp : Form {
  }
  void StartServer(){BeginHost(false);}
  async void BeginHost(bool play){
-  if(managed!=null||backingUp||Guest)return;
+  if(managed!=null||backingUp)return;
+  if(play&&HostPack!=packs.Text)SelectHost(packs.Text);
+  if(!CanHost(HostPack))return;
   try{
-   string path=Path.Combine(server,"eula.txt");
+   string folder=HostRoot;
+   string path=Path.Combine(folder,"eula.txt");
    if(!Accepted(path)){
     // A normal launch click must never accept a reset or different server's EULA.
     if(play||acceptFor!=path){RefreshHome();return;}
     SaveAcceptance(path);
     RefreshHome();
    }
-   string folder=server;
+   string requested=hostWorld.Text;
    using(WorldGuard(folder)){}
    Enabled=false;
    status.Text="Проверка модов сервера…";
    await System.Threading.Tasks.Task.Run(()=>{EnsureJava(msg=>BeginInvoke((Action)(()=>status.Text=msg)));PatchRift(folder);});
-   Localize(server);
+   Localize(folder);
    string ip="127.0.0.1";
    if(vpn.Checked){
     var net=System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(i=>i.Name=="Radmin VPN" && i.OperationalStatus==System.Net.NetworkInformation.OperationalStatus.Up);
@@ -139,7 +142,8 @@ partial class Camp : Form {
     if(listener==null)try{Clipboard.SetText(ip+":25565");}catch(System.Runtime.InteropServices.ExternalException){}
     status.Text="Адрес сервера: "+ip+":25565";
    }
-   string file=server+"/server.properties";
+   ApplyServerWorld(folder,requested);
+   string file=folder+"/server.properties";
    var lines=File.ReadAllLines(file,System.Text.Encoding.GetEncoding(28591)).Where(l=>!Regex.IsMatch(l,@"^\s*(server-ip|server-port|online-mode|enforce-secure-profile)\s*[:=]"));
    File.WriteAllLines(file,lines.Concat(new[]{"server-ip="+ip,"server-port=25565","online-mode=false","enforce-secure-profile=false"}).ToArray(),System.Text.Encoding.GetEncoding(28591));
    OpenConsole(folder,ip,play);
