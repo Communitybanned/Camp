@@ -96,16 +96,17 @@ partial class Camp {
    if(!host)CheckPackName(name);
    if(host&&CampMessage.Show(this,"Установить сервер Forge "+RequiredForge("Packs/"+name+"/client")+" с новым миром и пустым белым списком? Моды выполняют код на ПК. Продолжай, только если доверяешь источнику.","Отдельный сервер",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
    Enabled=false;status.Text="Импорт файлов сборки…";
+   if(host)Installing(true);
    if(host)await Task.Run(()=>PrepareServer(name,source,ServerProgress));else await Task.Run(()=>InstallBundle(source,name));
    if(!host){packs.Items.Add(name);packs.SelectedItem=name;}
-   Navigate(host?3:0);if(host){SelectHost(name);BeginInvoke((Action)ServerGuide);}
+   Navigate(host?3:0);if(host){SwitchMode(false);SelectHost(name);BeginInvoke((Action)ServerGuide);}
    status.Text=host?"Сервер создан. Перед запуском проверь белый список.":"Сборка добавлена. Для передачи открой «Друзья».";
   }catch(Exception e){CampMessage.Show(this,e.GetBaseException().Message,"Импорт");status.Text="Импорт не завершён.";}
-  finally{Enabled=true;}
+  finally{Enabled=true;if(host)Installing(false);}
  }
  bool CustomPack {get{return IsCustom(packs.Text);}}
  string Origin {get{return packs.Text=="CampFriends"?".camp/friend":"Packs/"+packs.Text+"/origin";}}
- bool Guest {get{return RemoteProfile(packs.Text);}}
+ bool Guest {get{return RemoteProfile(packs.Text)||File.Exists(ModePath(packs.Text));}}
  string FriendAddress(){return FriendAddressFor(packs.Text);}
  static string FriendAddressFor(string name){
   string path="Packs/"+name+"/address",origin=name=="CampFriends"?".camp/friend":"Packs/"+name+"/origin";

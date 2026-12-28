@@ -119,7 +119,7 @@ partial class Camp {
  void RefreshPosters(){
   if(railName[4]==null||packs.SelectedIndex<0)return;
   railName[2].Text=packs.Text;railDetail[2].Text=side.Checked?"Серверные моды":"Клиентские моды";
-  railName[3].Text=HostPack;railDetail[3].Text=CanHost(HostPack)?"Мир   /   "+hostWorld.Text:"Без локального сервера";
+  railName[3].Text=HostPack;railDetail[3].Text=FriendMode?"Сервер друга":CanHost(HostPack)?"Мир   /   "+hostWorld.Text:"Создание сервера";
   railName[4].Text=sharedPack.Text;
   railDetail[4].Text=listener==null?"Раздача выключена":"Раздача активна";
  }

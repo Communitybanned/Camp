@@ -23,7 +23,7 @@ partial class Camp {
  }
  void BuildServerChoices(Panel host){
   Txt(host,"Сборка сервера",2,47,371,25,10,muted,true);
-  Txt(host,"Мир для запуска",397,47,370,25,10,muted,true);
+  worldCaption=Txt(host,"Мир для запуска",397,47,370,25,10,muted,true);
   hostPack=Put(host,new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=tile,ForeColor=Color.White,AccessibleName="Сборка сервера"},2,76,377,33);
   hostWorld=Put(host,new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=tile,ForeColor=Color.White,AccessibleName="Мир для запуска"},397,76,375,33);
   hostPack.SelectedIndexChanged+=delegate{
@@ -31,7 +31,7 @@ partial class Camp {
    SelectHost(HostPack);
   };
   hostWorld.SelectedIndexChanged+=delegate{
-   if(!fillingHost&&hostWorld.SelectedIndex>=0)status.Text="При запуске: "+HostPack+"   /   "+hostWorld.Text;
+   if(!fillingHost&&hostWorld.SelectedIndex>=0&&!FriendMode)status.Text="При запуске: "+HostPack+"   /   "+hostWorld.Text;
   };
  }
  void SelectHost(string name){
@@ -39,7 +39,7 @@ partial class Camp {
   pinnedHost=name;
   if(worldSource!=HostRoot)console.Clear();
   RefreshHome();
-  status.Text=CanHost(name)?"Сервер: "+name+"   /   Мир: "+hostWorld.Text:"У этой сборки нет локального сервера.";
+  status.Text=FriendMode?"Сервер друга   /   "+name:CanHost(name)?"Сервер: "+name+"   /   Мир: "+hostWorld.Text:"У этой сборки нет локального сервера.";
  }
  void RefreshServerChoices(){
   if(hostPack==null||fillingHost)return;
@@ -60,7 +60,7 @@ partial class Camp {
    eulaStatus.Text=acceptFor!=null?"Прочитай соглашение Minecraft. Если согласен, нажми «Принимаю EULA и запускаю».":"Новый мир можно создать в «Управлении мирами». Выбор мира применяется при запуске. Резервные копии хранятся в CampBackups.";
    string prior=worldSource==root?hostWorld.SelectedItem as string:null;
    hostWorld.Items.Clear();worldSource=null;
-   if(!local){hostWorld.Items.Add("Нет локального сервера");hostWorld.SelectedIndex=0;return;}
+   if(!local){hostWorld.Items.Add("Новый мир после установки");hostWorld.SelectedIndex=0;return;}
    string currentName=WorldName(root);
    var all=WorldFolders(root,true);
    hostWorld.Items.AddRange(all);
@@ -88,7 +88,7 @@ partial class Camp {
  }
  void CopyHostAddress(){
   if(managed!=null){CopyAddress(bind,false);return;}
-  if(RemoteProfile(HostPack)){CopyAddress(FriendAddressFor(HostPack),true);return;}
+  if(FriendMode){CopyAddress(FriendAddressFor(HostPack),true);return;}
   CopyAddress(vpn.Checked?Vpn().ToString():"127.0.0.1",false);
  }
 }

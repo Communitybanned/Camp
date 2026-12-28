@@ -43,7 +43,7 @@ partial class Camp {
  }
  void RefreshControls(){
   bool active=managed!=null;
-  bool local=CanHost(HostPack),homeLocal=CanHost(packs.Text),remote=RemoteProfile(HostPack);
+  bool local=CanHost(HostPack),homeLocal=CanHost(packs.Text)&&!Guest;
   hostPack.Enabled=!active&&!backingUp;
   hostWorld.Enabled=local&&!active&&!backingUp&&hostWorld.Items.Count>0;
   launchServer.Enabled=local&&!active&&!backingUp&&hostWorld.SelectedIndex>=0;
@@ -56,28 +56,15 @@ partial class Camp {
   restartHost.Enabled=saveHost.Enabled=sendCommand.Enabled=command.Enabled=active&&readyToJoin&&!stopping;
   bool solo=SoloProfile;
   lobbyCopyIp.Visible=!solo&&(homeLocal||Guest);
-  serverCopyIp.Visible=local||remote;
+  RefreshModes(local,active);
   gameOnly.Visible=!solo;
   if(solo){presence.Text="Мои миры";presence.ForeColor=Color.White;addressLabel.Text="Открыть папку";}
   adventure.Enabled=!backingUp&&!stopping&&(homeLocal||Guest||!active);
   adventure.Text=!homeLocal&&!Guest&&!solo?"Создать сервер":solo?"▶   Играть соло":Guest?"▶   Присоединиться":active&&managedRoot==server?"▶   Войти в мир":"▶   Начать приключение";
   autoCopy.Enabled=!backingUp&&!stopping;
-  if(active)serverInfo.Text="Сервер   /   "+WorldName(managedRoot)+"    •    "+bind+":25565";
-  setupZip.Visible=setupFolder.Visible=(IsCustom(HostPack)||HostPack=="CampFriends")&&!local&&!active;
-  setAddress.Visible=remote&&!active;
   refreshOrigin.Enabled=File.Exists(Origin);
   refreshOrigin.Text="Обновить выбранный профиль";
-  if(!local&&!active)eulaStatus.Text="Нажми «Мастер сервера» слева, чтобы установить сервер и создать свой мир.";
-  if(remote&&!active)serverInfo.Text="Сервер группы   /   "+(FriendAddressFor(HostPack)??"Адрес не указан");
-  if(remote&&!active){serverFolder.Visible=worldButton.Visible=vpn.Visible=autoCopy.Visible=false;}
-  else serverFolder.Visible=worldButton.Visible=vpn.Visible=autoCopy.Visible=true;
-  launchServer.Visible=stopHost.Visible=restartHost.Visible=saveHost.Visible=command.Visible=sendCommand.Visible=active||local;
-  if(!active&&remote){
-   console.Text="Выбери «Адрес друга», если сервер запускает другой игрок. Затем нажми «Присоединиться» на главной."+
-    "\r\n\r\nХочешь запустить свой мир? Нажми «Мастер сервера» слева.";
-  }
-  if(!active&&local)serverInfo.Text=HostPack==packs.Text?"Готов к настройке":"В лобби выбрана другая сборка";
-  if(!active&&!remote&&!local)serverInfo.Text="Сервер не установлен";
+
  }
  void Pump(){
   if(++ticks%20==1)Probe();
@@ -143,7 +130,7 @@ partial class Camp {
  }
  void BuildHost(Panel host){
   BuildServerChoices(host);
-  serverInfo=Txt(host,"",185,8,372,36,10,muted,true);
+  BuildModes(host);
   serverCopyIp=Tap(host,"Копировать адрес",565,7,207,37,CopyHostAddress);
   vpn.Text="Radmin VPN";Put(host,vpn,2,118,147,31);
   autoCopy=Put(host,new CheckBox{Text="Копия после остановки",Checked=!File.Exists(".camp/no-auto-copy")},156,118,241,31);
@@ -162,12 +149,9 @@ partial class Camp {
   Action submit=()=>{SendLine(command.Text);command.Clear();};
   sendCommand=Tap(host,"Отправить",518,373,123,40,submit,true);
   command.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;submit();}};
-  Tap(host,"Журнал",650,373,122,40,()=>Diagnose(managed==null?HostRoot:managedRoot,console.Text));
+  hostLog=Tap(host,"Журнал",650,373,122,40,()=>Diagnose(managed==null?HostRoot:managedRoot,console.Text));
   eulaStatus=Txt(host,"",1,422,578,85,10,muted);
-  Tap(host,"Читать EULA ↗",596,442,175,40,()=>Process.Start(new ProcessStartInfo("https://aka.ms/MinecraftEULA"){UseShellExecute=true}));
-  setupZip=Tap(host,"Сервер из ZIP",255,113,213,40,()=>ImportPack(true,true));
-  setupFolder=Tap(host,"Сервер из папки",480,113,244,40,()=>ImportPack(false,true));
-  setAddress=Tap(host,"Адрес друга",1,113,242,40,AddressDialog);
+  readTerms=Tap(host,"Читать EULA ↗",596,442,175,40,()=>Process.Start(new ProcessStartInfo("https://aka.ms/MinecraftEULA"){UseShellExecute=true}));
   pulse.Tick+=delegate{Pump();};Shown+=delegate{pulse.Start();};
   FormClosed+=delegate{pulse.Dispose();};
  }

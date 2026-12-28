@@ -17,7 +17,7 @@ partial class Camp {
  Label eulaStatus;
  string acceptFor;
  Button gameOnly;
- Label headline,serverInfo,heroVersion;
+ Label headline,heroVersion;
  Panel packList;
  int current;
  [DllImport("user32.dll")]static extern bool ReleaseCapture();

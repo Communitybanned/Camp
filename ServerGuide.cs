@@ -9,18 +9,18 @@ using System.Text.RegularExpressions;
 
 partial class Camp {
  void ServerProgress(string message){
-  BeginInvoke((Action)(()=>{status.Text=message;console.AppendText("\r\n"+message);}));
+  BeginInvoke((Action)(()=>{installText.Text=status.Text=message;console.AppendText("\r\n"+message);}));
  }
  async void AutoServer(string name){
   if(managed!=null||backingUp||HostPack!=name)return;
   if(CampMessage.Show(this,"Создать отдельный сервер для «"+name+"»? Camp установит Forge и подготовит новый мир с пустым белым списком. Моды выполняют код на ПК. Продолжай, только если доверяешь сборке.","Установка сервера",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
   try{
-   Enabled=false;console.Clear();status.Text="Подготовка сервера…";
+   Installing(true);Enabled=false;console.Clear();status.Text="Подготовка сервера…";
    await Task.Run(()=>PrepareServer(name,null,ServerProgress));
    SelectHost(name);
    BeginInvoke((Action)ServerGuide);
   }catch(Exception e){status.Text="Установка не завершена.";CampMessage.Show(this,e.GetBaseException().Message,"Установка сервера");}
-  finally{Enabled=true;RefreshControls();}
+  finally{Enabled=true;Installing(false);}
  }
  ComboBox GuideChoice(Form f,ComboBox source,int y,string caption){
   Txt(f,caption,24,y,155,36,11,bright,true);
@@ -40,6 +40,7 @@ partial class Camp {
   SelectHost(name);ServerGuide();
  }
  void ServerGuide(){
+  if(FriendMode&&!backingUp)SwitchMode(false);
   if(backingUp){status.Text="Дождись завершения копирования мира.";return;}
   RefreshHome();
   string name=HostPack,client="Packs/"+name+"/client";
