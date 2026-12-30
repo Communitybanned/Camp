@@ -46,6 +46,8 @@ partial class Camp {
      int x=t.Left,y=t.Top,w=t.Width,h=t.Height;
      t.SetBounds(x+10,y+(h-t.Font.Height)/2,w-20,t.Font.Height+1);
      Rectangle border=new Rectangle(x,y-2,w,h+4);
+     t.LocationChanged+=delegate{border=new Rectangle(t.Left-10,t.Top-(h-t.Font.Height)/2-2,t.Width+20,Math.Max(t.Height+6,h+4));};
+     t.SizeChanged+=delegate{border.Width=t.Width+20;border.Height=Math.Max(t.Height+6,h+4);};
      parent.Paint+=(s,e)=>{if(!t.Visible)return;
       using(var b=new SolidBrush(tile))e.Graphics.FillRectangle(b,border);
       ControlPaint.DrawBorder(e.Graphics,border,t.Focused?ember:frameLine,ButtonBorderStyle.Solid);

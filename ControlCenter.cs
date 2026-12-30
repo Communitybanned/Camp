@@ -25,7 +25,7 @@ partial class Camp {
  void ControlCenter(){
   var proc=managed;
   if(proc==null||!readyToJoin||stopping){status.Text="Для управления дождись запуска сервера.";return;}
-  using(var f=new Form{Text="Управление сервером",Font=Font,ClientSize=new Size(734,563),BackColor=ink})
+  using(var f=new Form{Text="Управление сервером",Font=Font,ClientSize=new Size(734,643),BackColor=ink})
   using(var tick=new Timer{Interval=750}){
    Txt(f,HostPack+"   /   "+WorldName(managedRoot),23,9,680,43,16,bright,true);
    var stats=Txt(f,"",24,55,681,38,11,ember,true);
@@ -59,7 +59,7 @@ partial class Camp {
     send("whitelist "+actions[j]);
    });}
    var platform=File.Exists(Path.Combine(managedRoot,requirements))?Platform.Read(managedRoot):new Platform("1.20.1","Forge","47.4.10");
-   int polls=0;
+   LoadChart(f);int polls=0;
    var last=proc.TotalProcessorTime;var clock=System.Diagnostics.Stopwatch.StartNew();
    tick.Tick+=delegate{
     if(managed!=proc||stopping||proc.HasExited){f.Close();return;}

@@ -79,12 +79,26 @@ partial class Camp {
    if(n==1||n%20==0||n==missing.Length)progress("Ресурсы Minecraft   "+n+" / "+missing.Length);
   });
  }
+ static bool ReadableIndex(string path){
+  try{
+   var data=new JavaScriptSerializer().Deserialize<GameIndex>(File.ReadAllText(path));
+   return data!=null&&data.objects!=null&&data.objects.Count>0&&data.objects.Values.All(a=>a!=null&&a.size>=0&&System.Text.RegularExpressions.Regex.IsMatch(a.hash??"",@"\A[a-f0-9]{40}\z"));
+  }catch(ArgumentException){return false;}catch(InvalidOperationException){return false;}
+ }
  static void PrepareGame(string dir,Action<string> progress){
   System.Net.ServicePointManager.SecurityProtocol|=System.Net.SecurityProtocolType.Tls12;
   var platform=Platform.Read(dir);
   if(!platform.Forge){SetupModernClient(platform,Path.Combine(JavaFor(platform,progress),"java.exe"),progress);return;}
   string version=platform.Version;
   string java=Path.Combine(EnsureJava(progress),"java.exe");
+  if(File.Exists(GameFile(baseJar))&&!Matches(GameFile(baseJar),clientHash)){
+   progress("Восстановление повреждённого клиента Minecraft…");
+   GetChecked("https://piston-data.mojang.com/v1/objects/0c3ec587af28e5a785c0b4a7b8a30f9a8f78f838/client.jar",GameFile(baseJar),clientHash);
+  }
+  const string indexHash="ef481936bccc3dc35f79e95357c2e5d8ea968935";
+  string indexFile=GameFile("assets/indexes/5.json");
+  if(File.Exists(indexFile)&&!ReadableIndex(indexFile))
+   MojangFile("assets/indexes/5.json","https://piston-meta.mojang.com/v1/packages/"+indexHash+"/5.json",indexHash,true);
   if(NeedsRepair(version))RepairGame(java,version,progress);
   PrepareAssets(progress);
  }

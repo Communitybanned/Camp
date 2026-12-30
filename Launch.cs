@@ -81,6 +81,7 @@ partial class Camp {
   status.Text="Проверка модов перед запуском…";
   if(Platform.Read(dir).Forge&&!IsRunecraft(dir))await System.Threading.Tasks.Task.Run(()=>PatchRift(dir));
   var started=game=RunClient(dir,host,GameRam(dir));
+  TrackPlay(packs.Text,started);
   status.Text="Minecraft запускается • "+packs.Text+" • "+ProfileLabel(dir);
   var timer=new Timer{Interval=1500};
   timer.Tick+=delegate{

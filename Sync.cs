@@ -250,7 +250,7 @@ partial class Camp {
    if(!File.Exists(origin)||File.ReadAllText(origin)!=invite){
     if(CampMessage.Show("Доверяешь отправителю? Моды могут исполнять код на ПК. Обновление заменит моды и настройки профиля «"+name+"». Закрой игру.","Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
    }
-   countdown.Start();
+   RecordActivity(name+" • скачивание по коду");countdown.Start();
    Report(-1,"Подключение к владельцу…");
    string incoming=create?Path.GetFullPath(".camp/receive-"+Guid.NewGuid().ToString("N")):target;
    try{
@@ -264,6 +264,7 @@ partial class Camp {
    Directory.CreateDirectory(".camp");if(!create)File.WriteAllText(origin,invite);
    if(!packs.Items.Contains(name))packs.Items.Add(name);
    packs.SelectedItem=name;side.Checked=false;LoadMods();RefreshHome();
+   RecordActivity(name+" • сборка получена");
    string received=Path.GetFullPath(target+"/client");
    Report(-1,"Проверка компонентов игры…");
    try{
@@ -273,7 +274,7 @@ partial class Camp {
     status.Text="Сборка скачана. При запуске Camp повторит установку компонентов.";
     CampMessage.Show(this,ex.GetBaseException().Message,"Camp");
    }
-  }catch(Exception e){status.Text="Ошибка обновления";CampMessage.Show(e.GetBaseException().Message);}
+  }catch(Exception e){RecordActivity(name+" • ошибка загрузки");status.Text="Ошибка обновления";CampMessage.Show(e.GetBaseException().Message);}
   finally{FinishCountdown();transfer.Visible=false;Enabled=true;}
  }
  static void TestSync(){

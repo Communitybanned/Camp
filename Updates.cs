@@ -10,7 +10,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-[assembly: AssemblyVersion("0.9.5.0")]
+[assembly: AssemblyVersion("0.9.6.0")]
 partial class Camp {
  static readonly Version Installed=typeof(Camp).Assembly.GetName().Version;
  const string Repo="Communitybanned/Camp";
@@ -174,9 +174,9 @@ partial class Camp {
   if(CampMessage.Show(this,"Установить Camp "+available.tag_name+" из GitHub и перезапустить Camp? Сборки, настройки и скины сохранятся.","Обновление Camp",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
   Enabled=false;
   try{
-   status.Text="Загрузка и проверка обновления…";
+   RecordActivity("Обновление Camp "+available.tag_name+" • загрузка");status.Text="Загрузка и проверка обновления…";
    string next=await Task.Run(()=>Prepare(available));
-   status.Text="Перезапуск Camp…";
+   RecordActivity("Camp "+available.tag_name+" • архив проверен");status.Text="Перезапуск Camp…";
    await ReplaceAndStart(next,Application.ExecutablePath);
    Enabled=true;Close();
   }catch(Exception ex){

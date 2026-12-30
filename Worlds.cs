@@ -116,7 +116,7 @@ partial class Camp {
    var seed=Put(f,new TextBox{MaxLength=64},310,255,202,32);
    Txt(f,"Резервные копии",26,310,300,30,11,Color.White,true);
    var backups=Put(f,new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList},26,347,383,32);
-   var note=Txt(f,"Для восстановления укажи новое имя папки выше. Исходный мир сохранится.",26,396,640,71,10,muted);
+   var note=Txt(f,"При восстановлении без имени Camp создаст новый мир с датой и временем. Исходный мир сохранится.",26,396,640,71,10,muted);
    Action refresh=()=>{
     var currentName=WorldName(root);
     title.Text="Активный мир    /    "+currentName;
@@ -130,7 +130,8 @@ partial class Camp {
    f.FormClosing+=(s,e)=>{if(!f.Enabled)e.Cancel=true;};
    Action<int> run=async op=>{
     string n=name.Text.Trim(),s=seed.Text.Trim(),chosen=worlds.Text,b=backups.Text;
-    if((op==0||op==3)&&n==""){note.Text="Укажи новое имя папки, например Adventure_2.";return;}
+    if(op==3&&n=="")n="Restored_"+DateTime.Now.ToString("yyyyMMdd_HHmmss");
+    if(op==0&&n==""){note.Text="Укажи новое имя папки, например Adventure_2.";return;}
     if((op==1||op==2)&&chosen==""||op==3&&b==""){note.Text="Сначала выбери мир или резервную копию.";return;}
     try{
      f.Enabled=false;note.Text="Подготовка файлов…";

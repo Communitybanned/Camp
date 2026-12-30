@@ -192,9 +192,10 @@ partial class Camp {
   lobbyShareName=Txt(scene,"",812,204,242,32,10,Color.White,true);
   lobbyShareName.UseMnemonic=false;lobbyShareName.TextAlign=ContentAlignment.MiddleCenter;
   lobbyShareName.BackColor=Color.FromArgb(18,26,44);lobbyShareName.Visible=false;
+  Tap(scene,"Активность и загрузки",812,251,242,44,ActivityCenter);
   var strip=Block(home,0,440,CW,116,ink,0);
   var choice=Block(strip,24,16,383,84,tile,0);StepEdge(choice,5);
-  profileImage=Put(choice,new PictureBox(),4,4,116,76);
+  profileImage=Put(choice,new PictureBox{SizeMode=PictureBoxSizeMode.StretchImage},4,4,116,76);
   headline=Txt(choice,"",135,7,235,38,14,Color.White,true);headline.UseMnemonic=false;
   heroVersion=Txt(choice,"",136,43,230,31,9,muted,true);
   ClickArea(choice,()=>Navigate(1));

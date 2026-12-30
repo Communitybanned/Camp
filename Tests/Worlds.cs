@@ -19,6 +19,18 @@ class Test {
  var b=Path.GetFullPath("Packs/Beta/server");
  Directory.CreateDirectory(b+"/Second");File.WriteAllText(b+"/Second/level.dat","data");
  Directory.CreateDirectory(b+"/New");File.WriteAllText(b+"/New/.camp-seed","123");
+ var stat=BindingFlags.Static|BindingFlags.NonPublic;
+ var manage=t.GetMethod("ManageWorld",stat);
+ var due=t.GetMethod("BackupDue",stat);
+ manage.Invoke(null,new object[]{b,2,"","","Beta",""});
+ Assert(!(bool)due.Invoke(null,new object[]{b,"Beta",6}),"recent backup");
+ Assert((bool)due.Invoke(null,new object[]{b,"Second",6}),"separate backup");
+ var backup=Path.GetFileName(Directory.GetDirectories(b+"/CampBackups")[0]);
+ manage.Invoke(null,new object[]{b,3,"Recovered","","",backup});
+ Assert(File.ReadAllText(b+"/Recovered/level.dat")=="original"&&File.Exists(b+"/Beta/level.dat"),"restore");
+ Apply(b,"Beta");
+ File.WriteAllText("bad-index.json","broken");
+ Assert(!(bool)t.GetMethod("ReadableIndex",stat).Invoke(null,new object[]{"bad-index.json"}),"bad index");
  var flags=BindingFlags.Instance|BindingFlags.NonPublic;
  using(var form=(Form)Activator.CreateInstance(t,true)){
  form.StartPosition=FormStartPosition.Manual;form.Left=-5000;form.Show();
@@ -27,7 +39,7 @@ class Test {
  var lobby=get("packs");lobby.SelectedItem="Alpha";nav(3);
  var pack=get("hostPack");var world=get("hostWorld");
  pack.SelectedItem="Beta";
- Assert(lobby.Text=="Alpha"&&world.Items.Count==3&&world.Text=="Beta"&&!world.Items.Contains("Alpha"),"profiles");
+ Assert(lobby.Text=="Alpha"&&world.Items.Count==4&&world.Items.Contains("Recovered")&&world.Text=="Beta"&&!world.Items.Contains("Alpha"),"profiles");
  world.SelectedItem="Second";nav(0);nav(3);
  Assert(world.Text=="Second"&&File.ReadAllText(b+"/server.properties").Contains("level-name=Beta"),"selection");
  using(File.Open(b+"/Second/session.lock",FileMode.Create,FileAccess.ReadWrite,FileShare.None)){

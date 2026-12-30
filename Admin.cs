@@ -43,7 +43,7 @@ partial class Camp {
   string root=HostRoot;
   var lines=File.ReadAllLines(root+"/server.properties",propEncoding);
   Func<string,string> get=k=>lines.Select(l=>Regex.Match(l,@"^\s*"+k+@"\s*[:=]\s*(.*?)\s*$")).Where(m=>m.Success).Select(m=>m.Groups[1].Value).LastOrDefault();
-  using(var f=new Form{Text="Настройки сервера",Font=Font,ClientSize=new Size(525,455),BackColor=ink}){
+  using(var f=new Form{Text="Настройки сервера",Font=Font,ClientSize=new Size(525,530),BackColor=ink}){
    Txt(f,HostPack,24,10,470,40,15,bright,true);
    var keys=new[]{"max-players","view-distance","simulation-distance","ram"};
    var labels=new[]{"Максимум игроков","Дальность обзора в чанках","Дальность симуляции в чанках","Память Java, ГБ (на ПК "+PhysicalGB()+")"};
@@ -57,9 +57,14 @@ partial class Camp {
    var pvp=Put(f,new CheckBox{Text="Разрешить PvP",Checked=!string.Equals(get("pvp"),"false",StringComparison.OrdinalIgnoreCase),ForeColor=bright},24,232,460,35);
    var auto=Put(f,new CheckBox{Text="Перезапускать после сбоя",Checked=AutoRestart(root),ForeColor=bright},24,272,460,35);
    Txt(f,"До двух попыток за 10 минут с паузой 10 секунд.\r\nИзменения вступят в силу при следующем запуске.",24,310,480,60,10,muted);
-   Tap(f,"Сохранить",24,386,473,44,()=>{
+   Txt(f,"Копии после остановки",24,383,250,39,11,bright);
+   var interval=Put(f,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList},267,389,230,33);
+   interval.Items.AddRange(new[]{"Каждый раз","Раз в 6 часов","Раз в 12 часов","Раз в сутки"});
+   int[] hours={0,6,12,24};interval.SelectedIndex=Array.IndexOf(hours,BackupHours(root));
+   Txt(f,"Действует при включённой «Копии после остановки».",24,423,480,28,9,muted);
+   Tap(f,"Сохранить",24,464,473,44,()=>{
     if(PhysicalGB()>0&&nums[3].Value>=PhysicalGB()){CampMessage.Show(f,"Оставь память для Windows и игры.","Camp");return;}
-    SaveOptions(root,keys.Take(3).Select((k,i)=>k+"="+nums[i].Value).Concat(new[]{"pvp="+(pvp.Checked?"true":"false")}).ToArray(),(int)nums[3].Value,auto.Checked);
+    SaveOptions(root,keys.Take(3).Select((k,i)=>k+"="+nums[i].Value).Concat(new[]{"pvp="+(pvp.Checked?"true":"false")}).ToArray(),(int)nums[3].Value,auto.Checked);File.WriteAllText(root+"/.camp-interval",hours[interval.SelectedIndex].ToString());
     f.Close();
    },true);
    Popup(f);

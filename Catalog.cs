@@ -72,7 +72,9 @@ partial class Camp {
      info.Text=file.filename;
      if(CampMessage.Show(f,"Установить "+file.filename+" в "+(host?"сервер":"клиент")+" сборки «"+packs.Text+"»? Моды выполняют код. Устанавливай только доверенные файлы.","Modrinth",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
      info.Text="Загрузка и проверка SHA-512…";
+     RecordActivity("Modrinth • загрузка "+file.filename);
      await Task.Run(()=>InstallCatalogMod(file,folder,p));
+     RecordActivity("Modrinth • установлен "+file.filename);
      LoadMods();RefreshHome();info.Text="Установлен "+file.filename+". Проверь зависимости во вкладке «Моды».";
     }catch(Exception e){info.Text=e.GetBaseException().Message;}finally{busy=false;refresh();}
    };

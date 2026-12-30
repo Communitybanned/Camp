@@ -118,8 +118,12 @@ partial class Camp {
   if(backingUp){
    status.Text="Сервер остановлен. Создаю копию мира…";
    try{
-    await Task.Run(()=>ManageWorld(root,2,"","",WorldName(root),""));
-    status.Text="Мир сохранён. Резервная копия в CampBackups.";
+    bool copied=await Task.Run(()=>{
+     string world=WorldName(root);
+     if(!BackupDue(root,world,BackupHours(root)))return false;
+     ManageWorld(root,2,"","",world,"");return true;
+    });
+    status.Text=copied?"Мир сохранён. Резервная копия в CampBackups.":"Мир сохранён. Есть недавняя копия.";
    }catch(Exception e){again=closing=false;status.Text="Ошибка резервной копии.";CampMessage.Show(this,e.GetBaseException().Message,"Camp");}
    finally{backingUp=false;RefreshHome();}
   }
