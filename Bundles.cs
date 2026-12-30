@@ -17,11 +17,59 @@ partial class Camp {
   if(Regex.IsMatch(n,@"\A(Survival|CampFriends|RIFTBORN RU)\z",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant)||Directory.Exists("Packs/"+n)||File.Exists("Packs/"+n))
    throw new IOException("Название уже занято или зарезервировано. Выбери другое.");
  }
- string NameDialog(string title,string suggestion){
-  using(var f=new Form{Text=title,ClientSize=new Size(465,144),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=ink,ForeColor=Color.White,Font=Font,MaximizeBox=false}){
+ static string CustomCover(string name){return Path.Combine("Packs",name,"camp-cover.png");}
+ static byte[] ReadCover(string path){
+  if(new FileInfo(path).Length>20971520)throw new IOException("Выбери изображение до 20 МБ.");
+  using(var src=Image.FromFile(path)){
+   if((long)src.Width*src.Height>32000000||src.Width<2||src.Height<2)throw new IOException("Выбери изображение до 32 мегапикселей.");
+   double scale=Math.Min(1,1600.0/Math.Max(src.Width,src.Height));
+   using(var bmp=new Bitmap(src,Math.Max(2,(int)(src.Width*scale)),Math.Max(2,(int)(src.Height*scale))))
+   using(var stream=new MemoryStream()){bmp.Save(stream,System.Drawing.Imaging.ImageFormat.Png);return stream.ToArray();}
+  }
+ }
+ static byte[] PickCover(Form owner){
+  using(var d=new OpenFileDialog{Title="Обложка сборки • главный объект по центру",Filter="Изображения|*.png;*.jpg;*.jpeg;*.bmp"}){
+   return d.ShowDialog(owner)==DialogResult.OK?ReadCover(d.FileName):null;
+  }
+ }
+ void ApplyCover(string name,byte[] bytes){
+  string path=CustomCover(name);
+  if(bytes==null)File.Delete(path);
+  else{
+   string tmp=path+"."+Guid.NewGuid().ToString("N");
+   try{File.WriteAllBytes(tmp,bytes);if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);}
+   finally{if(File.Exists(tmp))File.Delete(tmp);}
+  }
+  cachedPlayer=null;shownCover[2]=shownCover[3]=null;
+ }
+ void ImportedCover(string name,byte[] bytes){
+  if(bytes==null)return;
+  try{ApplyCover(name,bytes);}catch(Exception e){CampMessage.Show(this,"Сборка добавлена, но обложка не сохранилась. "+e.Message,"Camp");}
+ }
+ void ChooseCover(string name){
+  using(var f=new Form{Text="Обложка • "+name,ClientSize=new Size(525,330),BackColor=ink,Font=Font}){
+   var wide=Put(f,new PictureBox{Image=PackArt(name,327,200)},20,20,327,200);
+   var tall=Put(f,new PictureBox{Image=PackArt(name,133,286)},369,20,133,286);
+   f.Disposed+=delegate{wide.Image.Dispose();tall.Image.Dispose();};
+   Tap(f,"Выбрать файл",20,238,168,50,()=>{
+    var data=PickCover(f);if(data==null)return;ApplyCover(name,data);f.DialogResult=DialogResult.OK;
+   },true);
+   Tap(f,"Сбросить",199,238,148,50,()=>{ApplyCover(name,null);f.DialogResult=DialogResult.OK;}).Enabled=File.Exists(CustomCover(name));
+   if(Popup(f)==DialogResult.OK)RefreshHome();
+  }
+ }
+ string NameDialog(string title,string suggestion,Action<byte[]> cover=null){
+  using(var f=new Form{Text=title,ClientSize=new Size(465,cover==null?144:202),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=ink,ForeColor=Color.White,Font=Font,MaximizeBox=false}){
    var field=Put(f,new TextBox{Text=suggestion,BackColor=tile,ForeColor=Color.White,MaxLength=40},22,26,420,32);
-   f.AcceptButton=Tap(f,"Готово",252,78,190,43,()=>f.DialogResult=DialogResult.OK,true);
-   Tap(f,"Отмена",22,78,158,43,()=>f.DialogResult=DialogResult.Cancel);
+   int row=cover==null?78:136;
+   if(cover!=null){
+    Button pick=null;
+    pick=Tap(f,"Выбрать обложку (необязательно)",22,73,420,42,()=>{
+     var data=PickCover(f);if(data!=null){cover(data);pick.Text="Обложка выбрана • заменить";}
+    });
+   }
+   f.AcceptButton=Tap(f,"Готово",252,row,190,43,()=>f.DialogResult=DialogResult.OK,true);
+   Tap(f,"Отмена",22,row,158,43,()=>f.DialogResult=DialogResult.Cancel);
    return Popup(f)==DialogResult.OK?field.Text.Trim():null;
   }
  }
@@ -82,14 +130,14 @@ partial class Camp {
      if(d.ShowDialog(this)!=DialogResult.OK)return;source=d.SelectedPath;
     }
    }
-   string name=host?HostPack:NameDialog("Название сборки",Path.GetFileNameWithoutExtension(source));
+   byte[] cover=null;string name=host?HostPack:NameDialog("Название сборки",Path.GetFileNameWithoutExtension(source),b=>cover=b);
    if(name==null)return;
    if(!host)CheckPackName(name);
    if(host&&CampMessage.Show(this,"Установить сервер "+ProfileLabel("Packs/"+name+"/client")+" с новым миром и пустым белым списком? Моды выполняют код на ПК. Продолжай, только если доверяешь источнику.","Отдельный сервер",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
    Enabled=false;status.Text="Импорт файлов сборки…";
    if(host)Installing(true);
    if(host)await Task.Run(()=>PrepareServer(name,source,ServerProgress));else if(!await ImportProfile(source,name))return;
-   if(!host){packs.Items.Add(name);packs.SelectedItem=name;}
+   if(!host){ImportedCover(name,cover);packs.Items.Add(name);packs.SelectedItem=name;}
    Navigate(host?3:0);if(host){SwitchMode(false);SelectHost(name);BeginInvoke((Action)ServerGuide);}
    status.Text=host?"Сервер создан. Перед запуском проверь белый список.":"Сборка добавлена. Для передачи открой «Друзья».";
   }catch(Exception e){CampMessage.Show(this,e.GetBaseException().Message,"Импорт");status.Text="Импорт не завершён.";}

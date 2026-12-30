@@ -226,9 +226,9 @@ partial class Camp {
  }
  async void DownloadTo(bool create,bool legacy=false){
   if(backingUp||managed!=null){status.Text="Дождись остановки сервера и сохранения мира.";return;}
-  string name=legacy?"CampFriends":packs.Text;
+  byte[] cover=null;string name=legacy?"CampFriends":packs.Text;
   if(create){
-   name=NameDialog("Название сборки • например, Магия 2.0 +","Сборка друга");
+   name=NameDialog("Название сборки • например, Магия 2.0 +","Сборка друга",b=>cover=b);
    if(name==null)return;
    try{CheckPackName(name);}catch(Exception e){CampMessage.Show(this,e.Message,"Camp");return;}
   }
@@ -258,7 +258,7 @@ partial class Camp {
     FinishCountdown();
     if(create){
      File.WriteAllText(incoming+"/origin",invite);
-     Directory.Move(incoming,target);
+     Directory.Move(incoming,target);ImportedCover(name,cover);
     }
    }finally{if(create&&Directory.Exists(incoming))Directory.Delete(incoming,true);}
    Directory.CreateDirectory(".camp");if(!create)File.WriteAllText(origin,invite);

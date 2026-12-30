@@ -82,7 +82,8 @@ partial class Camp {
   using(var b=new LinearGradientBrush(new Rectangle(Point.Empty,image.Size),first,last,angle))g.FillRectangle(b,0,0,image.Width,image.Height);
  }
  static void SetArt(Control c,Bitmap img){
-  c.BackgroundImage=img;c.Disposed+=delegate{img.Dispose();};
+  var old=c.BackgroundImage;c.BackgroundImage=img;
+  if(old!=null)old.Dispose();else c.Disposed+=delegate{if(c.BackgroundImage!=null)c.BackgroundImage.Dispose();};
  }
  readonly Label[] railName=new Label[5],railDetail=new Label[5];
  void StylePages(){
@@ -116,8 +117,18 @@ partial class Camp {
   var title=screens[1].Controls.OfType<Label>().First(c=>c.Text=="Библиотека");
   title.Text="  Библиотека";StepEdge(title,5);SetArt(title,banner);
  }
+ string[] shownCover=new string[5];
+ void UpdatePoster(int i,string name){
+  if(string.IsNullOrEmpty(name)||shownCover[i]==name)return;
+  var pic=PackArt(name,240,516);
+  Shade(pic,Color.FromArgb(190,11,15,32),Color.FromArgb(0,11,15,32),90);
+  using(var g=Graphics.FromImage(pic))
+  using(var grad=new LinearGradientBrush(new Rectangle(0,226,240,291),Color.Transparent,Color.FromArgb(255,12,16,30),90f))g.FillRectangle(grad,0,227,240,289);
+  SetArt(railName[i].Parent,pic);shownCover[i]=name;
+ }
  void RefreshPosters(){
   if(railName[4]==null||packs.SelectedIndex<0)return;
+  UpdatePoster(2,packs.Text);UpdatePoster(3,HostPack);
   railName[2].Text=packs.Text;railDetail[2].Text=side.Checked?"Серверные моды":"Клиентские моды";
   railName[3].Text=HostPack;railDetail[3].Text=FriendMode?"Сервер друга":CanHost(HostPack)?"Мир   /   "+hostWorld.Text:"Создание сервера";
   railName[4].Text=sharedPack.Text;

@@ -38,6 +38,11 @@ partial class Camp {
  }
  Bitmap PackArt(string name,int w,int h){
   string root=Path.Combine("Packs",name),file=Path.Combine(root,"cover.png");
+  string custom=CustomCover(name);
+  if(File.Exists(custom)){
+   try{using(var img=Image.FromFile(custom))return CropScene(img,new Rectangle(Point.Empty,img.Size),w,h);}
+   catch(Exception ex){Debug.WriteLine(ex.Message);}
+  }
   if(!File.Exists(file)&&name.StartsWith("Runecraft"))
    file=Path.Combine(root,"client/config/fancymenu/slideshows/runecraft_realms/images",name=="Runecraft solo"?"08_archwood_watchtower.png":"01_thornkeep_at_dusk.png");
   if(File.Exists(file)){

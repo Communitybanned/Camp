@@ -77,6 +77,7 @@ partial class Camp {
    c.MouseEnter+=delegate{card.Invalidate();};c.MouseLeave+=delegate{card.Invalidate();};
   }
   ClickArea(card,open);
+  Tap(card,"Обложка",109,12,99,32,()=>ChooseCover(title));
   var remove=Tap(card,"Удалить",213,12,100,32,()=>RemovePack(title));
   remove.ForeColor=Color.FromArgb(255,182,155);remove.AccessibleName="Удалить сборку "+title;
  }
