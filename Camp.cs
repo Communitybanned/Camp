@@ -20,8 +20,12 @@ partial class Camp : Form {
  void LoadMods(){
   if(packs.SelectedIndex<0)return;
   Directory.CreateDirectory(Mods);
-  mods.Items.Clear();
-  mods.Items.AddRange(Directory.GetFiles(Mods,"*.jar").Select(f=>Path.GetFileName(f)).Where(m=>m.IndexOf(filter.Text,StringComparison.OrdinalIgnoreCase)>=0).OrderBy(s=>s).ToArray());
+  var names=Directory.GetFiles(Mods,"*.jar").Select(f=>Path.GetFileName(f)).Where(m=>m.IndexOf(filter.Text,StringComparison.OrdinalIgnoreCase)>=0).OrderBy(s=>s).ToArray();
+  if(!mods.Items.Cast<string>().SequenceEqual(names)){
+   mods.BeginUpdate();
+   try{mods.Items.Clear();mods.Items.AddRange(names);}
+   finally{mods.EndUpdate();}
+  }
   count.Text=(side.Checked?"Сервер":"Клиент")+"   /   модов "+mods.Items.Count;
  }
  static void CopyPack(string root,string dest){

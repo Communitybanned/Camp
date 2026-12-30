@@ -33,8 +33,11 @@ partial class Camp {
  static T Put<T>(Control parent,T child,int x,int y,int w,int h) where T:Control{
   child.SetBounds(x,y,w,h);parent.Controls.Add(child);return child;
  }
+ sealed class SmoothPanel:Panel {
+  public SmoothPanel(){DoubleBuffered=true;ResizeRedraw=true;}
+ }
  static Panel Block(Control parent,int x,int y,int w,int h,Color bg,int radius=14){
-  var box=Put(parent,new Panel{BackColor=bg},x,y,w,h);if(radius>0)Round(box,radius);return box;
+  var box=Put(parent,new SmoothPanel{BackColor=bg},x,y,w,h);if(radius>0)Round(box,radius);return box;
  }
  static Label Txt(Control parent,string text,int x,int y,int w,int h,float size,Color color,bool bold=false){
   return Put(parent,new Label{Text=text,Font=new Font("Segoe UI",size,bold?FontStyle.Bold:FontStyle.Regular),BackColor=Color.Transparent,ForeColor=color,TextAlign=ContentAlignment.MiddleLeft,AutoEllipsis=true},x,y,w,h);
@@ -72,7 +75,19 @@ partial class Camp {
  }
 
  bool choosingMods;
+ bool switching;
  void Navigate(int page){
+  if(switching)return;
+  switching=true;
+  bool paint=Visible&&IsHandleCreated;
+  if(paint)SendMessage(Handle,11,0,0);
+  try{SwitchPage(page);}
+  finally{
+   switching=false;
+   if(paint){SendMessage(Handle,11,1,0);Invalidate(true);}
+  }
+ }
+ void SwitchPage(int page){
   choosingMods=page==1&&current==2;
   current=page;
   for(int i=0;i<screens.Length;i++){
@@ -80,7 +95,12 @@ partial class Camp {
    navigation[i].ForeColor=i==page?Color.FromArgb(255,111,85):muted;
   }
   if(page!=2)side.Checked=false;
-  LoadMods();RefreshHome();
+  if(page==1)ShowPacks();
+  if(page==2){side.Visible=CanHost(packs.Text);LoadMods();}
+  if(page==3)RefreshServerChoices();
+  if(page==0||page==3||page==4)RefreshControls();
+  if(page==4)ChooseShare();
+  RefreshPosters();
  }
 
  void RefreshHome(){
@@ -95,7 +115,7 @@ partial class Camp {
   side.Visible=CanHost(packs.Text);
   RefreshServerChoices();
   RefreshControls();
-  if(current==1)ShowPacks();
+  if(current==1&&!openingCard)ShowPacks();
   if(current==4)ChooseShare();
   RefreshPosters();
  }
@@ -126,7 +146,7 @@ partial class Camp {
   StylePages();
   SetupCountdown();
   FormClosing+=CloseHost;
-  side.CheckedChanged+=delegate{LoadMods();};packs.SelectedIndexChanged+=delegate{side.Checked=false;if(managed==null)console.Text="Здесь появится журнал сервера, запущенного через Camp.";code.Text=File.Exists(Origin)?File.ReadAllText(Origin):"";LoadMods();RefreshHome();Probe();};
+  side.CheckedChanged+=delegate{if(!switching)LoadMods();};packs.SelectedIndexChanged+=delegate{side.Checked=false;if(managed==null)console.Text="Здесь появится журнал сервера, запущенного через Camp.";code.Text=File.Exists(Origin)?File.ReadAllText(Origin):"";LoadMods();RefreshHome();Probe();};
   Directory.CreateDirectory("Packs");
   if(!Directory.GetDirectories("Packs").Any(p=>Directory.Exists(p+"/client/mods")))Directory.CreateDirectory("Packs/Survival/client/mods");
   foreach(string p in Directory.GetDirectories("Packs"))if(Directory.Exists(p+"/client/mods"))packs.Items.Add(Path.GetFileName(p));

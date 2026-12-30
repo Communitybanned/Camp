@@ -30,7 +30,15 @@ partial class Camp {
   Txt(lib,"Нажми на карточку для выбора",448,59,370,37,10,muted);
   packList=Block(lib,0,107,1030,428,ink,0);packList.AutoScroll=true;
  }
+ bool openingCard;
+ string libraryKey;
  void ShowPacks(){
+  var key=librarySearch.Text+"\0"+packs.Text+"\0"+string.Join("\0",packs.Items.Cast<string>().Select(name=>{
+   string p="Packs/"+name+"/";
+   return name+"|"+Directory.GetLastWriteTimeUtc(p+"client/mods").Ticks+"|"+File.GetLastWriteTimeUtc(p+"client/"+requirements).Ticks+"|"+File.GetLastWriteTimeUtc(p+"cover.png").Ticks+"|"+File.GetLastWriteTimeUtc(CustomCover(name)).Ticks;
+  }));
+  if(libraryKey==key)return;
+  libraryKey=null;
 
   packList.SuspendLayout();
   try{
@@ -46,10 +54,15 @@ partial class Camp {
     version=ProfileLabel(root);
     int n=Directory.GetFiles(Path.Combine(root,"mods"),"*.jar").Length;
     LibraryCard(index++,name,version+"   •   "+n+" мод.",name==packs.Text,()=>{
-     bool modsView=choosingMods;packs.SelectedItem=name;if(modsView)filter.Clear();Navigate(modsView?2:0);
+     bool modsView=choosingMods;
+     openingCard=true;
+     try{if(modsView)filter.Clear();packs.SelectedItem=name;}
+     finally{openingCard=false;}
+     Navigate(modsView?2:0);
     });
    }
    if(index==0)Txt(packList,"По этому запросу нет сборок",0,15,640,52,13,muted,true);
+   libraryKey=key;
   }finally{packList.ResumeLayout();}
  }
  void LibraryCard(int i,string title,string description,bool active,Action open){
