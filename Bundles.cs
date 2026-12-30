@@ -11,9 +11,11 @@ using System.Net.Sockets;
 
 partial class Camp {
  static void CheckPackName(string n){
-  if(!Regex.IsMatch(n,@"\A[\p{L}\d_-][\p{L}\d _-]{0,39}\z")||
-    Regex.IsMatch(n,@"^(CON|PRN|AUX|NUL|COM\d|LPT\d|Survival|CampFriends|RIFTBORN RU)$",RegexOptions.IgnoreCase)
-    ||Directory.Exists("Packs/"+n)||File.Exists("Packs/"+n))throw new IOException("Выбери свободное имя до 40 знаков. Подойдут буквы, цифры, пробелы, дефис и подчёркивание.");
+  if(string.IsNullOrWhiteSpace(n)||n.Length>40||n.Trim()!=n||n.EndsWith(".")||n.IndexOfAny(Path.GetInvalidFileNameChars())>=0||
+    Regex.IsMatch(n,@"[\u202A-\u202E\u2066-\u2069]")||Regex.IsMatch(n,@"\A(CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[0-9¹²³]|LPT[0-9¹²³]) *(?:\.|\z)",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
+   throw new IOException("До 40 знаков. Можно по-русски, с пробелами и символами. Нельзя использовать служебные имена Windows, точку в конце и знаки \\ / : * ? \" < > |");
+  if(Regex.IsMatch(n,@"\A(Survival|CampFriends|RIFTBORN RU)\z",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant)||Directory.Exists("Packs/"+n)||File.Exists("Packs/"+n))
+   throw new IOException("Название уже занято или зарезервировано. Выбери другое.");
  }
  string NameDialog(string title,string suggestion){
   using(var f=new Form{Text=title,ClientSize=new Size(465,144),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=ink,ForeColor=Color.White,Font=Font,MaximizeBox=false}){

@@ -228,7 +228,7 @@ partial class Camp {
   if(backingUp||managed!=null){status.Text="Дождись остановки сервера и сохранения мира.";return;}
   string name=legacy?"CampFriends":packs.Text;
   if(create){
-   name=NameDialog("Скачать в новый профиль","Сборка друга");
+   name=NameDialog("Название сборки • например, Магия 2.0 +","Сборка друга");
    if(name==null)return;
    try{CheckPackName(name);}catch(Exception e){CampMessage.Show(this,e.Message,"Camp");return;}
   }

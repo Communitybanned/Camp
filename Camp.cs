@@ -79,7 +79,7 @@ partial class Camp : Form {
   string n=NameDialog("Название сборки","");
   if(n==null)return;
   string path="Packs/"+n;
-  if(!Regex.IsMatch(n,@"^[\p{L}\d_-][\p{L}\d _-]{0,39}$")||Directory.Exists(path))throw new Exception("Нужно новое имя до 40 символов. Допустимы буквы, цифры, пробел, дефис и подчёркивание.");
+  CheckPackName(n);
   if(import){
    CopyPack(src,path+"/client");
    if(ApplyRussian(path+"/client"))CampMessage.Show("Установлен перевод RIFTBORN 3.4.13. Выбери русский язык в игре и Forge 47.4.10.");
