@@ -21,8 +21,8 @@ partial class Camp {
   if(!CanHost(name))return;
   if(File.Exists(plan))File.Delete(plan);
   if(!Directory.Exists(root+"/mods"))return;
-  var version=RequiredForge(snapshotDir);
-  if(!File.Exists(Path.Combine(root,ServerArgs(version))))return;
+  var platform=Platform.Read(snapshotDir);
+  if(!File.Exists(Path.Combine(root,platform.Args)))return;
   var hashes=new List<string>();
   foreach(string jar in Directory.GetFiles(root+"/mods","*.jar").OrderBy(x=>x)){
    string peer=Path.Combine(snapshotDir,"mods",Path.GetFileName(jar));
@@ -60,35 +60,62 @@ partial class Camp {
    if(Directory.Exists(client+"/"+sub))CopyTree(client+"/"+sub,stage+"/"+sub);
   File.Delete(stage+"/"+ServerPlan);
  }
- static void PrepareServer(string name,string source,Action<string> progress){
+ static void PrepareServer(string name,string source,Action<string> progress){SetupServer(name,source,progress,null);}
+ static void SetupServer(string name,string source,Action<string> progress,string[] selected){
   string profile=Path.GetFullPath("Packs/"+name),client=profile+"/client";
   string target=profile+"/server";
   if(!Directory.Exists(client+"/mods")||Directory.Exists(target)||CanHost(name))throw new IOException("Сервер уже существует или сборка недоступна. Существующие миры не изменены.");
-  var version=RequiredForge(client);
+  var platform=Platform.Read(client);string version=platform.Loader+" "+platform.Version;
   string stage=Path.GetFullPath(".camp/setup-"+Guid.NewGuid().ToString("N"));
   Directory.CreateDirectory(stage);
   try{
-   if(source==null)FromSharedClient(client,stage,progress);
+   if(selected!=null){
+    progress("Копирование выбранных модов…");
+    CheckPlain(client+"/mods");
+    Directory.CreateDirectory(stage+"/mods");
+    foreach(string file in selected){
+     if(file!=Path.GetFileName(file)||!file.EndsWith(".jar",StringComparison.OrdinalIgnoreCase))throw new IOException("Недопустимое имя мода.");
+     string src=Path.Combine(client,"mods",file);CheckPlain(src);
+     File.Copy(src,Path.Combine(stage,"mods",file));
+    }
+    foreach(string sub in new[]{"config","defaultconfigs","kubejs","scripts","patchouli_books"})
+     if(Directory.Exists(client+"/"+sub))CopyTree(client+"/"+sub,stage+"/"+sub);
+    File.Delete(stage+"/"+ServerPlan);
+   }else if(source==null)FromSharedClient(client,stage,progress);
    else{
     progress("Импорт серверного комплекта…");
     ImportContent(source,stage);
-    if((File.Exists(stage+"/"+requirements)||IsRunecraft(stage))&&RequiredForge(stage)!=version)
-     throw new IOException("Серверный комплект не соответствует Forge "+version+" выбранной сборки.");
+    if((File.Exists(stage+"/"+requirements)||IsRunecraft(stage))&&Platform.Read(stage).Spec!=platform.Spec)
+     throw new IOException("Серверный комплект не соответствует "+version+" выбранной сборки.");
    }
-   string java=Path.Combine(EnsureJava(progress),"java.exe");
-   progress("Загрузка установщика Forge "+version+"…");
-   var installer=ForgeInstaller(version);
-   progress("Установка сервера Forge "+version+". Это может занять несколько минут…");
+   string extras=profile+"/server-overrides";
+   if(source==null&&Directory.Exists(extras)){
+    CheckPlain(extras);
+    foreach(string file in Directory.GetFiles(extras,"*",SearchOption.AllDirectories)){
+     CheckPlain(file);
+     string targetFile=Path.Combine(stage,SafePart(file.Substring(extras.Length+1)));
+     Directory.CreateDirectory(Path.GetDirectoryName(targetFile));
+     File.Copy(file,targetFile,true);
+    }
+   }
+   platform.Save(stage);
+   string java=Path.Combine(JavaFor(platform,progress),"java.exe");
+   if(platform.Fabric)SetupFabricServer(platform,stage,progress);
+   else{
+   progress("Загрузка установщика "+version+"…");
+   var installer=LoaderInstaller(platform);
+   progress("Установка сервера "+version+". Это может занять несколько минут…");
    var start=new ProcessStartInfo(java,"-jar \""+installer+"\" --installServer"){
     WorkingDirectory=stage,UseShellExecute=false,CreateNoWindow=true
    };
    using(var process=Process.Start(start)){
     process.WaitForExit();
-    if(process.ExitCode!=0||!File.Exists(Path.Combine(stage,ServerArgs(version)))){
+    if(process.ExitCode!=0||!File.Exists(Path.Combine(stage,platform.Args))){
      string log=Directory.GetFiles(stage,"*.log").FirstOrDefault();
      if(log!=null)File.Copy(log,".camp/server-setup.log",true);
-     throw new IOException("Forge не установился. Проверь интернет и повтори установку."+(log==null?"":" Журнал: .camp/server-setup.log"));
+     throw new IOException(version+" не установился. Проверь интернет и повтори установку."+(log==null?"":" Журнал: .camp/server-setup.log"));
     }
+   }
    }
    File.WriteAllText(stage+"/start-server.cmd","@echo off\r\necho Start this server from Camp.\r\n");
    File.WriteAllText(stage+"/server.properties","level-name=world\r\nserver-ip=127.0.0.1\r\nserver-port=25565\r\nwhite-list=true\r\nenforce-whitelist=true\r\n"+FlightSetting+"\r\n");

@@ -113,7 +113,7 @@ partial class Camp {
   }finally{Directory.Delete(temp,true);}
  }
  static void Swap(string root,string stage){
-  RequiredForge(stage);
+  Platform.Read(stage);
   string live=root+"/client",backup=root+"/backup-"+Guid.NewGuid().ToString("N");
   Directory.CreateDirectory(live);Directory.CreateDirectory(backup);
   var undo=new System.Collections.Generic.Stack<Action>();
@@ -203,7 +203,7 @@ partial class Camp {
    StopShare();status.Text="Упаковка сборки…";
    string dir=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
    snapshot=dir+".zip";
-   await Task.Run(()=>{try{if(!IsRunecraft(src))PatchRift(src);CopyPack(src,dir);ShareServerPlan(share,dir);ZipFile.CreateFromDirectory(dir,snapshot,CompressionLevel.NoCompression,false);}
+   await Task.Run(()=>{try{if(Platform.Read(src).Forge&&!IsRunecraft(src))PatchRift(src);CopyPack(src,dir);ShareServerPlan(share,dir);ZipFile.CreateFromDirectory(dir,snapshot,CompressionLevel.NoCompression,false);}
     finally{if(Directory.Exists(dir))Directory.Delete(dir,true);}});
    Directory.CreateDirectory(".camp");
    string path=File.Exists(root+"/custom")||File.Exists(root+"/origin")?root+"/share.key":".camp/host.key";
@@ -268,7 +268,7 @@ partial class Camp {
    Report(-1,"Проверка компонентов игры…");
    try{
     await Task.Run(()=>PrepareGame(received,msg=>BeginInvoke((Action)(()=>Report(-1,msg)))));
-    status.Text="Готово: "+name+"  •  Forge "+RequiredForge(received)+"  •  Java 17";
+    status.Text="Готово: "+name+"  •  "+ProfileLabel(received);
    }catch(Exception ex){
     status.Text="Сборка скачана. При запуске Camp повторит установку компонентов.";
     CampMessage.Show(this,ex.GetBaseException().Message,"Camp");

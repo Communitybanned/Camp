@@ -22,21 +22,8 @@ partial class Camp {
   return File.Exists(Path.Combine(dir,"..","runecraft-47.4.29"))||
    (Directory.Exists(dir+"/mods")&&Directory.EnumerateFiles(dir+"/mods","runecraftcore-*.jar").Any());
  }
- static string RequiredForge(string dir){
-  string file=Path.Combine(dir,requirements);
-  if(File.Exists(file)){
-   if(new FileInfo(file).Length>256)throw new IOException("Повреждены требования сборки.");
-   string value=File.ReadAllText(file).Trim();
-   if(value==modern)return "47.4.29";
-   if(value!=classic||IsRunecraft(dir))throw new IOException("Несовместимые требования сборки. Обнови Camp или проверь config/camp-runtime.txt.");
-  }
-  return IsRunecraft(dir)?"47.4.29":"47.4.10";
- }
- static void WriteRequirements(string src,string dest){
-  string value=RequiredForge(src)=="47.4.29"?modern:classic;
-  Directory.CreateDirectory(dest+"/config");
-  File.WriteAllText(Path.Combine(dest,requirements),value);
- }
+ static string RequiredForge(string dir){return Platform.Read(dir).Version;}
+ static void WriteRequirements(string src,string dest){Platform.Read(src).Save(dest);}
  static string RuntimeRoot(string version){
   string local=Path.GetFullPath(".camp/rc/forge");
   return version=="47.4.29"&&File.Exists(Path.Combine(local,ForgeJson(version)))?local:mc;
@@ -72,8 +59,8 @@ partial class Camp {
  }
  class GameAsset {public string hash{get;set;}public long size{get;set;}}
  class GameIndex {public System.Collections.Generic.Dictionary<string,GameAsset> objects{get;set;}}
- static void PrepareAssets(Action<string> progress){
-  var index=new JavaScriptSerializer().Deserialize<GameIndex>(File.ReadAllText(GameFile("assets/indexes/5.json")));
+ static void PrepareAssets(Action<string> progress,string id="5"){
+  var index=new JavaScriptSerializer().Deserialize<GameIndex>(File.ReadAllText(GameFile("assets/indexes/"+id+".json")));
   var missing=index.objects.Values.GroupBy(a=>a.hash).Select(g=>g.First()).Where(a=>{
    if(!System.Text.RegularExpressions.Regex.IsMatch(a.hash,@"\A[a-f0-9]{40}\z"))throw new IOException("Повреждён индекс ресурсов.");
    var file=new FileInfo(GameFile("assets/objects/"+a.hash.Substring(0,2)+"/"+a.hash));
@@ -94,7 +81,9 @@ partial class Camp {
  }
  static void PrepareGame(string dir,Action<string> progress){
   System.Net.ServicePointManager.SecurityProtocol|=System.Net.SecurityProtocolType.Tls12;
-  string version=RequiredForge(dir);
+  var platform=Platform.Read(dir);
+  if(!platform.Forge){SetupModernClient(platform,Path.Combine(JavaFor(platform,progress),"java.exe"),progress);return;}
+  string version=platform.Version;
   string java=Path.Combine(EnsureJava(progress),"java.exe");
   if(NeedsRepair(version))RepairGame(java,version,progress);
   PrepareAssets(progress);
@@ -165,7 +154,7 @@ partial class Camp {
   }
   if(!NeedForge(version))return;
   progress("Установка Forge "+version+"…");
-  string installer=ForgeInstaller(version);
+  string installer=LoaderInstaller(new Platform("1.20.1","Forge",version));
   string stage=Path.GetFullPath(".camp/repair/forge-client-"+version);
   Directory.CreateDirectory(stage);
   File.WriteAllText(stage+"/launcher_profiles.json","{\"profiles\":{}}");

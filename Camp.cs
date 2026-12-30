@@ -129,8 +129,8 @@ partial class Camp : Form {
    using(WorldGuard(folder)){}
    Enabled=false;
    status.Text="Проверка модов сервера…";
-   await System.Threading.Tasks.Task.Run(()=>{EnsureJava(msg=>BeginInvoke((Action)(()=>status.Text=msg)));PatchRift(folder);});
-   Localize(folder);
+   await System.Threading.Tasks.Task.Run(()=>{var platform=Platform.Read(folder);JavaFor(platform,msg=>BeginInvoke((Action)(()=>status.Text=msg)));if(platform.Forge)PatchRift(folder);});
+   if(Platform.Read(folder).Forge)Localize(folder);
    string ip="127.0.0.1";
    if(vpn.Checked){
     var net=System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(i=>i.Name=="Radmin VPN" && i.OperationalStatus==System.Net.NetworkInformation.OperationalStatus.Up);

@@ -10,9 +10,9 @@ partial class Camp {
  Button riftInstall;
  void BuildLibrary(Panel lib){
   Txt(lib,"Библиотека",0,0,290,50,22,Color.White,true);
-  Tap(lib,"+  Создать",321,4,125,43,()=>{Create(false);RefreshHome();});
+  Tap(lib,"+  Создать",321,4,125,43,NewProfile);
   Tap(lib,"Из папки",456,4,121,43,()=>ImportPack(false,false));
-  Tap(lib,"Из ZIP",587,4,99,43,()=>ImportPack(true,false));
+  Tap(lib,"Импорт",587,4,99,43,()=>ImportPack(true,false));
   Tap(lib,"Экспорт ZIP",696,4,129,43,Export);
   riftInstall=Tap(lib,Directory.Exists("Packs/"+Rift)?"RIFTBORN RU":"Установить RIFTBORN",835,4,195,43,InstallRift,true);
   Txt(lib,"Поиск",1,60,67,33,10,muted,true);
@@ -35,9 +35,9 @@ partial class Camp {
     string root=Path.Combine("Packs",name,"client");
     if(!Directory.Exists(Path.Combine(root,"mods")))continue;
     string version;
-    try{version="Forge "+RequiredForge(root);}catch(IOException){version="Проверь Forge";}
+    version=ProfileLabel(root);
     int n=Directory.GetFiles(Path.Combine(root,"mods"),"*.jar").Length;
-    LibraryCard(index++,name,"1.20.1    /    "+version+"    /    Модов: "+n,name==packs.Text,()=>{
+    LibraryCard(index++,name,version+"   •   "+n+" мод.",name==packs.Text,()=>{
      packs.SelectedItem=name;Navigate(0);
     });
    }

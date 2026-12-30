@@ -11,12 +11,12 @@ partial class Camp {
  void ServerProgress(string message){
   BeginInvoke((Action)(()=>{installText.Text=status.Text=message;console.AppendText("\r\n"+message);}));
  }
- async void AutoServer(string name){
+ async void AutoServer(string name,string[] selected=null){
   if(managed!=null||backingUp||HostPack!=name)return;
-  if(CampMessage.Show(this,"Создать отдельный сервер для «"+name+"»? Camp установит Forge и подготовит новый мир с пустым белым списком. Моды выполняют код на ПК. Продолжай, только если доверяешь сборке.","Установка сервера",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+  if(CampMessage.Show(this,"Создать отдельный сервер для «"+name+"»? Camp установит "+ProfileLabel("Packs/"+name+"/client")+" и подготовит новый мир с пустым белым списком. Моды выполняют код на ПК. Продолжай, только если доверяешь сборке.","Установка сервера",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
   try{
    Installing(true);Enabled=false;console.Clear();status.Text="Подготовка сервера…";
-   await Task.Run(()=>PrepareServer(name,null,ServerProgress));
+   await Task.Run(()=>SetupServer(name,null,ServerProgress,selected));
    SelectHost(name);
    BeginInvoke((Action)ServerGuide);
   }catch(Exception e){status.Text="Установка не завершена.";CampMessage.Show(this,e.GetBaseException().Message,"Установка сервера");}
@@ -30,12 +30,14 @@ partial class Camp {
   return c;
  }
  void NewPlainServer(){
+  var platform=ChooseRuntime(null,"Сервер без модов. У всех игроков должны совпадать версии игры и загрузчика.");
+  if(platform==null)return;
   string name=NameDialog("Сервер без модов","Мой сервер");
   if(name==null)return;
   CheckPackName(name);
   string dir="Packs/"+name;
   Directory.CreateDirectory(dir+"/client/mods");
-  File.WriteAllText(dir+"/custom","1");
+  platform.Save(dir+"/client");File.WriteAllText(dir+"/custom","1");
   packs.Items.Add(name);packs.SelectedItem=name;
   SelectHost(name);ServerGuide();
  }
@@ -109,14 +111,15 @@ partial class Camp {
     bool installed=Directory.Exists(client+"/mods");
     bool plain=installed&&!HasPlan(client)&&Directory.GetFiles(client+"/mods","*.jar").Length==0;
     bool automatic=plain||HasPlan(client);
-    Txt(f,plain?"Сервер без модов":automatic?"Можно создать сервер автоматически":installed?"Нужен комплект для сервера":"Сначала установи сборку",24,135,602,44,14,bright,true);
-    Txt(f,plain?"Код от друга не нужен. Camp подготовит Java и Forge "+RequiredForge(client)+" через интернет. Затем выбери мир и включи Radmin VPN, чтобы пригласить друзей.":automatic?"Camp проверит моды, подготовит Java и установит Forge "+RequiredForge(client)+". Нужен интернет. Создание сервера может занять несколько минут. Мир и список игроков владельца останутся у него.":installed?"Попроси владельца рабочего сервера заново опубликовать сборку в Camp 0.7.6 или новее. В лобби выбери эту сборку, во вкладке «Друзья» обнови профиль по коду и вернись сюда.":"Установи профиль через «Сборки» или скачай его по коду во вкладке «Друзья». Затем выбери его в мастере.",24,187,602,100,11,muted);
+    Txt(f,plain?"Сервер без модов":automatic?"Можно создать сервер автоматически":installed?"Проверь серверные моды":"Сначала установи сборку",24,135,602,44,14,bright,true);
+    Txt(f,plain?"Код от друга не нужен. Camp подготовит Java и "+ProfileLabel(client)+" через интернет. Затем выбери мир и включи Radmin VPN, чтобы пригласить друзей.":automatic?"Camp проверит моды, подготовит Java и установит "+ProfileLabel(client)+". Нужен интернет. Создание сервера может занять несколько минут. Мир и список игроков владельца останутся у него.":installed?"Проверь список модов. Camp исключит помеченные клиентские моды. Если автор не указал назначение, сними галочку вручную.":"Установи профиль через «Сборки» или скачай его по коду во вкладке «Друзья». Затем выбери его в мастере.",24,187,602,100,11,muted);
     if(installed){
      Txt(f,plain?"Для обычной игры нажми «Создать без модов». ZIP и папка нужны только для готового серверного комплекта.":"Есть серверный комплект от автора? Выбери ZIP или папку с mods. Обычная клиентская сборка может содержать несовместимые моды.",24,286,602,60,10,muted);
      Tap(f,"Из ZIP",24,359,133,41,()=>go(()=>ImportPack(true,true)));
      Tap(f,"Из папки",167,359,145,41,()=>go(()=>ImportPack(false,true)));
     }
     if(automatic)Tap(f,plain?"Создать без модов":"Создать сервер",331,359,295,41,()=>go(()=>AutoServer(name)),true);
+    else if(installed)Tap(f,"Подобрать моды",331,359,295,41,()=>go(()=>ReviewMods(name,true)),true);
     else Tap(f,"Перейти к друзьям",331,359,295,41,()=>go(()=>Navigate(4)),true);
    }
    Popup(f);

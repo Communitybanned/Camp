@@ -85,7 +85,7 @@ partial class Camp {
   if(packs.SelectedIndex<0||profile==null||headline==null)return;
   bool r=packs.Text==Rift,rc=IsRunecraft(Client);
   headline.Text=packs.Text;
-  try{heroVersion.Text="1.20.1    /    Forge "+RequiredForge(Client)+"    ▾";}catch(IOException){heroVersion.Text="Проверь Forge";}
+  try{heroVersion.Text=ProfileLabel(Client)+"    ▾";}catch(IOException){heroVersion.Text="Проверь версию";}
   modCount.Text="Установлено: "+Directory.GetFiles(Path.Combine(Client,"mods"),"*.jar").Length;
   string shaders=Path.Combine(Client,"shaderpacks");
   shadeCount.Text="В папке: "+(Directory.Exists(shaders)?Directory.GetFiles(shaders,"*.zip").Length:0);
@@ -114,6 +114,7 @@ partial class Camp {
   Put(mp,mods,0,118,774,330);
   Tap(mp,"+ Добавить JAR",0,460,189,44,AddMods,true);
   Tap(mp,"Папка mods",203,460,167,44,()=>Process.Start(Mods));
+  Tap(mp,"Проверить моды",382,460,220,44,()=>ReviewMods(packs.Text,false));
   Tap(mp,"Обновить",616,460,157,44,()=>{LoadMods();RefreshHome();});
   var host=screens[3];
   BuildHost(host);

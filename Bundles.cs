@@ -39,7 +39,7 @@ partial class Camp {
     if(roots.Length!=1)throw new IOException("Выбери папку сборки с JAR в каталоге mods.");
     src=roots[0];CheckPlain(src);
    }
-   CopyPack(src,dest);
+   foreach(string part in parts)if(Directory.Exists(Path.Combine(src,part)))CopyTree(Path.Combine(src,part),Path.Combine(dest,part));
   }else{
    using(var zip=ZipFile.OpenRead(src)){
     if(zip.Entries.Count>100000)throw new IOException("В архиве слишком много файлов.");
@@ -67,37 +67,26 @@ partial class Camp {
   }
   if(!HasMods(dest))throw new IOException("Папка mods пуста.");
  }
- static void InstallBundle(string source,string name){
-  string stage=Path.GetFullPath(".camp/import-"+Guid.NewGuid().ToString("N"));
-  string target="Packs/"+name;
-  try{
-    ImportContent(source,stage+"/client");
-    ApplyRussian(stage+"/client");
-    File.WriteAllText(stage+"/custom","1");
-   Directory.CreateDirectory("Packs");
-   Directory.Move(stage,target);
-  }finally{if(Directory.Exists(stage))Directory.Delete(stage,true);}
- }
  async void ImportPack(bool zip,bool host){
   try{
    if(host&&(managed!=null||backingUp||CanHost(HostPack)||Directory.Exists("Packs/"+HostPack+"/server")))throw new IOException("Выбери новую сборку без сервера и останови запущенный сервер.");
    string source;
    if(zip){
-    using(var d=new OpenFileDialog{Title=host?"Серверная сборка Forge 1.20.1":"Готовая сборка Forge 1.20.1",Filter="ZIP|*.zip"}){
+    using(var d=new OpenFileDialog{Title=host?"Серверный комплект":"Готовая сборка или манифест",Filter=host?"ZIP|*.zip":"Сборки ZIP и Modrinth|*.zip;*.mrpack"}){
      if(d.ShowDialog(this)!=DialogResult.OK)return;source=d.FileName;
     }
    }else{
-    using(var d=new FolderBrowserDialog{Description="Выбери папку с каталогом mods (Forge 1.20.1)"}){
+    using(var d=new FolderBrowserDialog{Description="Выбери папку с каталогом mods"}){
      if(d.ShowDialog(this)!=DialogResult.OK)return;source=d.SelectedPath;
     }
    }
-   string name=host?HostPack:NameDialog("Название сборки Forge 1.20.1",Path.GetFileNameWithoutExtension(source));
+   string name=host?HostPack:NameDialog("Название сборки",Path.GetFileNameWithoutExtension(source));
    if(name==null)return;
    if(!host)CheckPackName(name);
-   if(host&&CampMessage.Show(this,"Установить сервер Forge "+RequiredForge("Packs/"+name+"/client")+" с новым миром и пустым белым списком? Моды выполняют код на ПК. Продолжай, только если доверяешь источнику.","Отдельный сервер",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+   if(host&&CampMessage.Show(this,"Установить сервер "+ProfileLabel("Packs/"+name+"/client")+" с новым миром и пустым белым списком? Моды выполняют код на ПК. Продолжай, только если доверяешь источнику.","Отдельный сервер",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
    Enabled=false;status.Text="Импорт файлов сборки…";
    if(host)Installing(true);
-   if(host)await Task.Run(()=>PrepareServer(name,source,ServerProgress));else await Task.Run(()=>InstallBundle(source,name));
+   if(host)await Task.Run(()=>PrepareServer(name,source,ServerProgress));else if(!await ImportProfile(source,name))return;
    if(!host){packs.Items.Add(name);packs.SelectedItem=name;}
    Navigate(host?3:0);if(host){SwitchMode(false);SelectHost(name);BeginInvoke((Action)ServerGuide);}
    status.Text=host?"Сервер создан. Перед запуском проверь белый список.":"Сборка добавлена. Для передачи открой «Друзья».";
@@ -106,7 +95,7 @@ partial class Camp {
  }
  bool CustomPack {get{return IsCustom(packs.Text);}}
  string Origin {get{return packs.Text=="CampFriends"?".camp/friend":"Packs/"+packs.Text+"/origin";}}
- bool Guest {get{return RemoteProfile(packs.Text)||File.Exists(ModePath(packs.Text));}}
+ bool Guest {get{return File.Exists(ModePath(packs.Text))||(RemoteProfile(packs.Text)&&File.Exists(Origin));}}
  string FriendAddress(){return FriendAddressFor(packs.Text);}
  static string FriendAddressFor(string name){
   string path="Packs/"+name+"/address",origin=name=="CampFriends"?".camp/friend":"Packs/"+name+"/origin";

@@ -149,7 +149,7 @@ partial class Camp {
   Tap(header,"×",1020,12,44,41,Close).Font=new Font("Segoe UI",16);
   var foot=Block(this,0,620,CW,56,rail,0);
   Txt(foot,"CAMP    "+Installed.ToString(3),24,9,119,38,9,muted,true);
-  status.UseMnemonic=false;status.TextAlign=ContentAlignment.MiddleLeft;status.ForeColor=muted;status.Text="Локальный профиль   •   Java 17";Put(foot,status,147,4,625,48);
+  status.UseMnemonic=false;status.TextAlign=ContentAlignment.MiddleLeft;status.ForeColor=muted;status.Text="Локальный профиль";Put(foot,status,147,4,625,48);
   updateButton=Tap(foot,"Проверить обновления",784,9,273,38,UpdateClick);
   var home=screens[0];
   var scene=Block(home,0,0,CW,440,ink,0);

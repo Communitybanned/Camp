@@ -22,16 +22,18 @@ partial class Camp {
  int ticks;
  static ProcessStartInfo JavaServer(string root,string ip){
   string forge=File.Exists(Path.Combine(root,"libraries/net/minecraftforge/forge/1.20.1-47.4.29/win_args.txt"))?"47.4.29":Directory.Exists(Path.Combine(root,"libraries/net/minecraftforge/forge/1.20.1-47.4.10"))?"47.4.10":"47.4.22";
-  string arg="libraries/net/minecraftforge/forge/1.20.1-"+forge+"/win_args.txt";
+  var platform=File.Exists(Path.Combine(root,requirements))?Platform.Read(root):new Platform("1.20.1","Forge",forge);
+  string arg=platform.Args;forge=platform.Version;
   Existing(Path.Combine(root,arg));
-  var java=Existing(Path.Combine(EnsureJava(delegate{}),"java.exe"));
-  return new ProcessStartInfo(java,"-Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 -Xms1G -Xmx"+(forge=="47.4.29"?8:forge=="47.4.10"?6:4)+"G @"+arg+" nogui"){
+  var java=Existing(Path.Combine(JavaFor(platform,delegate{}),"java.exe"));
+  return new ProcessStartInfo(java,"-Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 -Xms1G -Xmx"+(forge=="47.4.29"?8:forge=="47.4.10"?6:4)+"G "+(platform.Fabric?"-jar ":"@")+arg+" nogui"){
    WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,
    RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8
   };
  }
  void OpenConsole(string root,string ip,bool play){
   var child=new Process{StartInfo=JavaServer(root,ip)};
+  child.StartInfo.EnvironmentVariables.Remove("CAMP_CURSEFORGE_API_KEY");
   DataReceivedEventHandler line=(o,e)=>{if(e.Data!=null)output.Enqueue(e.Data);};
   child.OutputDataReceived+=line;child.ErrorDataReceived+=line;
   console.Clear();

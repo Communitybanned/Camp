@@ -118,7 +118,9 @@ partial class Camp {
   if(s.Contains("payload may not be larger"))return "Превышен размер пакета. Проверь Packet Fixer у всех игроков и на сервере.";
   if(s.Contains("missing or unsupported mandatory dependencies")||s.Contains("requires mod")||s.Contains("missing mandatory dependencies"))return "Не хватает зависимости мода или не совпадает её версия. Сверь моды сборки.";
   if(s.Contains("duplicate mods"))return "Найдены дубликаты модов. Проверь папку mods.";
-  if(s.Contains("unsupportedclassversionerror"))return "Версия Java несовместима с одним из модов. Для сборки нужна Java 17.";
+  if(s.Contains("incompatible mod set")||s.Contains("incompatible mods found")||s.Contains("mod resolution encountered an incompatible mod set"))return "Конфликт версий Fabric. Открой «Моды → Проверить моды» и сверь зависимости с выбранной версией Minecraft.";
+  if(s.Contains("invalid dist dedicated_server")||s.Contains("invalid dist dedicated server"))return "Мод пытается загрузить графику на сервере. Проверь «Моды сервера» и исключи клиентские моды интерфейса и графики.";
+  if(s.Contains("unsupportedclassversionerror"))return "Версия Java несовместима с одним из модов. Проверь выбранную версию Minecraft и требования мода.";
   if(s.Contains("not white-listed"))return "Сервер отклонил вход. Сверь ник и UUID игрока с белым списком.";
   return "Причину не удалось определить автоматически. Проверь последние строки журнала.";
  }

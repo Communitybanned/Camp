@@ -29,8 +29,8 @@ partial class Camp {
   if(managed!=null||backingUp||FriendMode||CanHost(HostPack))return;
   string client="Packs/"+HostPack+"/client";
   if(HasPlan(client)||!Directory.EnumerateFiles(client+"/mods","*.jar").Any()){AutoServer(HostPack);return;}
-  packs.SelectedItem=HostPack;Navigate(4);
-  status.Text=File.Exists(Origin)?"Вставь код новой раздачи и обнови профиль «"+HostPack+"».":"Вставь код владельца и нажми «Скачать сборку».";
+  ReviewMods(HostPack,true);
+
  }
  void Installing(bool show){
   installCard.Visible=show;
@@ -88,9 +88,9 @@ partial class Camp {
    string client="Packs/"+HostPack+"/client";
    bool linked=File.Exists(HostPack=="CampFriends"?".camp/friend":"Packs/"+HostPack+"/origin");
    bool plan=HasPlan(client),plain=!plan&&Directory.Exists(client+"/mods")&&!Directory.EnumerateFiles(client+"/mods","*.jar").Any();
-   setupTitle.Text=plain?"Сервер без модов":plan?"Сборка готова к установке":"Нужен список серверных модов";
-   setupHint.Text=plan||plain?"Camp подготовит Java и Forge"+(plan?", проверит и скопирует серверные моды":"")+". Затем выбери мир и пригласи друзей. Сохранения других игроков не переносятся.":!linked?"Скачай сборку по коду владельца во вкладке «Друзья» и выбери новый профиль. Или установи серверный комплект от автора.":"Попроси владельца сервера заново опубликовать сборку. Обнови профиль по коду и вернись сюда. Если нужны отдельные моды, используй комплект автора.";
-   createHost.Text=plan||plain?"Создать сервер из сборки":linked?"Обновить сборку по коду":"Получить сборку по коду";
+   setupTitle.Text=plain?"Сервер без модов":plan?"Сборка готова к установке":"Подбор модов для сервера";
+   setupHint.Text=plan||plain?"Camp подготовит "+ProfileLabel(client)+" и Java. Затем выбери мир и пригласи друзей. Сохранения других игроков не переносятся.":"Camp проверит зависимости и предложит список модов. Исключи моды графики и интерфейса перед установкой."+(linked?" Можно также обновить сборку по коду владельца.":"");
+   createHost.Text=plan||plain?"Создать сервер из сборки":"Подобрать моды и создать сервер";
    createHost.Enabled=setupZip.Enabled=setupFolder.Enabled=!backingUp;
   }
  }
