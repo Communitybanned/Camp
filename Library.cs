@@ -46,7 +46,7 @@ partial class Camp {
     version=ProfileLabel(root);
     int n=Directory.GetFiles(Path.Combine(root,"mods"),"*.jar").Length;
     LibraryCard(index++,name,version+"   •   "+n+" мод.",name==packs.Text,()=>{
-     packs.SelectedItem=name;Navigate(0);
+     bool modsView=choosingMods;packs.SelectedItem=name;if(modsView)filter.Clear();Navigate(modsView?2:0);
     });
    }
    if(index==0)Txt(packList,"По этому запросу нет сборок",0,15,640,52,13,muted,true);

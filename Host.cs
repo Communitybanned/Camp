@@ -26,7 +26,7 @@ partial class Camp {
   string arg=platform.Args;forge=platform.Version;
   Existing(Path.Combine(root,arg));
   var java=Existing(Path.Combine(JavaFor(platform,delegate{}),"java.exe"));
-  return new ProcessStartInfo(java,"-Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 -Xms1G -Xmx"+(forge=="47.4.29"?8:forge=="47.4.10"?6:4)+"G "+(platform.Fabric?"-jar ":"@")+arg+" nogui"){
+  return new ProcessStartInfo(java,"-Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 -Xms1G -Xmx"+ServerRam(root)+"G "+(platform.Fabric?"-jar ":"@")+arg+" nogui"){
    WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,
    RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8
   };
@@ -38,7 +38,7 @@ partial class Camp {
   child.OutputDataReceived+=line;child.ErrorDataReceived+=line;
   console.Clear();
   child.Start();
-  managed=child;managedRoot=root;bind=ip;
+  generation++;roster=new string[0];tps="—";managed=child;managedRoot=root;bind=ip;
   joinWhenReady=play;sawReady=readyToJoin=stopping=restartAfter=false;
   child.BeginOutputReadLine();child.BeginErrorReadLine();
   Navigate(3);Probe();
@@ -54,6 +54,7 @@ partial class Camp {
   vpn.Enabled=local&&!active&&!backingUp;
   homeVpn.Enabled=homeLocal&&!active&&!backingUp;
   homeVpn.Visible=homeLocal;
+  configButton.Visible=local&&!FriendMode;configButton.Enabled=!active&&!backingUp;
   center.Visible=active;center.Enabled=active&&readyToJoin&&!stopping;
   stopHost.Enabled=active&&!stopping;
   restartHost.Enabled=saveHost.Enabled=sendCommand.Enabled=command.Enabled=active&&readyToJoin&&!stopping;
@@ -76,7 +77,7 @@ partial class Camp {
   if(ended)managed.WaitForExit();
   var buffer=new StringBuilder();string line;
   while((ended||buffer.Length<50000)&&output.TryDequeue(out line)){
-   buffer.AppendLine(line);
+   ObserveServerLine(line);buffer.AppendLine(line);
    if(!sawReady&&Regex.IsMatch(line,@"\[Server thread/INFO\].*:\s*Done \([0-9.,]+s\)!")){
     sawReady=true;
     if(!stopping&&!ended){
@@ -96,11 +97,21 @@ partial class Camp {
  }
  async void FinishedHost(){
   string root=managedRoot;
+  bool retry=ShouldRetry(root,managed.ExitCode,stopping||exitAfter);
   bool clean=sawReady&&managed.ExitCode==0;
   bool again=restartAfter&&clean,closing=exitAfter&&clean;
   managed.Dispose();managed=null;readyToJoin=stopping=joinWhenReady=exitAfter=restartAfter=false;
   backingUp=clean&&autoCopy.Checked;RefreshHome();
   if(!clean){
+   if(retry){
+    int id=generation;
+    status.Text="Сбой сервера. Повторный запуск через 10 секунд…";
+    await System.Threading.Tasks.Task.Delay(10000);
+    if(IsDisposed||Disposing||generation!=id||managed!=null)return;
+    if(Enabled&&!backingUp&&HostRoot==root&&!FriendMode&&AutoRestart(root)&&Accepted(Path.Combine(root,"eula.txt")))StartServer();
+    else status.Text="Автоперезапуск отменён.";
+    return;
+   }
    Diagnose(root,console.Text);return;
   }
   status.Text="Сервер остановлен. Мир сохранён.";
@@ -153,7 +164,8 @@ partial class Camp {
   sendCommand=Tap(host,"Отправить",518,373,123,40,submit,true);
   command.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;submit();}};
   hostLog=Tap(host,"Журнал",650,373,122,40,()=>Diagnose(managed==null?HostRoot:managedRoot,console.Text));
-  eulaStatus=Txt(host,"",1,422,578,85,10,muted);
+  eulaStatus=Txt(host,"",1,422,387,85,10,muted);
+  configButton=Tap(host,"Настройки",398,442,185,40,ServerOptions);
   readTerms=Tap(host,"Читать EULA ↗",596,442,175,40,()=>Process.Start(new ProcessStartInfo("https://aka.ms/MinecraftEULA"){UseShellExecute=true}));
   center=Tap(host,"Управление",596,442,175,40,ControlCenter,true);center.BringToFront();
   pulse.Tick+=delegate{Pump();};Shown+=delegate{pulse.Start();};

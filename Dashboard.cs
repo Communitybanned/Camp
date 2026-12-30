@@ -71,7 +71,9 @@ partial class Camp {
   return f;
  }
 
+ bool choosingMods;
  void Navigate(int page){
+  choosingMods=page==1&&current==2;
   current=page;
   for(int i=0;i<screens.Length;i++){
    screens[i].Visible=i==page;navigation[i].BackColor=i==page?Color.FromArgb(52,36,43):rail;
