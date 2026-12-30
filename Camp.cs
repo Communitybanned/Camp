@@ -165,6 +165,6 @@ partial class Camp : Form {
   if(args.Contains("--localize")){Localize("Packs/RIFTBORN RU/client");Localize("Packs/CampFriends/client");Localize("Server/Riftborn");return;}
   if(args.Contains("--install-rift")){try{SetupRift(m=>{});}catch(Exception e){File.WriteAllText(".camp/setup-error.log",e.ToString());Environment.Exit(1);}return;}
   if(args.Contains("--sync-test")){try{TestSync();}catch(Exception e){File.WriteAllText("test-error.log",e.ToString());Environment.Exit(1);}return;} if(args.Contains("--ui-test")){using(var c=new Camp()){Directory.CreateDirectory(".camp");c.Show();if(c.packs.Items.Contains(Rift)){c.packs.SelectedItem="Survival";if(c.packs.Text!="Survival")Environment.Exit(4);c.packs.SelectedItem=Rift;c.filter.Text="ars_nouveau";if(c.mods.Items.Count!=Directory.GetFiles(c.Mods,"*ars_nouveau*.jar").Length)Environment.Exit(5);c.filter.Text="";}foreach(int i in new[]{0,1,2,3,4}){c.Navigate(i);Application.DoEvents();using(var b=new Bitmap(c.Width,c.Height)){c.DrawToBitmap(b,c.ClientRectangle);b.Save(".camp/ui"+i+".png");}}}return;} if(args.Contains("--test")){using(var c=new Camp()){c.side.Checked=true;c.LoadMods();}return;}
-  var window=new Camp();window.Shown+=delegate{NotifyReady(args);window.CheckUpdate();};Application.Run(window);
+  var window=new Camp();window.Shown+=delegate{NotifyReady(args);window.CheckUpdate();window.BeginInvoke((Action)window.Welcome);};Application.Run(window);
  }
 }

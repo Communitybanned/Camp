@@ -137,9 +137,9 @@ partial class Camp {
    int idx=i;
    var tab=navigation[i]=Tap(header,tabs[i],182+i*105,8,100,48,()=>Navigate(idx));
    tab.BackColor=rail;tab.Region=null;tab.FlatAppearance.MouseOverBackColor=Color.FromArgb(47,45,59);
-   tab.Paint+=(s,e)=>{
+   tab.Paint+=(s,e)=>{var state=e.Graphics.Save();e.Graphics.ScaleTransform(zoom,zoom);
     using(var clear=new SolidBrush(tab.BackColor)){e.Graphics.FillRectangle(clear,0,0,100,3);e.Graphics.FillRectangle(clear,0,44,100,4);}
-    if(current==idx)using(var pen=new SolidBrush(hot)){e.Graphics.FillRectangle(pen,50-tabWidth/2,44,tabWidth,3);e.Graphics.FillRectangle(pen,46,41,8,4);}
+    if(current==idx)using(var pen=new SolidBrush(hot)){e.Graphics.FillRectangle(pen,50-tabWidth/2,44,tabWidth,3);e.Graphics.FillRectangle(pen,46,41,8,4);}e.Graphics.Restore(state);
    };
    screens[i]=i==0?Block(this,0,64,CW,556,ink,0):i==1?Block(this,25,76,1030,539,ink,0):Block(this,152,80,776,516,ink,0);
   }
@@ -149,7 +149,7 @@ partial class Camp {
    var g=e.Graphics;g.InterpolationMode=InterpolationMode.NearestNeighbor;g.PixelOffsetMode=PixelOffsetMode.Half;
    foreach(int x in new[]{8,40})g.DrawImage(player.Skin,new Rectangle(10,8,25,25),x,8,8,8,GraphicsUnit.Pixel);
   };
-  var settings=Tap(header,"\uE713",915,12,43,41,Settings);settings.Font=new Font("Segoe MDL2 Assets",14);settings.AccessibleName="Память и журнал";
+  var settings=Tap(header,"\uE713",915,12,43,41,Settings);settings.Font=new Font("Segoe MDL2 Assets",14);settings.AccessibleName="Настройки Camp";
   Tap(header,"—",974,12,40,41,()=>WindowState=FormWindowState.Minimized).BackColor=rail;
   Tap(header,"×",1020,12,44,41,Close).Font=new Font("Segoe UI",16);
   var foot=Block(this,0,620,CW,56,rail,0);

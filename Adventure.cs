@@ -147,15 +147,21 @@ partial class Camp {
  }
  void Settings(){
   string dir=Client;
-  using(var f=new Form{Text="Camp   /   Параметры игры",ClientSize=new Size(490,258),BackColor=ink,ForeColor=Color.White,Font=Font,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false}){
+  using(var f=new Form{Text="Camp   /   Параметры игры",ClientSize=new Size(490,474),BackColor=ink,ForeColor=Color.White,Font=Font,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false}){
    Txt(f,"Память Minecraft   /   "+packs.Text,22,15,450,42,15,Color.White,true);
    var size=Put(f,new NumericUpDown{Minimum=2,Maximum=32,Value=GameRam(dir),BackColor=tile,ForeColor=Color.White},26,76,88,36);
    Txt(f,"ГБ   •   для игры при следующем запуске",125,72,360,35,10,muted);
    int recommended=SuggestedRam(dir);
    Txt(f,"ОЗУ ПК: "+PhysicalGB()+" ГБ   •   потоков: "+Environment.ProcessorCount,24,114,270,60,10,muted);
    Tap(f,"Авто: "+recommended+" ГБ",300,121,165,44,()=>size.Value=recommended);
-   Tap(f,"Диагностика игры",24,186,202,46,()=>Diagnose(dir,""));
-   Tap(f,"Сохранить",243,186,218,46,()=>{File.WriteAllText(Path.Combine(dir,"camp-ram.txt"),size.Value.ToString());f.Close();},true);
+   Txt(f,"Интерфейс Camp",24,180,422,35,13,bright,true);
+   var animate=Put(f,new CheckBox{Text="Анимация вкладок, персонажа и обложек",Checked=motion,ForeColor=bright},24,222,445,36);
+   var factor=Put(f,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList},24,270,115,36);
+   factor.Items.AddRange(new[]{"100%","110%","125%"});factor.SelectedIndex=zoom>1.2?2:zoom>1?1:0;
+   Txt(f,"Масштаб после перезапуска, если окно помещается на экране",153,257,310,60,10,muted);
+   Tap(f,"Первые шаги",24,332,200,43,()=>{f.Close();BeginInvoke((Action)FirstSteps);});
+   Tap(f,"Диагностика игры",24,396,202,46,()=>Diagnose(dir,""));
+   Tap(f,"Сохранить",243,396,218,46,()=>{Directory.CreateDirectory(".camp");File.WriteAllLines(preferences,new[]{factor.Text.TrimEnd('%'),animate.Checked?"motion":"still"});motion=animate.Checked;File.WriteAllText(Path.Combine(dir,"camp-ram.txt"),size.Value.ToString());f.Close();},true);
    Popup(f);
   }
   RefreshHome();

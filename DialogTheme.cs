@@ -28,7 +28,7 @@ partial class Camp {
   if(f.CancelButton==null)f.CancelButton=close;
   f.Paint+=(s,e)=>ControlPaint.DrawBorder(e.Graphics,f.ClientRectangle,frameLine,ButtonBorderStyle.Solid);
   DressFields(f);
-  f.ResumeLayout();
+  f.ResumeLayout();ScaleWindow(f);
  }
  DialogResult Popup(Form f){
   FrameDialog(f);

@@ -151,6 +151,6 @@ partial class Camp {
   if(!Directory.GetDirectories("Packs").Any(p=>Directory.Exists(p+"/client/mods")))Directory.CreateDirectory("Packs/Survival/client/mods");
   foreach(string p in Directory.GetDirectories("Packs"))if(Directory.Exists(p+"/client/mods"))packs.Items.Add(Path.GetFileName(p));
   packs.SelectedIndex=0;if(packs.Items.Contains(Rift))packs.SelectedItem=Rift;else if(packs.Items.Contains("CampFriends")&&File.Exists(".camp/friend"))packs.SelectedItem="CampFriends";
-  AnimateTabs();Navigate(0);ResumeLayout();
+  AnimateTabs();Navigate(0);ResumeLayout();DisplaySetup();
  }
 }

@@ -78,9 +78,9 @@ partial class Camp {
  void AnimateTabs(){
   var anim=new Timer{Interval=18};
   anim.Tick+=delegate{tabWidth=Math.Min(76,tabWidth+8);navigation[current].Invalidate();if(tabWidth>=76)anim.Stop();};
-  foreach(var tab in navigation)tab.Click+=delegate{tabWidth=12;anim.Start();};
+  foreach(var tab in navigation)tab.Click+=delegate{if(motion){tabWidth=12;anim.Start();}else tabWidth=76;};
   var idle=new Timer{Interval=80};double phase=0;
-  idle.Tick+=delegate{if(current!=0||WindowState==FormWindowState.Minimized||!Visible||player.Capture)return;phase+=0.1;int y=53+(int)Math.Round(3*Math.Sin(phase));if(player.Top!=y)player.Top=y;};
+  idle.Tick+=delegate{if(!motion||current!=0||WindowState==FormWindowState.Minimized||!Visible||player.Capture)return;phase+=0.1;int y=53+(int)Math.Round(3*Math.Sin(phase));if(player.Top!=Px(y))player.Top=Px(y);};
   idle.Start();
   FormClosed+=delegate{idle.Dispose();anim.Dispose();};
  }

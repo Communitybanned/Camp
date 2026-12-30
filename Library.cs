@@ -74,7 +74,7 @@ partial class Camp {
    shade.Blend=new Blend{Positions=new[]{0f,.52f,1f},Factors=new[]{0f,.79f,1f}};
    g.FillRectangle(shade,0,77,327,123);
   }
-  card.BackgroundImage=image;
+  card.BackgroundImage=image;HoverCover(card,image);
   card.Disposed+=delegate{image.Dispose();};
   Txt(card,title,16,130,293,33,15,Color.White,true).UseMnemonic=false;
   Txt(card,description,17,163,298,27,10,Color.FromArgb(220,230,252));
@@ -92,6 +92,6 @@ partial class Camp {
   ClickArea(card,open);
   Tap(card,"Обложка",109,12,99,32,()=>ChooseCover(title));
   var remove=Tap(card,"Удалить",213,12,100,32,()=>RemovePack(title));
-  remove.ForeColor=Color.FromArgb(255,182,155);remove.AccessibleName="Удалить сборку "+title;
+  remove.ForeColor=Color.FromArgb(255,182,155);remove.AccessibleName="Удалить сборку "+title;ScaleTree(card,false);
  }
 }
