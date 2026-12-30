@@ -13,7 +13,7 @@ partial class Camp {
  Process managed;
  string managedRoot,bind;
  bool readyToJoin,joinWhenReady,stopping,restartAfter,backingUp,exitAfter,sawReady;
- Button stopHost,restartHost,adventure,sendCommand,saveHost;
+ Button center,stopHost,restartHost,adventure,sendCommand,saveHost;
  Label presence,addressLabel;
  TextBox console,command;
  CheckBox autoCopy,homeVpn;
@@ -54,6 +54,7 @@ partial class Camp {
   vpn.Enabled=local&&!active&&!backingUp;
   homeVpn.Enabled=homeLocal&&!active&&!backingUp;
   homeVpn.Visible=homeLocal;
+  center.Visible=active;center.Enabled=active&&readyToJoin&&!stopping;
   stopHost.Enabled=active&&!stopping;
   restartHost.Enabled=saveHost.Enabled=sendCommand.Enabled=command.Enabled=active&&readyToJoin&&!stopping;
   bool solo=SoloProfile;
@@ -154,6 +155,7 @@ partial class Camp {
   hostLog=Tap(host,"Журнал",650,373,122,40,()=>Diagnose(managed==null?HostRoot:managedRoot,console.Text));
   eulaStatus=Txt(host,"",1,422,578,85,10,muted);
   readTerms=Tap(host,"Читать EULA ↗",596,442,175,40,()=>Process.Start(new ProcessStartInfo("https://aka.ms/MinecraftEULA"){UseShellExecute=true}));
+  center=Tap(host,"Управление",596,442,175,40,ControlCenter,true);center.BringToFront();
   pulse.Tick+=delegate{Pump();};Shown+=delegate{pulse.Start();};
   FormClosed+=delegate{pulse.Dispose();};
  }

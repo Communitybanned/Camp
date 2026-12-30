@@ -109,6 +109,7 @@ partial class Camp {
   count.ForeColor=muted;count.TextAlign=ContentAlignment.MiddleRight;Put(mp,count,490,12,279,32);
   filter.BackColor=tile;filter.ForeColor=Color.White;filter.BorderStyle=BorderStyle.FixedSingle;
   Txt(mp,"Поиск",0,68,72,30,10,muted);Put(mp,filter,74,71,294,30);filter.TextChanged+=delegate{LoadMods();};
+  Tap(mp,"Каталог",380,62,136,42,Catalog,true);
   side.Text="Моды сервера";side.Visible=false;Put(mp,side,527,66,235,34);
   mods.BackColor=rail;mods.ForeColor=Color.White;mods.BorderStyle=BorderStyle.None;mods.HorizontalScrollbar=true;
   Put(mp,mods,0,118,774,330);
@@ -128,6 +129,6 @@ partial class Camp {
   if(!Directory.GetDirectories("Packs").Any(p=>Directory.Exists(p+"/client/mods")))Directory.CreateDirectory("Packs/Survival/client/mods");
   foreach(string p in Directory.GetDirectories("Packs"))if(Directory.Exists(p+"/client/mods"))packs.Items.Add(Path.GetFileName(p));
   packs.SelectedIndex=0;if(packs.Items.Contains(Rift))packs.SelectedItem=Rift;else if(packs.Items.Contains("CampFriends")&&File.Exists(".camp/friend"))packs.SelectedItem="CampFriends";
-  Navigate(0);ResumeLayout();
+  AnimateTabs();Navigate(0);ResumeLayout();
  }
 }

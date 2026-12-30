@@ -74,6 +74,8 @@ partial class Camp {
   if(game!=null&&!game.HasExited){status.Text="Minecraft уже запущен.";return;}
   var dir=Client;
   Enabled=false;
+  status.Text="Диагностика модов…";
+  if(!await Preflight(dir,false))return;
   status.Text="Проверка компонентов игры…";
   await System.Threading.Tasks.Task.Run(()=>PrepareGame(dir,msg=>BeginInvoke((Action)(()=>status.Text=msg))));
   status.Text="Проверка модов перед запуском…";

@@ -84,6 +84,7 @@ partial class Camp {
   serverCopyIp.Visible=ready||friend;
   serverCopyIp.Enabled=!friend||ip!=null;
   foreach(Control c in new Control[]{serverFolder,worldButton,vpn,autoCopy,launchServer,stopHost,restartHost,saveHost,command,sendCommand,console,hostLog,readTerms,eulaStatus})c.Visible=ready;
+  readTerms.Visible=ready&&!active;
   if(setup){
    string client="Packs/"+HostPack+"/client";
    bool linked=File.Exists(HostPack=="CampFriends"?".camp/friend":"Packs/"+HostPack+"/origin");

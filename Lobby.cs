@@ -134,7 +134,7 @@ partial class Camp {
    tab.BackColor=rail;tab.Region=null;tab.FlatAppearance.MouseOverBackColor=Color.FromArgb(47,45,59);
    tab.Paint+=(s,e)=>{
     using(var clear=new SolidBrush(tab.BackColor)){e.Graphics.FillRectangle(clear,0,0,100,3);e.Graphics.FillRectangle(clear,0,44,100,4);}
-    if(current==idx)using(var pen=new SolidBrush(hot)){e.Graphics.FillRectangle(pen,12,44,76,3);e.Graphics.FillRectangle(pen,46,41,8,4);}
+    if(current==idx)using(var pen=new SolidBrush(hot)){e.Graphics.FillRectangle(pen,50-tabWidth/2,44,tabWidth,3);e.Graphics.FillRectangle(pen,46,41,8,4);}
    };
    screens[i]=i==0?Block(this,0,64,CW,556,ink,0):i==1?Block(this,25,76,1030,539,ink,0):Block(this,152,80,776,516,ink,0);
   }

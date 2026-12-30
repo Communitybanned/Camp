@@ -7,14 +7,22 @@ using System.Windows.Forms;
 using System.Diagnostics;
 
 partial class Camp {
- Button riftInstall;
+ void ImportMenu(){
+  Action next=null;
+  using(var f=new Form{Text="Импорт сборки",ClientSize=new Size(448,170),Font=Font,BackColor=ink}){
+   Tap(f,"Из ZIP или .mrpack",24,23,400,52,()=>{next=()=>ImportPack(true,false);f.Close();},true);
+   Tap(f,"Установить RIFTBORN",24,92,400,52,()=>{next=InstallRift;f.Close();});
+   Popup(f);
+  }
+  if(next!=null)next();
+ }
  void BuildLibrary(Panel lib){
   Txt(lib,"Библиотека",0,0,290,50,22,Color.White,true);
-  Tap(lib,"+  Создать",321,4,125,43,NewProfile);
+  Tap(lib,"По коду",321,4,125,43,()=>{Navigate(4);code.Focus();code.SelectAll();});
   Tap(lib,"Из папки",456,4,121,43,()=>ImportPack(false,false));
-  Tap(lib,"Импорт",587,4,99,43,()=>ImportPack(true,false));
+  Tap(lib,"Импорт",587,4,99,43,ImportMenu);
   Tap(lib,"Экспорт ZIP",696,4,129,43,Export);
-  riftInstall=Tap(lib,Directory.Exists("Packs/"+Rift)?"RIFTBORN RU":"Установить RIFTBORN",835,4,195,43,InstallRift,true);
+  Tap(lib,"+ Создать сборку",835,4,195,43,NewProfile,true);
   Txt(lib,"Поиск",1,60,67,33,10,muted,true);
   librarySearch=Put(lib,new TextBox{BackColor=tile,ForeColor=Color.White,BorderStyle=BorderStyle.FixedSingle},72,64,360,29);
   librarySearch.TextChanged+=delegate{ShowPacks();};
@@ -23,7 +31,7 @@ partial class Camp {
   packList=Block(lib,0,107,1030,428,ink,0);packList.AutoScroll=true;
  }
  void ShowPacks(){
-  riftInstall.Text=packs.Items.Contains(Rift)?"RIFTBORN RU":"Установить RIFTBORN";
+
   packList.SuspendLayout();
   try{
    while(packList.Controls.Count>0)packList.Controls[0].Dispose();

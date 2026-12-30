@@ -129,6 +129,7 @@ partial class Camp : Form {
    using(WorldGuard(folder)){}
    Enabled=false;
    status.Text="Проверка модов сервера…";
+   if(!await Preflight(folder,true))return;
    await System.Threading.Tasks.Task.Run(()=>{var platform=Platform.Read(folder);JavaFor(platform,msg=>BeginInvoke((Action)(()=>status.Text=msg)));if(platform.Forge)PatchRift(folder);});
    if(Platform.Read(folder).Forge)Localize(folder);
    string ip="127.0.0.1";

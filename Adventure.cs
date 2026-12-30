@@ -143,7 +143,7 @@ partial class Camp {
  }
  int GameRam(string dir){
   int n;string file=Path.Combine(dir,"camp-ram.txt");
-  return File.Exists(file)&&int.TryParse(File.ReadAllText(file),out n)&&n>=2&&n<=32?n:8;
+  return File.Exists(file)&&int.TryParse(File.ReadAllText(file),out n)&&n>=2&&n<=32?n:SuggestedRam(dir);
  }
  void Settings(){
   string dir=Client;
@@ -151,7 +151,9 @@ partial class Camp {
    Txt(f,"Память Minecraft   /   "+packs.Text,22,15,450,42,15,Color.White,true);
    var size=Put(f,new NumericUpDown{Minimum=2,Maximum=32,Value=GameRam(dir),BackColor=tile,ForeColor=Color.White},26,76,88,36);
    Txt(f,"ГБ   •   для игры при следующем запуске",125,72,360,35,10,muted);
-   Txt(f,"Оставь память для Windows и сервера. Для сервера RIFTBORN предусмотрено до 6 ГБ.",24,114,441,60,10,muted);
+   int recommended=SuggestedRam(dir);
+   Txt(f,"ОЗУ ПК: "+PhysicalGB()+" ГБ   •   потоков: "+Environment.ProcessorCount,24,114,270,60,10,muted);
+   Tap(f,"Авто: "+recommended+" ГБ",300,121,165,44,()=>size.Value=recommended);
    Tap(f,"Диагностика игры",24,186,202,46,()=>Diagnose(dir,""));
    Tap(f,"Сохранить",243,186,218,46,()=>{File.WriteAllText(Path.Combine(dir,"camp-ram.txt"),size.Value.ToString());f.Close();},true);
    Popup(f);
