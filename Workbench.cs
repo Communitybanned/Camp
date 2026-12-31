@@ -40,7 +40,7 @@ partial class Camp {
    }
    libraryKey=null;ShowPacks();
   };
-  Tap(parent,"Modrinth",659,59,162,39,()=>Browse(true));
+  Tap(parent,"Modrinth",659,59,162,39,Market);
  }
  static void CopySettings(string src,string dest){
   Directory.CreateDirectory(dest);
@@ -85,7 +85,7 @@ partial class Camp {
  }
  void ToolsFor(string name){
   string root=DirectFolder("Packs",name,true);
-  using(var f=new Form{Text="Сборка   /   "+name,Font=Font,BackColor=ink,ClientSize=new Size(604,424)}){
+  using(var f=new Form{Text="Сборка   /   "+name,Font=Font,BackColor=ink,ClientSize=new Size(604,488)}){
    var info=Txt(f,ProfileLabel(root+"/client")+"   •   считаю размер…",22,12,560,40,12,bright,true);
    f.Shown+=async delegate{try{long n=await Task.Run(()=>TreeBytes(root));if(!f.IsDisposed)info.Text=ProfileLabel(root+"/client")+"   •   "+Pretty(n);}catch{if(!f.IsDisposed)info.Text="Не удалось определить размер";}};
    Tap(f,Favorite(name)?"★ Убрать из избранного":"☆ В избранное",23,66,270,45,()=>{
@@ -119,6 +119,7 @@ partial class Camp {
      work(()=>RestoreSnapshot(root,id),()=>{LoadMods();status.Text="Версия восстановлена.";});
    }).Enabled=versions.Items.Count>0;
    Txt(f,"Версии включают моды, конфигурацию, скрипты, шейдеры и ресурспаки клиента. Миры и сервер остаются без изменений.",24,342,556,70,10,muted);
+   Tap(f,"Диагностика, проверка и резервные копии",23,421,556,45,()=>{f.Close();packs.SelectedItem=name;BeginInvoke((Action)Workshop);});
    Popup(f);RefreshHome();
   }
  }

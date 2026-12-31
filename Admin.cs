@@ -74,7 +74,7 @@ partial class Camp {
   if(!line.Contains("Server thread/INFO")||line.Contains("]: <"))return;
   var m=Regex.Match(line,@"\]: There are \d+ of a max of \d+ players online:\s*(.*)$");
   if(m.Success)roster=m.Groups[1].Value.Split(',').Select(s=>s.Trim()).Where(s=>Regex.IsMatch(s,@"\A[A-Za-z0-9_]{1,16}\z")).ToArray();
-  var rate=Regex.Match(line,@"Overall.*?Mean TPS:\s*([\d.,]+)");
+  ServerMetrics(line);var rate=Regex.Match(line,@"Overall.*?Mean TPS:\s*([\d.,]+)");
   if(rate.Success)tps=rate.Groups[1].Value;
  }
  void PlayerList(Form f,TextBox nick){

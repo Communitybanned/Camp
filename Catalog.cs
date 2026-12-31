@@ -9,6 +9,8 @@ using System.Text.RegularExpressions;
 partial class Camp {
  class Results {public Hit[] hits{get;set;}}
  class Hit {
+  public string id{get;set;}public string project_type{get;set;}public string icon_url{get;set;}public object[] gallery{get;set;}
+  public long downloads{get;set;}public long follows{get;set;}public long followers{get;set;}
   public string project_id{get;set;}public string title{get;set;}public string author{get;set;}
   public string description{get;set;}public string server_side{get;set;}public string client_side{get;set;}
   public override string ToString(){return title+"   /   "+author;}

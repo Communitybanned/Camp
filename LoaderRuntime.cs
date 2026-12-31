@@ -10,6 +10,7 @@ using System.Text.RegularExpressions;
 
 partial class Camp {
  static string JavaFor(Platform p,Action<string> progress){
+  if(p.External)throw new IOException("Для этого профиля доступен экспорт в Prism Launcher. Сервер Camp не поддерживается.");
   if(p.Java=="17")return EnsureJava(progress);
   System.Net.ServicePointManager.SecurityProtocol|=System.Net.SecurityProtocolType.Tls12;
   string dest=Path.GetFullPath(".camp/runtime/temurin21");

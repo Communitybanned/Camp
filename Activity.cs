@@ -19,7 +19,8 @@ partial class Camp {
  static long PlaySeconds(string name){
   try{long n;return long.TryParse(File.ReadAllText(PlayFile(name)),out n)&&n>=0?n:0;}catch(IOException){return 0;}
  }
- void TrackPlay(string name,System.Diagnostics.Process proc){
+ void TrackPlay(string name,System.Diagnostics.Process proc,string world){
+  DateTime began=DateTime.Now;bool finished=false;
   var timer=new Timer{Interval=10000};var elapsed=System.Diagnostics.Stopwatch.StartNew();
   long prior=PlaySeconds(name);
   Action save=()=>{
@@ -30,14 +31,22 @@ partial class Camp {
     File.WriteAllText(PlayFile(name),(prior+seconds).ToString());
    }catch(Exception e){System.Diagnostics.Debug.WriteLine(e.Message);}
   };
-  FormClosedEventHandler finish=(s,e)=>{save();timer.Dispose();};
+  Action complete=()=>{
+   if(finished)return;finished=true;save();timer.Dispose();
+   try{
+    long len=Math.Max(0,PlaySeconds(name)-prior);
+    File.AppendAllText(PlayFile(name)+".log",began.Ticks+"\t"+len+"\t"+(!proc.HasExited?"open":proc.ExitCode==0?"ok":"error")+"\t"+world+"\r\n");
+   }catch(Exception e){System.Diagnostics.Debug.WriteLine(e.Message);}
+  };
+  FormClosedEventHandler finish=(s,e)=>complete();
   FormClosed+=finish;
-  timer.Tick+=delegate{save();if(proc.HasExited){FormClosed-=finish;timer.Dispose();}};
+  timer.Tick+=delegate{save();if(proc.HasExited){FormClosed-=finish;complete();}};
   save();RecordActivity("Запуск игры • "+name);timer.Start();
  }
  void ActivityCenter(){
   using(var f=new Form{Text="Camp   /   Активность",ClientSize=new Size(706,505),Font=Font,BackColor=ink}){
-   Txt(f,"Последние запуски",24,12,440,40,16,bright,true);
+   Txt(f,"Последние запуски",24,12,250,40,16,bright,true);
+   Tap(f,"Статистика",282,13,181,40,SessionStats);
    var recent=Put(f,new ListBox{BackColor=rail,ForeColor=bright,BorderStyle=BorderStyle.None,IntegralHeight=false},24,64,655,115);
    var names=packs.Items.Cast<string>().Where(n=>File.Exists(PlayFile(n))).OrderByDescending(n=>File.GetLastWriteTimeUtc(PlayFile(n))).ToArray();
    foreach(string n in names){

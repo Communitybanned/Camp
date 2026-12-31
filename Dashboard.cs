@@ -131,7 +131,7 @@ partial class Camp {
   count.ForeColor=muted;count.TextAlign=ContentAlignment.MiddleRight;Put(mp,count,490,12,279,32);
   filter.BackColor=tile;filter.ForeColor=Color.White;filter.BorderStyle=BorderStyle.FixedSingle;
   Txt(mp,"Поиск",0,68,72,30,10,muted);Put(mp,filter,74,71,294,30);filter.TextChanged+=delegate{LoadMods();};
-  Tap(mp,"Каталог",380,62,136,42,Catalog,true);
+  Tap(mp,"Каталог",380,62,136,42,()=>{if(side.Checked)Catalog();else Market();},true);
   side.Text="Моды сервера";side.Visible=false;Put(mp,side,527,66,235,34);
   mods.BackColor=rail;mods.ForeColor=Color.White;mods.BorderStyle=BorderStyle.None;mods.HorizontalScrollbar=true;
   Put(mp,mods,0,118,774,330);

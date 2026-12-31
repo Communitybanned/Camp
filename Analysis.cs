@@ -102,7 +102,7 @@ partial class Camp {
    string key=dir+p.Spec+Directory.GetLastWriteTimeUtc(dir+"/mods").Ticks;
    if(show||key!=scanKey||report==null){
     analysis.Text="Проверяю…";
-    var result=await Task.Run(()=>Analyze(InspectAll(dir,p,true),p,host));
+    var result=await Task.Run(()=>{if(!host)try{lock(typeof(Camp))JournalMods(Directory.GetParent(dir).FullName);}catch(IOException){}return Analyze(InspectAll(dir,p,true),p,host);});
     if(id!=scanId||IsDisposed)return;
     report=result;scanKey=key;
    }

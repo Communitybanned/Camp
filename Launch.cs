@@ -78,6 +78,11 @@ partial class Camp {
   try{
   if(game!=null&&!game.HasExited){status.Text="Minecraft уже запущен.";return;}
   var dir=Client;
+  if(Platform.Read(dir).External){await ExportPrism(dir);return;}
+  if(world!=null&&SoloSaves(dir+"/saves").Contains(world)){
+   string saved=WorldVersion(dir+"/saves/"+world+"/level.dat");
+   if(saved!=""&&saved!=Platform.Read(dir).Game&&CampMessage.Show(this,"Версия мира "+saved+", сборки "+Platform.Read(dir).Game+". Есть риск потери данных. Сделай копию перед запуском. Продолжить?","Версия мира",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+  }
   Enabled=false;
   status.Text="Диагностика модов…";
   if(!await Preflight(dir,false))return;
@@ -87,7 +92,7 @@ partial class Camp {
   if(Platform.Read(dir).Forge&&!IsRunecraft(dir))await System.Threading.Tasks.Task.Run(()=>PatchRift(dir));
   if(safe)restore=SafeGraphics(dir);
   var started=game=RunClient(dir,host,GameRam(dir),world);
-  TrackPlay(packs.Text,started);if(host==null)TrayMode();
+  TrackPlay(packs.Text,started,world);if(host==null)TrayMode();
   status.Text="Minecraft запускается • "+packs.Text+" • "+ProfileLabel(dir);
   var timer=new Timer{Interval=1500};
   timer.Tick+=delegate{

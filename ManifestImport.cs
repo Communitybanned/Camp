@@ -86,9 +86,9 @@ partial class Camp {
     var index=json.Deserialize<ModrinthIndex>(EntryText(mr,8388608));
     if(index.game!="minecraft"||index.formatVersion!=1||index.dependencies==null||index.files==null||index.files.Length>10000)throw new IOException("Ошибка формата Modrinth.");
     var dep=index.dependencies;
-    string key=new[]{"fabric-loader","forge","neoforge"}.SingleOrDefault(dep.ContainsKey);
+    string key=new[]{"fabric-loader","forge","neoforge","quilt-loader"}.SingleOrDefault(dep.ContainsKey);
     if(key==null||!dep.ContainsKey("minecraft"))throw new IOException("В .mrpack не найден поддерживаемый загрузчик.");
-    var platform=new Platform(dep["minecraft"],key=="fabric-loader"?"Fabric":key=="forge"?"Forge":"NeoForge",dep[key]);
+    var platform=new Platform(dep["minecraft"],key=="fabric-loader"?"Fabric":key=="forge"?"Forge":key=="quilt-loader"?"Quilt":"NeoForge",dep[key]);
     var excluded=new List<string>();
     foreach(var item in index.files){
      progress("Modrinth   •   "+(++done)+" из "+index.files.Length+"   "+Path.GetFileName(item.path));

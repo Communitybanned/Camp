@@ -141,7 +141,7 @@ partial class Camp {
    using(var f=new Form{Text="Диагностика игры",ClientSize=new Size(612,298),Font=Font,BackColor=ink}){
     Txt(f,message,24,17,562,105,12,bright,true);
     Tap(f,"Анализатор",24,136,270,53,()=>{f.Close();BeginInvoke((Action)(()=>{Navigate(2);side.Checked=false;ScanPack(true);}));},true);
-    Tap(f,"Моды и зависимости",307,136,279,53,()=>{f.Close();BeginInvoke((Action)(()=>{Navigate(2);side.Checked=false;FileManager();}));});
+    Tap(f,"Причины сбоя",307,136,279,53,()=>{f.Close();BeginInvoke((Action)Workshop);});
     Tap(f,"Версии сборки",24,209,270,50,()=>{f.Close();BeginInvoke((Action)(()=>ToolsFor(packs.Text)));});
     Tap(f,"Открыть журнал",307,209,279,50,()=>Process.Start("notepad.exe","\""+file+"\""));
     Popup(f);

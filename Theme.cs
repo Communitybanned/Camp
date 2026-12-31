@@ -105,6 +105,7 @@ partial class Camp {
    Txt(poster,i==2?"ПРОФИЛЬ":i==3?"СБОРКА СЕРВЕРА":"ДЛЯ ДРУЗЕЙ",17,337,205,27,9,ember,true);
    railName[i]=Txt(poster,"",15,365,212,35,13,Color.White,true);railName[i].UseMnemonic=false;
    railDetail[i]=Txt(poster,"",16,403,210,35,10,bright);railDetail[i].UseMnemonic=false;
+   if(i==3)Tap(poster,"Инструменты",16,275,208,44,ServerTools);
    if(i==3)Tap(poster,"Мастер сервера",16,453,208,44,ServerGuide,true);
    else Tap(poster,i==2?"Выбрать сборку":"К сборкам",16,453,208,44,()=>Navigate(1));
    screens[i].Left=282;

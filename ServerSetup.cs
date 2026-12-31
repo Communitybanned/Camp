@@ -65,7 +65,7 @@ partial class Camp {
   string profile=Path.GetFullPath("Packs/"+name),client=profile+"/client";
   string target=profile+"/server";
   if(!Directory.Exists(client+"/mods")||Directory.Exists(target)||CanHost(name))throw new IOException("Сервер уже существует или сборка недоступна. Существующие миры не изменены.");
-  var platform=Platform.Read(client);string version=platform.Loader+" "+platform.Version;
+  var platform=Platform.Read(client);if(platform.External)throw new IOException("Локальный сервер для профиля Prism недоступен.");string version=platform.Loader+" "+platform.Version;
   string stage=Path.GetFullPath(".camp/setup-"+Guid.NewGuid().ToString("N"));
   Directory.CreateDirectory(stage);
   try{

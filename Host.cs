@@ -38,7 +38,7 @@ partial class Camp {
   child.OutputDataReceived+=line;child.ErrorDataReceived+=line;
   console.Clear();
   child.Start();
-  generation++;roster=new string[0];tps="—";managed=child;managedRoot=root;bind=ip;
+  startup.Restart();job=null;endpoints.Clear();mspt="—";generation++;roster=new string[0];tps="—";managed=child;managedRoot=root;bind=ip;
   joinWhenReady=play;sawReady=readyToJoin=stopping=restartAfter=false;
   child.BeginOutputReadLine();child.BeginErrorReadLine();
   Navigate(3);Probe();
@@ -73,7 +73,7 @@ partial class Camp {
  void Pump(){
   if(++ticks%20==1)Probe();
   if(managed==null)return;
-  bool ended=managed.HasExited;
+  bool ended=managed.HasExited;if(!ended)RunJob();
   if(ended)managed.WaitForExit();
   var buffer=new StringBuilder();string line;
   while((ended||buffer.Length<50000)&&output.TryDequeue(out line)){
@@ -81,7 +81,7 @@ partial class Camp {
    if(!sawReady&&Regex.IsMatch(line,@"\[Server thread/INFO\].*:\s*Done \([0-9.,]+s\)!")){
     sawReady=true;
     if(!stopping&&!ended){
-     readyToJoin=true;RecordActivity("Мир готов • "+HostPack);status.Text="Мир готов • "+bind+":25565 • Добавь игроков в «Мастере сервера»";
+     startup.Stop();readyToJoin=true;RecordActivity("Мир готов • "+HostPack);status.Text="Мир готов • "+bind+":25565 • Добавь игроков в «Мастере сервера»";
      RefreshControls();Probe();
      if(joinWhenReady&&!Guest&&managedRoot==server){joinWhenReady=false;LaunchGameAt(bind);}
     }

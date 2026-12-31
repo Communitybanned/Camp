@@ -82,6 +82,23 @@ class ProfileTests {
    Call("GraphicsProfile","mr/client",3);
    Assert(File.ReadAllText("mr/client/options.txt").Contains("lang:ru_ru")&&File.ReadAllText("mr/client/options.txt.camp-before").Contains("particles:2"),"graphics backup");
    Console.WriteLine("OK analysis, conflicts, toggles, snapshots, duplicate, maps, graphics");
+   Call("WriteArchive","Packs/Test5/client","prism.zip",false,all.GetValue(5));
+   using(var zip=ZipFile.OpenRead("prism.zip")){
+    Assert(zip.GetEntry("Camp/instance.cfg")!=null&&zip.GetEntry("Camp/.minecraft/config/camp-runtime.txt")!=null,"Prism layout");
+    using(var reader=new StreamReader(zip.GetEntry("Camp/mmc-pack.json").Open()))Assert(reader.ReadToEnd().Contains("14.23.5.2860"),"Forge metadata");
+   }
+   Directory.CreateDirectory("audit/client/mods");Directory.CreateDirectory("audit/client/world");
+   File.WriteAllText("audit/client/world/level.dat","private");
+   Call("JournalMods","audit");File.WriteAllText("audit/client/mods/sample.jar","test");Call("JournalMods","audit");
+   Assert(File.ReadAllText("audit/.camp-changes").Contains("sample.jar"),"mod history");
+   Call("ExportFolder","audit/client","audit.zip",false);
+   using(var zip=ZipFile.OpenRead("audit.zip"))Assert(zip.Entries.Count==1&&zip.Entries[0].FullName=="mods/sample.jar","exclude worlds");
+   Rejected(()=>Call("ExportFolder","audit/client","audit/client/mods/bad.zip",false));
+   Assert((long)Call("OverlapSeconds",DateTime.Today.AddMinutes(-2),DateTime.Today.AddMinutes(1),DateTime.Today)==60,"midnight");
+   using(var gzip=new GZipStream(File.Create("test.dat"),CompressionMode.Compress)){
+    var bytes=System.Text.Encoding.ASCII.GetBytes("\n\0\u0007Version\u0008\0\u0004Name\0\u00061.20.1");gzip.Write(bytes,0,bytes.Length);
+   }
+   Assert((string)Call("WorldVersion","test.dat")=="1.20.1","world version");
    Application.EnableVisualStyles();
    using(var form=(Form)Activator.CreateInstance(camp,true)){
     form.StartPosition=FormStartPosition.Manual;form.Location=new Point(-5000,-5000);form.Show();
