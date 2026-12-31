@@ -53,7 +53,17 @@ class Test {
  pack.SelectedItem="Beta";Assert(world.Text=="New"&&world.Enabled,"back");
  t.GetField("backingUp",flags).SetValue(form,true);nav(3);Assert(!world.Enabled&&!pack.Enabled,"backup");
  t.GetField("backingUp",flags).SetValue(form,false);
- Console.WriteLine("OK independent selection, persistence, world lock, switching, seed, guest, backup");
+ lobby.SelectedItem="Beta";
+ t.GetField("backingUp",flags).SetValue(form,false);
+ form.Close();
+ Assert(File.ReadAllText(".camp/last-profile.txt")=="Beta","save last profile");
+ foreach(var expected in new[]{"Beta","Alpha"}){
+  if(expected=="Alpha")Directory.Move("Packs/Beta","RemovedBeta");
+  using(var reopened=(Form)Activator.CreateInstance(t,true)){
+   Assert(((ComboBox)t.GetField("packs",flags).GetValue(reopened)).Text==expected,"reopen or fallback");
+  }
+ }
+ Console.WriteLine("OK selection, world lock, backup, restore, last profile and fallback");
  }
  }
 }

@@ -150,7 +150,16 @@ partial class Camp {
   Directory.CreateDirectory("Packs");
   if(!Directory.GetDirectories("Packs").Any(p=>Directory.Exists(p+"/client/mods")))Directory.CreateDirectory("Packs/Survival/client/mods");
   foreach(string p in Directory.GetDirectories("Packs"))if(Directory.Exists(p+"/client/mods"))packs.Items.Add(Path.GetFileName(p));
-  packs.SelectedIndex=0;if(packs.Items.Contains(Rift))packs.SelectedItem=Rift;else if(packs.Items.Contains("CampFriends")&&File.Exists(".camp/friend"))packs.SelectedItem="CampFriends";
+  string recent="";
+  try{if(File.Exists(".camp/last-profile.txt"))recent=File.ReadAllText(".camp/last-profile.txt");}
+  catch(IOException){}catch(UnauthorizedAccessException){}
+  packs.SelectedItem=packs.Items.Contains(recent)?recent:packs.Items.Contains(Rift)?Rift:
+   packs.Items.Contains("CampFriends")&&File.Exists(".camp/friend")?"CampFriends":packs.Items[0];
+  FormClosed+=delegate{
+   if(packs.SelectedIndex<0)return;
+   try{Directory.CreateDirectory(".camp");File.WriteAllText(".camp/last-profile.txt",packs.Text);}
+   catch(IOException){}catch(UnauthorizedAccessException){}
+  };
   AnimateTabs();Navigate(0);ResumeLayout();DisplaySetup();
  }
 }
