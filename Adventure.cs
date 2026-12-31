@@ -159,6 +159,7 @@ partial class Camp {
    var factor=Put(f,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList},24,270,115,36);
    factor.Items.AddRange(new[]{"100%","110%","125%"});factor.SelectedIndex=zoom>1.2?2:zoom>1?1:0;
    Txt(f,"Масштаб после перезапуска, если окно помещается на экране",153,257,310,60,10,muted);
+   Tap(f,"Оформление",243,332,218,43,()=>{f.Close();BeginInvoke((Action)Appearance);});
    Tap(f,"Первые шаги",24,332,200,43,()=>{f.Close();BeginInvoke((Action)FirstSteps);});
    Tap(f,"Диагностика игры",24,396,202,46,()=>Diagnose(dir,""));
    Tap(f,"Сохранить",243,396,218,46,()=>{Directory.CreateDirectory(".camp");File.WriteAllLines(preferences,new[]{factor.Text.TrimEnd('%'),animate.Checked?"motion":"still"});motion=animate.Checked;File.WriteAllText(Path.Combine(dir,"camp-ram.txt"),size.Value.ToString());f.Close();},true);

@@ -81,7 +81,7 @@ partial class Camp {
    if(!sawReady&&Regex.IsMatch(line,@"\[Server thread/INFO\].*:\s*Done \([0-9.,]+s\)!")){
     sawReady=true;
     if(!stopping&&!ended){
-     readyToJoin=true;status.Text="Мир готов • "+bind+":25565 • Добавь игроков в «Мастере сервера»";
+     readyToJoin=true;RecordActivity("Мир готов • "+HostPack);status.Text="Мир готов • "+bind+":25565 • Добавь игроков в «Мастере сервера»";
      RefreshControls();Probe();
      if(joinWhenReady&&!Guest&&managedRoot==server){joinWhenReady=false;LaunchGameAt(bind);}
     }
@@ -103,6 +103,7 @@ partial class Camp {
   managed.Dispose();managed=null;readyToJoin=stopping=joinWhenReady=exitAfter=restartAfter=false;
   backingUp=clean&&autoCopy.Checked;RefreshHome();
   if(!clean){
+   RecordActivity(HostPack+" • сервер завершился с ошибкой");
    if(retry){
     int id=generation;
     status.Text="Сбой сервера. Повторный запуск через 10 секунд…";
@@ -114,7 +115,7 @@ partial class Camp {
    }
    Diagnose(root,console.Text);return;
   }
-  status.Text="Сервер остановлен. Мир сохранён.";
+  status.Text="Сервер остановлен. Мир сохранён.";RecordActivity(status.Text);
   if(backingUp){
    status.Text="Сервер остановлен. Создаю копию мира…";
    try{
@@ -123,6 +124,7 @@ partial class Camp {
      if(!BackupDue(root,world,BackupHours(root)))return false;
      ManageWorld(root,2,"","",world,"");return true;
     });
+    if(copied)RecordActivity("Создана резервная копия мира");
     status.Text=copied?"Мир сохранён. Резервная копия в CampBackups.":"Мир сохранён. Есть недавняя копия.";
    }catch(Exception e){again=closing=false;status.Text="Ошибка резервной копии.";CampMessage.Show(this,e.GetBaseException().Message,"Camp");}
    finally{backingUp=false;RefreshHome();}

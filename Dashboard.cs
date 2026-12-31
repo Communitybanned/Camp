@@ -22,7 +22,7 @@ partial class Camp {
  int current;
  [DllImport("user32.dll")]static extern bool ReleaseCapture();
  [DllImport("user32.dll")]static extern IntPtr SendMessage(IntPtr h,int m,int w,int l);
- void DragWindow(object sender,MouseEventArgs e){if(e.Button==MouseButtons.Left){ReleaseCapture();SendMessage(Handle,161,2,0);}}
+ void DragWindow(object sender,MouseEventArgs e){if(full)return;if(e.Button==MouseButtons.Left){ReleaseCapture();SendMessage(Handle,161,2,0);}}
  static void Round(Control a,int r){
   using(var p=new GraphicsPath()){
    int d=r*2,w=a.Width-1,h=a.Height-1;
@@ -44,7 +44,7 @@ partial class Camp {
  }
  Button Tap(Control parent,string text,int x,int y,int w,int h,Action action,bool primary=false){
   var b=Put(parent,new Button{Text=text,BackColor=primary?hot:tile,ForeColor=Color.White,Font=new Font("Segoe UI",10,FontStyle.Bold),Cursor=Cursors.Hand,FlatStyle=FlatStyle.Flat},x,y,w,h);
-  b.FlatAppearance.BorderSize=0;b.FlatAppearance.MouseOverBackColor=primary?Color.Tomato:Color.FromArgb(52,54,71);Bevel(b);
+  b.FlatAppearance.BorderSize=0;b.FlatAppearance.MouseOverBackColor=primary?ControlPaint.Light(hot,.15f):Color.FromArgb(52,54,71);Bevel(b);
   b.Click+=delegate{try{action();}catch(Exception e){CampMessage.Show(this,e.Message,"Camp");}};
   return b;
  }
@@ -81,7 +81,7 @@ partial class Camp {
   switching=true;
   bool paint=Visible&&IsHandleCreated;
   if(paint)SendMessage(Handle,11,0,0);
-  try{SwitchPage(page);}
+  try{EndSlide();int before=current;SwitchPage(page);Transition(page,before);}
   finally{
    switching=false;
    if(paint){SendMessage(Handle,11,1,0);Invalidate(true);}
@@ -91,8 +91,8 @@ partial class Camp {
   choosingMods=page==1&&current==2;
   current=page;
   for(int i=0;i<screens.Length;i++){
-   screens[i].Visible=i==page;navigation[i].BackColor=i==page?Color.FromArgb(52,36,43):rail;
-   navigation[i].ForeColor=i==page?Color.FromArgb(255,111,85):muted;
+   screens[i].Visible=i==page;navigation[i].BackColor=i==page?Tint(hot):rail;
+   navigation[i].ForeColor=i==page?ember:muted;
   }
   if(page!=2)side.Checked=false;
   if(page==1)ShowPacks();

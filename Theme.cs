@@ -68,7 +68,7 @@ partial class Camp {
   list.DrawItem+=(s,e)=>{
    if(e.Index<0||e.Index>=list.Items.Count)return;
    var r=e.Bounds;bool sel=(e.State&DrawItemState.Selected)!=0;
-   using(var b=new SolidBrush(sel?Color.FromArgb(85,44,55):e.Index%2==0?tile:rail))e.Graphics.FillRectangle(b,r);
+   using(var b=new SolidBrush(sel?Tint(hot):e.Index%2==0?tile:rail))e.Graphics.FillRectangle(b,r);
    if(sel)using(var b=new SolidBrush(hot))e.Graphics.FillRectangle(b,r.Left,r.Top,4,r.Height);
    int pad=jar?64:13;
    if(jar){

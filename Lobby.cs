@@ -9,7 +9,7 @@ using System.Collections.Generic;
 
 partial class Camp {
  const int CW=1080;
- static readonly Color ember=Color.FromArgb(255,176,77);
+ static Color ember=Color.FromArgb(255,176,77);
  Avatar player;
  Label nickPlate;
  Button playerButton;
@@ -116,6 +116,7 @@ partial class Camp {
   player.Skin=skin??Avatar.CampGuest();player.Slim=slim;player.Invalidate();
   nickPlate.Text=nick;playerButton.Text="       "+nick;
   playerButton.Invalidate();
+  if(sky==2)UpdateSky();
   AssignArt(profileImage,PackArt(packs.Text,116,76));
  }
  void LobbyShell(){
@@ -143,22 +144,26 @@ partial class Camp {
    };
    screens[i]=i==0?Block(this,0,64,CW,556,ink,0):i==1?Block(this,25,76,1030,539,ink,0):Block(this,152,80,776,516,ink,0);
   }
-  playerButton=Tap(header,"",736,12,168,41,OpenWardrobe);playerButton.UseMnemonic=false;playerButton.AutoEllipsis=true;
+  playerButton=Tap(header,"",710,12,149,41,OpenWardrobe);playerButton.UseMnemonic=false;playerButton.AutoEllipsis=true;
   playerButton.Paint+=(s,e)=>{
+   e.Graphics.ScaleTransform(zoom,zoom);
    if(player==null||player.Skin==null)return;
    var g=e.Graphics;g.InterpolationMode=InterpolationMode.NearestNeighbor;g.PixelOffsetMode=PixelOffsetMode.Half;
    foreach(int x in new[]{8,40})g.DrawImage(player.Skin,new Rectangle(10,8,25,25),x,8,8,8,GraphicsUnit.Pixel);
   };
+  expand=Tap(header,"⛶",864,12,43,41,ToggleFull);expand.AccessibleName="Полный экран F11";expand.Font=new Font("Segoe UI Symbol",14);
   var settings=Tap(header,"\uE713",915,12,43,41,Settings);settings.Font=new Font("Segoe MDL2 Assets",14);settings.AccessibleName="Настройки Camp";
   Tap(header,"—",974,12,40,41,()=>WindowState=FormWindowState.Minimized).BackColor=rail;
   Tap(header,"×",1020,12,44,41,Close).Font=new Font("Segoe UI",16);
   var foot=Block(this,0,620,CW,56,rail,0);
   Txt(foot,"CAMP    "+Installed.ToString(3),24,9,119,38,9,muted,true);
-  status.UseMnemonic=false;status.TextAlign=ContentAlignment.MiddleLeft;status.ForeColor=muted;status.Text="Локальный профиль";Put(foot,status,147,4,625,48);
+  status.UseMnemonic=false;status.TextAlign=ContentAlignment.MiddleLeft;status.ForeColor=muted;status.Text="Локальный профиль";Put(foot,status,147,4,444,48);
+  bell=Tap(foot,"Уведомления",599,9,175,38,Notices);
   updateButton=Tap(foot,"Проверить обновления",784,9,273,38,UpdateClick);
   var home=screens[0];
   var scene=Block(home,0,0,CW,440,ink,0);
   scene.BackgroundImage=CropScene(night,new Rectangle(Point.Empty,night.Size),CW,440);
+  Fireflies(scene);
   var shortcuts=new[]{"Мои моды","Шейдеры","С друзьями"};
   for(int i=0;i<3;i++){
    var card=Block(scene,25,66+i*105,194,88,rail,0);StepEdge(card,5);

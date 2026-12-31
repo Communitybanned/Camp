@@ -10,7 +10,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 partial class Camp {
  static readonly Version Installed=typeof(Camp).Assembly.GetName().Version;
  const string Repo="Communitybanned/Camp";
@@ -157,7 +157,7 @@ partial class Camp {
    if(IsDisposed)return;
    if(Number(r)>Installed){
     Package(r);available=r;updateButton.BackColor=hot;updateButton.Text="Обновить и перезапустить";
-    status.Text="Доступен Camp "+r.tag_name+".";
+    status.Text="Доступен Camp "+r.tag_name+".";RecordActivity(status.Text);
    }else updateButton.Text="Установлена последняя версия";
   }catch(Exception ex){
    if(!IsDisposed){

@@ -35,7 +35,7 @@ partial class Camp {
  void ShowPacks(){
   var key=librarySearch.Text+"\0"+packs.Text+"\0"+string.Join("\0",packs.Items.Cast<string>().Select(name=>{
    string p="Packs/"+name+"/";
-   return name+"|"+Directory.GetLastWriteTimeUtc(p+"client/mods").Ticks+"|"+File.GetLastWriteTimeUtc(p+"client/"+requirements).Ticks+"|"+File.GetLastWriteTimeUtc(p+"cover.png").Ticks+"|"+File.GetLastWriteTimeUtc(CustomCover(name)).Ticks;
+   return name+"|"+File.Exists(PlayFile(name))+"|"+PlaySeconds(name)/60+"|"+Directory.GetLastWriteTimeUtc(p+"client/mods").Ticks+"|"+File.GetLastWriteTimeUtc(p+"client/"+requirements).Ticks+"|"+File.GetLastWriteTimeUtc(p+"cover.png").Ticks+"|"+File.GetLastWriteTimeUtc(CustomCover(name)).Ticks;
   }));
   if(libraryKey==key)return;
   libraryKey=null;
@@ -76,6 +76,9 @@ partial class Camp {
   }
   card.BackgroundImage=image;HoverCover(card,image);
   card.Disposed+=delegate{image.Dispose();};
+  long played=PlaySeconds(title);
+  var time=Txt(card,!File.Exists(PlayFile(title))?"Нет данных":played<60?"Меньше минуты":played/3600+" ч "+played/60%60+" мин",16,98,138,26,9,Color.White,true);
+  time.BackColor=Color.FromArgb(200,14,17,30);time.TextAlign=ContentAlignment.MiddleCenter;
   Txt(card,title,16,130,293,33,15,Color.White,true).UseMnemonic=false;
   Txt(card,description,17,163,298,27,10,Color.FromArgb(220,230,252));
   if(active){

@@ -10,6 +10,7 @@ partial class Camp {
  void RecordActivity(string message){
   try{
    Directory.CreateDirectory(".camp");
+   if(bell!=null)bell.Text="• Уведомления";
    var old=File.Exists(eventsFile)?File.ReadLines(eventsFile).Take(49).ToArray():new string[0];
    File.WriteAllLines(eventsFile,new[]{DateTime.Now.ToString("dd.MM HH:mm")+"   "+message}.Concat(old));
   }catch(Exception e){System.Diagnostics.Debug.WriteLine(e.Message);}
@@ -32,7 +33,7 @@ partial class Camp {
   FormClosedEventHandler finish=(s,e)=>{save();timer.Dispose();};
   FormClosed+=finish;
   timer.Tick+=delegate{save();if(proc.HasExited){FormClosed-=finish;timer.Dispose();}};
-  save();timer.Start();
+  save();RecordActivity("Запуск игры • "+name);timer.Start();
  }
  void ActivityCenter(){
   using(var f=new Form{Text="Camp   /   Активность",ClientSize=new Size(706,505),Font=Font,BackColor=ink}){

@@ -17,7 +17,7 @@ partial class Camp {
   }catch(IOException){}
   var area=Screen.FromControl(this).WorkingArea;
   if(Width*zoom>area.Width||Height*zoom>area.Height)zoom=1;
-  ScaleWindow(this);
+  ScaleWindow(this);player.Zoom=8.75f*zoom;
  }
  void ScaleWindow(Form win){
   if(zoom==1||win.Width*zoom>Screen.FromControl(this).WorkingArea.Width||win.Height*zoom>Screen.FromControl(this).WorkingArea.Height)return;
@@ -27,6 +27,8 @@ partial class Camp {
  void ScaleTree(Control c,bool root){
   if(zoom==1)return;
   var bounds=c.Bounds;
+  var rows=c as ListBox;
+  if(rows!=null&&rows.DrawMode==DrawMode.OwnerDrawFixed)rows.ItemHeight=Math.Max(1,Px(rows.ItemHeight));
   if(c.Region!=null){
    using(var m=new System.Drawing.Drawing2D.Matrix()){
     m.Scale(zoom,zoom);var old=c.Region;var shape=old.Clone();shape.Transform(m);c.Region=shape;old.Dispose();
