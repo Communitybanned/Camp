@@ -17,10 +17,10 @@ partial class Camp {
  async Task<bool> Preflight(string folder,bool host){
   var warnings=await Task.Run(()=>{
    var mods=InspectAll(folder,Platform.Read(folder),true);
-   var problems=mods.Where(x=>x.Issue!=null||host&&x.ClientOnly).Select(x=>x.FileName+" — "+(x.Issue??"только клиент"));
-   return string.Join("\r\n",problems.Concat(mods.Where(x=>x.Id!=null).GroupBy(x=>x.Id).Where(g=>g.Count()>1).Select(g=>"Повторяется мод "+g.Key)).Take(8));
+   var problems=Analyze(mods,Platform.Read(folder),host).Where(x=>x.Error||x.Missing||host&&x.Title.Contains("только для клиента")).Select(x=>x.Title);
+   return string.Join("\r\n",problems.Take(8));
   });
-  return warnings==""||CampMessage.Show(this,warnings+"\r\n\r\nПроверь сборку в «Моды → Проверить моды». Всё равно продолжить запуск?","Проверка перед запуском",MessageBoxButtons.YesNo)==DialogResult.Yes;
+  return warnings==""||CampMessage.Show(this,warnings+"\r\n\r\nПроверь сборку в «Моды → Анализатор». Всё равно продолжить запуск?","Проверка перед запуском",MessageBoxButtons.YesNo)==DialogResult.Yes;
  }
  void ControlCenter(){
   var proc=managed;

@@ -13,10 +13,14 @@ partial class Camp {
  class ModMeta {
   public string FileName,Id,Loader,Game,Issue;
   public bool ClientOnly;
+  public string Version;
+  public List<string> ClientNeeds=new List<string>();
+  public List<Constraint> Rules=new List<Constraint>();
   public List<string> Names=new List<string>(),Needs=new List<string>();
   public override string ToString(){return (ClientOnly?"[клиент] ":Issue!=null?"[проверить] ":Loader==null?"[?] ":"")+FileName;}
  }
  class FabricMeta {
+  public string version{get;set;} public Dictionary<string,object> breaks{get;set;} public Dictionary<string,object> conflicts{get;set;}
   public string id{get;set;}public string environment{get;set;}
   public string[] provides{get;set;}
   public Dictionary<string,object> depends{get;set;}
@@ -55,24 +59,56 @@ partial class Camp {
     var fabric=z.GetEntry("fabric.mod.json");
     var neo=z.GetEntry("META-INF/neoforge.mods.toml");
     var forge=z.GetEntry("META-INF/mods.toml");
+    if(prefer=="Forge"&&forge!=null)neo=null;
+    if(prefer=="Forge"&&forge==null&&z.GetEntry("META-INF/services/net.minecraftforge.forgespi.locating.IModLocator")!=null||
+       prefer=="NeoForge"&&neo==null&&z.GetEntry("META-INF/services/net.neoforged.neoforgespi.locating.IModLocator")!=null){
+     m.Loader=prefer;m.Id=Path.GetFileNameWithoutExtension(file);return m;
+    }
+    if(full&&prefer!="Fabric"){
+     long budget=32000000;
+     foreach(var nested in z.Entries.Where(x=>x.FullName.StartsWith("META-INF/jarjar/")&&x.Name.EndsWith(".jar")).Take(64)){
+      if(nested.Length>budget)continue;
+      budget-=nested.Length;
+      using(var mem=new MemoryStream()){
+       using(var input=nested.Open()){
+        byte[] chunk=new byte[65536];int n;while((n=input.Read(chunk,0,chunk.Length))>0){if(mem.Length+n>nested.Length)throw new IOException("Недопустимый размер библиотеки.");mem.Write(chunk,0,n);}
+       }
+       mem.Position=0;
+       using(var jar=new ZipArchive(mem,ZipArchiveMode.Read)){
+        string metadata=EntryText(jar.GetEntry("META-INF/mods.toml")??jar.GetEntry("META-INF/neoforge.mods.toml"));
+        if(metadata!=null)foreach(string entry in Regex.Split(metadata,@"(?m)^\s*\[\["))if(entry.StartsWith("mods]]"))m.Names.Add(TomlField(entry,"modId"));
+       }
+      }
+     }
+    }
     if(fabric!=null&&(prefer=="Fabric"||neo==null&&forge==null)){
      var data=new JavaScriptSerializer().Deserialize<FabricMeta>(EntryText(fabric));
-     m.Loader="Fabric";m.Id=data.id;m.ClientOnly=data.environment=="client";
+     m.Loader="Fabric";m.Id=data.id;m.Version=data.version;
+     if(data.breaks!=null)foreach(var x in data.breaks)m.Rules.Add(new Constraint(x.Key,Spec(x.Value),"hard"));
+     if(data.conflicts!=null)foreach(var x in data.conflicts)m.Rules.Add(new Constraint(x.Key,Spec(x.Value),"soft"));m.ClientOnly=data.environment=="client";
      if(full)FabricNames(z,data,m,0);
      if(data.depends!=null)foreach(var pair in data.depends){
       if(pair.Key=="minecraft")m.Game=pair.Value as string;
-      else m.Needs.Add(pair.Key);
+      else{m.Needs.Add(pair.Key);m.Rules.Add(new Constraint(pair.Key,Spec(pair.Value),"need"));}
      }
     }else if(neo!=null||forge!=null){
      m.Loader=neo!=null?"NeoForge":"Forge";
      var text=EntryText(neo??forge);
      foreach(var block in Regex.Split(text,@"(?m)^\s*\[\[")){
       if(block.StartsWith("mods]]")){
-       string id=TomlField(block,"modId");if(id!=""){m.Names.Add(id);if(m.Id==null)m.Id=id;}
+       string id=TomlField(block,"modId");if(id!=""){m.Names.Add(id);if(m.Id==null){m.Id=id;m.Version=TomlField(block,"version");}}
       }else if(block.StartsWith("dependencies.")){
        var id=TomlField(block,"modId");
        if(id=="minecraft")m.Game=TomlField(block,"versionRange");
-       else if(id!=""&&TomlField(block,"side")!="CLIENT"&&(TomlField(block,"mandatory")=="true"||TomlField(block,"type")=="required"))m.Needs.Add(id);
+       else if(id!=""){
+        var type=TomlField(block,"type");string range=TomlField(block,"versionRange");
+        if(range!=""&&char.IsDigit(range[0]))range=">="+range;
+        if(type=="incompatible"||type=="discouraged")m.Rules.Add(new Constraint(id,range,type=="incompatible"?"hard":"soft"));
+        else if(TomlField(block,"mandatory")=="true"||type=="required"){
+         if(TomlField(block,"side")=="CLIENT")m.ClientNeeds.Add(id);else m.Needs.Add(id);
+         m.Rules.Add(new Constraint(id,range,"need"));
+        }
+       }
       }
      }
     }

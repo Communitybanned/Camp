@@ -6,7 +6,7 @@ using System.Linq;
 
 class Avatar:Panel {
  public Bitmap Skin;
- public bool Slim;
+ public bool Slim,Armor;
  public int Angle=22;
  double c,s;
  readonly List<Tuple<double,Action>> faces=new List<Tuple<double,Action>>();
@@ -19,7 +19,11 @@ class Avatar:Panel {
   double mx=x+w*dx/2,mz=z+w*dz/2+h*back/2;
   faces.Add(Tuple.Create<double,Action>(mz*c-mx*s-(y+(back==0?h*.5:0))*.167,delegate{
    for(int j=0;j<h;j++)for(int i=0;i<w;i++){
-    var color=Skin.GetPixel(u+i,v+j);if(color.A==0)continue;
+    var color=Skin.GetPixel(u+i,v+j);
+    if(Armor&&((v>=8&&v<16&&u>=32&&(j<2||j==2&&(i<1||i>=w-1)))||(v>=36&&v<=40&&(u<36||j<4)&&(u>=16||j>=7))||(v>=52&&v<64&&u<16&&j>=7)||(v>=52&&u>=48&&j<4))){
+     color=j==0||j==7?Color.Goldenrod:(i+j)%3==0?Color.SlateGray:Color.LightSteelBlue;
+    }
+    if(color.A==0)continue;
     double a=x+i*dx,b=y+(back==0?j:0),d=z+i*dz+j*back,dy=back==0?1:0;
     using(var brush=new SolidBrush(Color.FromArgb(color.A,color.R*light/100,color.G*light/100,color.B*light/100))){
      g.FillPolygon(brush,new[]{Project(a,b,d),Project(a+dx,b,d+dz),Project(a+dx,b+dy,d+dz+back),Project(a,b+dy,d+back)});

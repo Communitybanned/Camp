@@ -116,7 +116,7 @@ partial class Camp {
   player.Skin=skin??Avatar.CampGuest();player.Slim=slim;player.Invalidate();
   nickPlate.Text=nick;playerButton.Text="       "+nick;
   playerButton.Invalidate();
-  if(sky==2)UpdateSky();
+  if(sky==2&&wallpaper=="")UpdateSky();
   AssignArt(profileImage,PackArt(packs.Text,116,76));
  }
  void LobbyShell(){
@@ -198,6 +198,8 @@ partial class Camp {
   lobbyShareName.UseMnemonic=false;lobbyShareName.TextAlign=ContentAlignment.MiddleCenter;
   lobbyShareName.BackColor=Color.FromArgb(18,26,44);lobbyShareName.Visible=false;
   Tap(scene,"Активность и загрузки",812,251,242,44,ActivityCenter);
+  Tap(scene,"Мои миры",812,303,242,44,LocalWorlds);
+  continueWorld=Tap(scene,"Продолжить",812,355,242,44,()=>LaunchGameAt(null,continueWorld.Tag as string),true);
   var strip=Block(home,0,440,CW,116,ink,0);
   var choice=Block(strip,24,16,383,84,tile,0);StepEdge(choice,5);
   profileImage=Put(choice,new PictureBox{SizeMode=PictureBoxSizeMode.StretchImage},4,4,116,76);

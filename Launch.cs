@@ -26,13 +26,13 @@ partial class Camp {
    return BitConverter.ToString(b).Replace("-","").ToLowerInvariant();
   }
  }
- static Process RunClient(string dir,string host,int memory){
+ static Process RunClient(string dir,string host,int memory,string world=null){
   var nickFile=Path.Combine(dir,"camp-character.txt");
   string nick=File.Exists(nickFile)?File.ReadLines(nickFile).FirstOrDefault():"Player";
   ValidateNick(nick??"");
   var platform=Platform.Read(dir);
   string runtime=RuntimeDir(platform),vanilla=platform.Forge?mc:runtime;
-  string java=Existing(Path.Combine(JavaFor(platform,delegate{}),"javaw.exe"));
+  string java=LaunchJava(dir,platform);
   var json=new JavaScriptSerializer();
   var v=json.Deserialize<BaseVersion>(File.ReadAllText(Existing(Path.Combine(vanilla,VanillaPath(platform,".json")))));
   bool runecraft=IsRunecraft(dir);
@@ -61,7 +61,11 @@ partial class Camp {
   }
   args.AddRange(f.arguments.jvm.Select(a=>a.Replace("${library_directory}",lib.Replace('\\','/')).Replace("${classpath_separator}",";").Replace("${version_name}",platform.Game)));
   args.AddRange(new[]{"-cp",string.Join(";",cp),f.mainClass,"--username",nick,"--version",selectedForge,"--gameDir",dir,"--assetsDir",assets,"--assetIndex",v.assets,"--uuid",OfflineId(nick),"--accessToken","0","--userType","legacy","--versionType","release"});
-  args.AddRange(f.arguments.game);
+  args.AddRange(f.arguments.game);GameDisplay(dir,args);
+  if(world!=null){
+   if(!SoloSaves(dir+"/saves").Contains(world))throw new IOException("Мир не найден.");
+   args.AddRange(new[]{"--quickPlaySingleplayer",world});
+  }
   if(host!=null)args.AddRange(new[]{"--quickPlayMultiplayer",host+":25565"});
   var start=new ProcessStartInfo(java,string.Join(" ",args.Select(a=>"\""+a+"\""))){WorkingDirectory=dir,UseShellExecute=false};
   start.EnvironmentVariables.Remove("CAMP_CURSEFORGE_API_KEY");
@@ -69,7 +73,8 @@ partial class Camp {
  }
  Process game;
  void LaunchGame(){LaunchGameAt(null);}
- async void LaunchGameAt(string host){
+ async void LaunchGameAt(string host,string world=null,bool safe=false){
+  Action restore=null;
   try{
   if(game!=null&&!game.HasExited){status.Text="Minecraft уже запущен.";return;}
   var dir=Client;
@@ -80,17 +85,20 @@ partial class Camp {
   await System.Threading.Tasks.Task.Run(()=>PrepareGame(dir,msg=>BeginInvoke((Action)(()=>status.Text=msg))));
   status.Text="Проверка модов перед запуском…";
   if(Platform.Read(dir).Forge&&!IsRunecraft(dir))await System.Threading.Tasks.Task.Run(()=>PatchRift(dir));
-  var started=game=RunClient(dir,host,GameRam(dir));
-  TrackPlay(packs.Text,started);
+  if(safe)restore=SafeGraphics(dir);
+  var started=game=RunClient(dir,host,GameRam(dir),world);
+  TrackPlay(packs.Text,started);if(host==null)TrayMode();
   status.Text="Minecraft запускается • "+packs.Text+" • "+ProfileLabel(dir);
   var timer=new Timer{Interval=1500};
   timer.Tick+=delegate{
    if(started.HasExited){
+    if(tray!=null&&tray.Visible)RestoreWindow();
+    if(restore!=null)try{restore();}catch(Exception err){CampMessage.Show(this,err.Message,"Шейдеры");}
     status.Text=started.ExitCode==0?"Игра закрыта.":"Ошибка запуска. Проверь logs/latest.log в папке игры.";
-    timer.Stop();timer.Dispose();if(started.ExitCode!=0)Diagnose(dir,"");
+    timer.Stop();timer.Dispose();LastSave();if(started.ExitCode!=0)Diagnose(dir,"");
    }else if(started.MainWindowHandle!=IntPtr.Zero&&status.Text.StartsWith("Minecraft запускается"))status.Text="Minecraft запущен.";
   };
   timer.Start();
-  }catch(Exception ex){status.Text="Не удалось запустить игру.";CampMessage.Show(this,ex.GetBaseException().Message,"Camp");}finally{Enabled=true;}
+  }catch(Exception ex){if(restore!=null&&(game==null||game.HasExited))restore();status.Text="Не удалось запустить игру.";CampMessage.Show(this,ex.GetBaseException().Message,"Camp");}finally{Enabled=true;}
  }
 }

@@ -118,7 +118,7 @@ partial class Camp {
   if(s.Contains("payload may not be larger"))return "Превышен размер пакета. Проверь Packet Fixer у всех игроков и на сервере.";
   if(s.Contains("missing or unsupported mandatory dependencies")||s.Contains("requires mod")||s.Contains("missing mandatory dependencies"))return "Не хватает зависимости мода или не совпадает её версия. Сверь моды сборки.";
   if(s.Contains("duplicate mods"))return "Найдены дубликаты модов. Проверь папку mods.";
-  if(s.Contains("incompatible mod set")||s.Contains("incompatible mods found")||s.Contains("mod resolution encountered an incompatible mod set"))return "Конфликт версий Fabric. Открой «Моды → Проверить моды» и сверь зависимости с выбранной версией Minecraft.";
+  if(s.Contains("incompatible mod set")||s.Contains("incompatible mods found")||s.Contains("mod resolution encountered an incompatible mod set"))return "Конфликт версий Fabric. Открой «Моды → Анализатор» и сверь зависимости с выбранной версией Minecraft.";
   if(s.Contains("invalid dist dedicated_server")||s.Contains("invalid dist dedicated server"))return "Мод пытается загрузить графику на сервере. Проверь «Моды сервера» и исключи клиентские моды интерфейса и графики.";
   if(s.Contains("unsupportedclassversionerror"))return "Версия Java несовместима с одним из модов. Проверь выбранную версию Minecraft и требования мода.";
   if(s.Contains("not white-listed"))return "Сервер отклонил вход. Сверь ник и UUID игрока с белым списком.";
@@ -137,6 +137,17 @@ partial class Camp {
   string log=TailLog(file);
   string message=Diagnosis(log+"\n"+extra);
   status.Text=message;
+  if(root==Client&&File.Exists(file)){
+   using(var f=new Form{Text="Диагностика игры",ClientSize=new Size(612,298),Font=Font,BackColor=ink}){
+    Txt(f,message,24,17,562,105,12,bright,true);
+    Tap(f,"Анализатор",24,136,270,53,()=>{f.Close();BeginInvoke((Action)(()=>{Navigate(2);side.Checked=false;ScanPack(true);}));},true);
+    Tap(f,"Моды и зависимости",307,136,279,53,()=>{f.Close();BeginInvoke((Action)(()=>{Navigate(2);side.Checked=false;FileManager();}));});
+    Tap(f,"Версии сборки",24,209,270,50,()=>{f.Close();BeginInvoke((Action)(()=>ToolsFor(packs.Text)));});
+    Tap(f,"Открыть журнал",307,209,279,50,()=>Process.Start("notepad.exe","\""+file+"\""));
+    Popup(f);
+   }
+   return;
+  }
   if(File.Exists(file)&&CampMessage.Show(this,message+"\n\nОткрыть журнал?","Диагностика Camp",MessageBoxButtons.YesNo)==DialogResult.Yes)
    Process.Start("notepad.exe","\""+file+"\"");
   else if(!File.Exists(file))CampMessage.Show(this,message,"Диагностика Camp");
@@ -147,7 +158,7 @@ partial class Camp {
  }
  void Settings(){
   string dir=Client;
-  using(var f=new Form{Text="Camp   /   Параметры игры",ClientSize=new Size(490,474),BackColor=ink,ForeColor=Color.White,Font=Font,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false}){
+  using(var f=new Form{Text="Camp   /   Параметры игры",ClientSize=new Size(490,590),BackColor=ink,ForeColor=Color.White,Font=Font,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false}){
    Txt(f,"Память Minecraft   /   "+packs.Text,22,15,450,42,15,Color.White,true);
    var size=Put(f,new NumericUpDown{Minimum=2,Maximum=32,Value=GameRam(dir),BackColor=tile,ForeColor=Color.White},26,76,88,36);
    Txt(f,"ГБ   •   для игры при следующем запуске",125,72,360,35,10,muted);
@@ -161,8 +172,10 @@ partial class Camp {
    Txt(f,"Масштаб после перезапуска, если окно помещается на экране",153,257,310,60,10,muted);
    Tap(f,"Оформление",243,332,218,43,()=>{f.Close();BeginInvoke((Action)Appearance);});
    Tap(f,"Первые шаги",24,332,200,43,()=>{f.Close();BeginInvoke((Action)FirstSteps);});
+   Tap(f,"Очистить кэш установщиков",24,522,437,45,CacheTools);
+   Tap(f,"Производительность и Java",24,464,437,45,()=>{f.Close();BeginInvoke((Action)Performance);});
    Tap(f,"Диагностика игры",24,396,202,46,()=>Diagnose(dir,""));
-   Tap(f,"Сохранить",243,396,218,46,()=>{Directory.CreateDirectory(".camp");File.WriteAllLines(preferences,new[]{factor.Text.TrimEnd('%'),animate.Checked?"motion":"still"});motion=animate.Checked;File.WriteAllText(Path.Combine(dir,"camp-ram.txt"),size.Value.ToString());f.Close();},true);
+   Tap(f,"Сохранить",243,396,218,46,()=>{Directory.CreateDirectory(".camp");File.WriteAllLines(preferences,new[]{factor.Text.TrimEnd('%'),animate.Checked?"motion":"still"});motion=animate.Checked;StartBackground();File.WriteAllText(Path.Combine(dir,"camp-ram.txt"),size.Value.ToString());f.Close();},true);
    Popup(f);
   }
   RefreshHome();

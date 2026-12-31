@@ -45,7 +45,7 @@ partial class Camp {
  Button Tap(Control parent,string text,int x,int y,int w,int h,Action action,bool primary=false){
   var b=Put(parent,new Button{Text=text,BackColor=primary?hot:tile,ForeColor=Color.White,Font=new Font("Segoe UI",10,FontStyle.Bold),Cursor=Cursors.Hand,FlatStyle=FlatStyle.Flat},x,y,w,h);
   b.FlatAppearance.BorderSize=0;b.FlatAppearance.MouseOverBackColor=primary?ControlPaint.Light(hot,.15f):Color.FromArgb(52,54,71);Bevel(b);
-  b.Click+=delegate{try{action();}catch(Exception e){CampMessage.Show(this,e.Message,"Camp");}};
+  b.Click+=delegate{try{if(clicks)System.Media.SystemSounds.Asterisk.Play();action();}catch(Exception e){CampMessage.Show(this,e.Message,"Camp");}};
   return b;
  }
  Form ShareDialog(string pack){
@@ -96,7 +96,7 @@ partial class Camp {
   }
   if(page!=2)side.Checked=false;
   if(page==1)ShowPacks();
-  if(page==2){side.Visible=CanHost(packs.Text);LoadMods();}
+  if(page==2){side.Visible=CanHost(packs.Text);LoadMods();ScanPack(false);}
   if(page==3)RefreshServerChoices();
   if(page==0||page==3||page==4)RefreshControls();
   if(page==4)ChooseShare();
@@ -111,7 +111,7 @@ partial class Camp {
   modCount.Text="Установлено: "+Directory.GetFiles(Path.Combine(Client,"mods"),"*.jar").Length;
   string shaders=Path.Combine(Client,"shaderpacks");
   shadeCount.Text="В папке: "+(Directory.Exists(shaders)?Directory.GetFiles(shaders,"*.zip").Length:0);
-  SkinPreview();
+  SkinPreview();LastSave();
   side.Visible=CanHost(packs.Text);
   RefreshServerChoices();
   RefreshControls();
@@ -137,8 +137,9 @@ partial class Camp {
   Put(mp,mods,0,118,774,330);
   Tap(mp,"+ Добавить JAR",0,460,189,44,AddMods,true);
   Tap(mp,"Папка mods",203,460,167,44,()=>Process.Start(Mods));
-  Tap(mp,"Проверить моды",382,460,220,44,()=>ReviewMods(packs.Text,false));
-  Tap(mp,"Обновить",616,460,157,44,()=>{LoadMods();RefreshHome();});
+  analysis=Tap(mp,"Анализатор",382,460,220,44,()=>ScanPack(true));
+  Tap(mp,"Менеджер",251,7,206,43,FileManager);
+  Tap(mp,"Обновить",616,460,157,44,()=>{LoadMods();RefreshHome();ScanPack(true);});
   var host=screens[3];
   BuildHost(host);
   FriendPage(screens[4]);
@@ -160,6 +161,6 @@ partial class Camp {
    try{Directory.CreateDirectory(".camp");File.WriteAllText(".camp/last-profile.txt",packs.Text);}
    catch(IOException){}catch(UnauthorizedAccessException){}
   };
-  AnimateTabs();Navigate(0);ResumeLayout();DisplaySetup();
+  WatchMods();AnimateTabs();Navigate(0);ResumeLayout();DisplaySetup();ApplyStudio();StartBackground();FormClosed+=delegate{StopBackground();};
  }
 }

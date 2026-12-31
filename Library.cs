@@ -27,7 +27,7 @@ partial class Camp {
   librarySearch=Put(lib,new TextBox{BackColor=tile,ForeColor=Color.White,BorderStyle=BorderStyle.FixedSingle},72,64,360,29);
   librarySearch.TextChanged+=delegate{ShowPacks();};
   Tap(lib,"Корзина сборок",835,59,195,39,PackBin);
-  Txt(lib,"Нажми на карточку для выбора",448,59,370,37,10,muted);
+  SortTools(lib);
   packList=Block(lib,0,107,1030,428,ink,0);packList.AutoScroll=true;
  }
  bool openingCard;
@@ -45,7 +45,7 @@ partial class Camp {
    while(packList.Controls.Count>0)packList.Controls[0].Dispose();
    packList.AutoScrollPosition=Point.Empty;
    int index=0;
-   foreach(string item in packs.Items){
+   foreach(string item in SortedProfiles()){
     if(item.IndexOf(librarySearch.Text.Trim(),StringComparison.OrdinalIgnoreCase)<0)continue;
     string name=item;
     string root=Path.Combine("Packs",name,"client");
@@ -53,7 +53,7 @@ partial class Camp {
     string version;
     version=ProfileLabel(root);
     int n=Directory.GetFiles(Path.Combine(root,"mods"),"*.jar").Length;
-    LibraryCard(index++,name,version+"   •   "+n+" мод.",name==packs.Text,()=>{
+    LibraryCard(index++,name,(order.SelectedIndex==4&&disk.ContainsKey(name)?Pretty(disk[name]):version)+"   •   "+n+" мод.",name==packs.Text,()=>{
      bool modsView=choosingMods;
      openingCard=true;
      try{if(modsView)filter.Clear();packs.SelectedItem=name;}
@@ -94,6 +94,7 @@ partial class Camp {
   }
   ClickArea(card,open);
   Tap(card,"Обложка",109,12,99,32,()=>ChooseCover(title));
+  Tap(card,Favorite(title)?"★ Настройки":"Настройки",184,94,126,32,()=>ToolsFor(title));
   var remove=Tap(card,"Удалить",213,12,100,32,()=>RemovePack(title));
   remove.ForeColor=Color.FromArgb(255,182,155);remove.AccessibleName="Удалить сборку "+title;ScaleTree(card,false);
  }

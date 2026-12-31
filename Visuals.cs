@@ -26,7 +26,7 @@ partial class Camp {
    sky=Array.IndexOf(new[]{"night","land","cover"},data.LastOrDefault());
    if(sky<0)sky=0;
   }catch(IOException){}catch(UnauthorizedAccessException){}
-  hot=accents[palette];ember=lights[palette];
+  ReadStudio();hot=customAccent??accents[palette];ember=customAccent.HasValue?ControlPaint.Light(hot,.65f):lights[palette];
  }
  static Color Tint(Color c){return Color.FromArgb(20+c.R/6,20+c.G/6,29+c.B/6);}
  void ApplyPalette(Control parent,Color old,Color oldLight){
@@ -42,23 +42,37 @@ partial class Camp {
   }
  }
  void Appearance(){
-  using(var f=new Form{Text="Оформление",ClientSize=new Size(604,360),Font=Font,BackColor=ink}){
-   int selected=palette;
+  using(var f=new Form{Text="Оформление",ClientSize=new Size(604,558),Font=Font,BackColor=ink}){
+   int selected=palette;string file=wallpaper;Color? accent=customAccent;
    var label=Txt(f,"Цвет акцента   /   "+palettes[selected],25,12,550,48,15,bright,true);
    for(int i=0;i<4;i++){
     int j=i;
-    var b=Tap(f,palettes[i],24+i*140,68,132,52,()=>{selected=j;label.Text="Цвет акцента   /   "+palettes[j];label.ForeColor=lights[j];});
+    var b=Tap(f,palettes[i],24+i*140,68,132,52,()=>{selected=j;accent=null;label.Text="Цвет акцента   /   "+palettes[j];label.ForeColor=lights[j];});
     b.BackColor=accents[i];b.FlatAppearance.MouseOverBackColor=ControlPaint.Light(b.BackColor,.15f);
    }
    Txt(f,"Фон лобби",25,135,540,36,12,bright,true);
    var list=Put(f,new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=tile,ForeColor=bright},25,179,550,35);
    list.Items.AddRange(new[]{"Ночной лагерь","Горный пейзаж","Обложка выбранной сборки"});list.SelectedIndex=sky;
    Txt(f,"Анимацию можно отключить в параметрах игры. Полный экран — F11.",25,218,550,52,10,muted);
-   Tap(f,"Применить",25,286,550,48,()=>{
+   var custom=Tap(f,file==""?"Фото или видео":"Заменить фон",24,274,192,42,delegate{});
+   custom.Click+=delegate{
+    using(var d=new OpenFileDialog{Filter="Фон|*.jpg;*.jpeg;*.bmp;*.png;*.mp4;*.wmv"})if(d.ShowDialog(f)==DialogResult.OK){file=d.FileName;custom.Text=Path.GetFileName(file);}
+   };
+   Tap(f,"Сброс фона",225,274,150,42,()=>{file="";custom.Text="Фото или видео";});
+   list.SelectedIndexChanged+=delegate{file="";custom.Text="Фото или видео";};
+   Tap(f,"Свой цвет",383,274,195,42,()=>{using(var c=new ColorDialog{Color=accent??accents[selected],FullOpen=true})if(c.ShowDialog(f)==DialogResult.OK){accent=c.Color;label.Text="Свой цвет";label.ForeColor=c.Color;}});
+   var audio=Put(f,new CheckBox{Text="Звуки кнопок",ForeColor=bright,Checked=clicks},24,328,185,39);
+   var flip=Put(f,new CheckBox{Text="Сменить стороны",ForeColor=bright,Checked=mirror},211,328,184,39);
+   var suit=Put(f,new CheckBox{Text="Примерка брони",ForeColor=bright,Checked=armor},400,328,180,39);
+   Txt(f,"Непрозрачность окна, %",24,383,280,35,11,bright);
+   var alpha=Put(f,new NumericUpDown{Minimum=80,Maximum=100,Value=opacityValue},310,383,110,35);
+   Txt(f,"Видео воспроизводится без звука. Броня видна только в лобби.",24,425,554,44,10,muted);
+   Tap(f,"Применить",25,486,550,48,()=>{
     Directory.CreateDirectory(".camp");
     File.WriteAllLines(visualFile,new[]{palettes[selected],new[]{"night","land","cover"}[list.SelectedIndex]});
+    File.WriteAllLines(studio,new[]{audio.Checked?"yes":"no",flip.Checked?"yes":"no",suit.Checked?"yes":"no",alpha.Value.ToString(),file,accent.HasValue?accent.Value.ToArgb().ToString():""});customAccent=null;
     var old=hot;var oldLight=ember;ReadVisuals();ApplyPalette(this,old,oldLight);
-    navigation[current].ForeColor=ember;libraryKey=null;UpdateSky();RefreshHome();Invalidate(true);f.Close();
+    navigation[current].ForeColor=ember;libraryKey=null;ApplyStudio();UpdateSky();RefreshHome();StartBackground();Invalidate(true);f.Close();
    },true);
    Popup(f);
   }

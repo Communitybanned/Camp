@@ -26,6 +26,7 @@ partial class Camp : Form {
    try{mods.Items.Clear();mods.Items.AddRange(names);}
    finally{mods.EndUpdate();}
   }
+  if(current==2&&!switching&&filter.Text=="")ScanPack(false);
   count.Text=(side.Checked?"Сервер":"Клиент")+"   /   модов "+mods.Items.Count;
  }
  static void CopyPack(string root,string dest){
