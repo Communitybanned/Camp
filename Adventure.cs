@@ -172,7 +172,7 @@ partial class Camp {
    Txt(f,"Масштаб после перезапуска, если окно помещается на экране",153,257,310,60,10,muted);
    Tap(f,"Оформление",243,332,218,43,()=>{f.Close();BeginInvoke((Action)Appearance);});
    Tap(f,"Первые шаги",24,332,200,43,()=>{f.Close();BeginInvoke((Action)FirstSteps);});
-   Tap(f,"Очистить кэш установщиков",24,522,437,45,CacheTools);
+   Tap(f,"Очистить кэш",24,522,202,45,CacheTools);Tap(f,"Discord",243,522,218,45,DiscordSettings);
    Tap(f,"Производительность и Java",24,464,437,45,()=>{f.Close();BeginInvoke((Action)Performance);});
    Tap(f,"Диагностика игры",24,396,202,46,()=>Diagnose(dir,""));
    Tap(f,"Сохранить",243,396,218,46,()=>{Directory.CreateDirectory(".camp");File.WriteAllLines(preferences,new[]{factor.Text.TrimEnd('%'),animate.Checked?"motion":"still"});motion=animate.Checked;StartBackground();File.WriteAllText(Path.Combine(dir,"camp-ram.txt"),size.Value.ToString());f.Close();},true);
