@@ -53,7 +53,7 @@ partial class Camp {
         Send(p,0,json.Serialize(new{v=1,client_id=id}));
         if(json.Deserialize<Reply>(Read(p)).evt!="READY")throw new IOException();
         string nonce=Guid.NewGuid().ToString("N");
-        Send(p,1,json.Serialize(new{cmd="SET_ACTIVITY",nonce=nonce,args=new{pid=pid,activity=new{details="В лаунчере CAMP",timestamps=new{start=start},assets=new{large_image="https://cdn.discordapp.com/app-icons/"+id+"/412be9dcc9fa99f56ea46b68d47af54a.png?size=512",large_text="CAMP"}}}}));
+        Send(p,1,json.Serialize(new{cmd="SET_ACTIVITY",nonce=nonce,args=new{pid=pid,activity=new{details="В лаунчере CAMP",timestamps=new{start=start},assets=new{large_image="https://cdn.discordapp.com/app-icons/"+id+"/085d0288f4528a9d99c0ce296446649b.png?size=512",large_text="CAMP"}}}}));
         var answer=json.Deserialize<Reply>(Read(p));
         if(answer.nonce!=nonce||answer.cmd!="SET_ACTIVITY"||answer.evt=="ERROR")throw new IOException();
         timeout.Change(Timeout.Infinite,Timeout.Infinite);
