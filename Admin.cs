@@ -44,7 +44,7 @@ partial class Camp {
   var lines=File.ReadAllLines(root+"/server.properties",propEncoding);
   Func<string,string> get=k=>lines.Select(l=>Regex.Match(l,@"^\s*"+k+@"\s*[:=]\s*(.*?)\s*$")).Where(m=>m.Success).Select(m=>m.Groups[1].Value).LastOrDefault();
   using(var f=new Form{Text="Настройки сервера",Font=Font,ClientSize=new Size(525,530),BackColor=ink}){
-   Txt(f,HostPack,24,10,470,40,15,bright,true);
+   Literal(Txt(f,HostPack,24,10,470,40,15,bright,true),HostPack);
    var keys=new[]{"max-players","view-distance","simulation-distance","ram"};
    var labels=new[]{"Максимум игроков","Дальность обзора в чанках","Дальность симуляции в чанках","Память Java, ГБ (на ПК "+PhysicalGB()+")"};
    int[] low={1,3,3,2},high={10000,32,32,64},defaults={20,10,10,ServerRam(root)};

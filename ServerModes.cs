@@ -90,7 +90,7 @@ partial class Camp {
    bool linked=File.Exists(HostPack=="CampFriends"?".camp/friend":"Packs/"+HostPack+"/origin");
    bool plan=HasPlan(client),plain=!plan&&Directory.Exists(client+"/mods")&&!Directory.EnumerateFiles(client+"/mods","*.jar").Any();
    setupTitle.Text=plain?"Сервер без модов":plan?"Сборка готова к установке":"Подбор модов для сервера";
-   setupHint.Text=plan||plain?"Camp подготовит "+ProfileLabel(client)+" и Java. Затем выбери мир и пригласи друзей. Сохранения других игроков не переносятся.":"Camp проверит зависимости и предложит список модов. Исключи моды графики и интерфейса перед установкой."+(linked?" Можно также обновить сборку по коду владельца.":"");
+   setupHint.Text=plan||plain?string.Format(Tr("Camp подготовит {0} и Java. Затем выбери мир и пригласи друзей. Сохранения других игроков не переносятся."),ProfileLabel(client)):Tr("Camp проверит зависимости и предложит список модов. Исключи моды графики и интерфейса перед установкой.")+(linked?" "+Tr("Можно также обновить сборку по коду владельца."):"");
    createHost.Text=plan||plain?"Создать сервер из сборки":"Подобрать моды и создать сервер";
    createHost.Enabled=setupZip.Enabled=setupFolder.Enabled=!backingUp;
   }

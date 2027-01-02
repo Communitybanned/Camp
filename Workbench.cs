@@ -30,7 +30,7 @@ partial class Camp {
  }
  void SortTools(Panel parent){
   order=Put(parent,new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList},447,64,200,34);
-  order.Items.AddRange(new[]{"★ Избранные","По названию","Время игры","Недавние","По размеру"});order.SelectedIndex=0;
+  order.Items.AddRange(SortLabels());order.SelectedIndex=0;
   order.SelectedIndexChanged+=async delegate{
    if(order.SelectedIndex==4){
     string[] names=packs.Items.Cast<string>().ToArray();order.Enabled=false;

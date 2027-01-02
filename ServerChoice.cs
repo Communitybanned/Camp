@@ -60,7 +60,7 @@ partial class Camp {
    eulaStatus.Text=acceptFor!=null?"Прочитай соглашение Minecraft. Если согласен, нажми «Принимаю EULA и запускаю».":"Новый мир можно создать в «Управлении мирами». Выбор мира применяется при запуске. Резервные копии хранятся в CampBackups.";
    string prior=worldSource==root?hostWorld.SelectedItem as string:null;
    hostWorld.Items.Clear();worldSource=null;
-   if(!local){hostWorld.Items.Add("Новый мир после установки");hostWorld.SelectedIndex=0;return;}
+   if(!local){hostWorld.Items.Add(Tr("Новый мир после установки"));hostWorld.SelectedIndex=0;return;}
    string currentName=WorldName(root);
    var all=WorldFolders(root,true);
    hostWorld.Items.AddRange(all);

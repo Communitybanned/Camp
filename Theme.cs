@@ -103,7 +103,7 @@ partial class Camp {
    Txt(poster,new[]{"","","ИНВЕНТАРЬ","СВОЙ МИР","КООПЕРАТИВ"}[i],17,16,205,27,9,ember,true);
    Txt(poster,new[]{"","","Моды","Сервер","Друзья"}[i],15,40,212,51,23,Color.White,true);
    Txt(poster,i==2?"ПРОФИЛЬ":i==3?"СБОРКА СЕРВЕРА":"ДЛЯ ДРУЗЕЙ",17,337,205,27,9,ember,true);
-   railName[i]=Txt(poster,"",15,365,212,35,13,Color.White,true);railName[i].UseMnemonic=false;
+   railName[i]=Txt(poster,"",15,365,212,35,13,Color.White,true);Literal(railName[i],"");railName[i].UseMnemonic=false;
    railDetail[i]=Txt(poster,"",16,403,210,35,10,bright);railDetail[i].UseMnemonic=false;
    if(i==3)Tap(poster,"Инструменты",16,275,208,44,ServerTools);
    if(i==3)Tap(poster,"Мастер сервера",16,453,208,44,ServerGuide,true);
@@ -117,7 +117,7 @@ partial class Camp {
   DrawRows(mods,true);
   DressFields(screens[0]);DressFields(screens[1]);
   var banner=Landscape(2,297,51);Shade(banner,Color.FromArgb(250,16,17,24),Color.FromArgb(45,16,17,24),0);
-  var title=screens[1].Controls.OfType<Label>().First(c=>c.Text=="Библиотека");
+  var title=screens[1].Controls.OfType<Label>().First(c=>c.Text==Tr("Библиотека"));
   title.Text="  Библиотека";StepEdge(title,5);SetArt(title,banner);
  }
  string[] shownCover=new string[5];

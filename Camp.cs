@@ -27,7 +27,7 @@ partial class Camp : Form {
    finally{mods.EndUpdate();}
   }
   if(current==2&&!switching&&filter.Text=="")ScanPack(false);
-  count.Text=(side.Checked?"Сервер":"Клиент")+"   /   модов "+mods.Items.Count;
+  count.Text=Tr(side.Checked?"Сервер":"Клиент")+"   /   "+Tr("модов")+" "+mods.Items.Count;
  }
  static void CopyPack(string root,string dest){
   if(!Directory.Exists(Path.Combine(root,"mods")))throw new Exception("Выбери папку сборки с каталогом mods и готовыми JAR.");
@@ -99,7 +99,7 @@ partial class Camp : Form {
   try{CopyPack(Client,tmp);ZipFile.CreateFromDirectory(tmp,save.FileName);}
   finally{if(Directory.Exists(tmp))Directory.Delete(tmp,true);}
  }
- Camp(){ReadVisuals();SetupUi();}
+ Camp(){locale=ReadLanguage();ReadVisuals();SetupUi();}
  static readonly Regex EulaLine=new Regex(@"^\s*eula\s*[:=]\s*(.*?)\s*$");
  static bool Accepted(string path){
   if(!File.Exists(path))return false;

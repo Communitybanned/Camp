@@ -96,7 +96,7 @@ partial class Camp {
   cachedPlayer=path;
   var pref=Path.Combine(path,"camp-character.txt");
   string[] data=File.Exists(pref)?File.ReadAllLines(pref):new string[0];
-  string nick=data.Length>0?data[0]:"Игрок";
+  string nick=data.Length>0?data[0]:Tr("Игрок");
   Bitmap skin=null;
   bool slim=false;
   try{
@@ -144,7 +144,7 @@ partial class Camp {
    };
    screens[i]=i==0?Block(this,0,64,CW,556,ink,0):i==1?Block(this,25,76,1030,539,ink,0):Block(this,152,80,776,516,ink,0);
   }
-  playerButton=Tap(header,"",710,12,149,41,OpenWardrobe);playerButton.UseMnemonic=false;playerButton.AutoEllipsis=true;
+  playerButton=Tap(header,"",710,12,149,41,OpenWardrobe);Literal(playerButton,"");playerButton.UseMnemonic=false;playerButton.AutoEllipsis=true;
   playerButton.Paint+=(s,e)=>{
    e.Graphics.ScaleTransform(zoom,zoom);
    if(player==null||player.Skin==null)return;
@@ -183,7 +183,7 @@ partial class Camp {
   int drag=0;
   player.MouseDown+=(o,e)=>{drag=e.X;};
   player.MouseMove+=(o,e)=>{if(e.Button==MouseButtons.Left){player.Angle+=e.X-drag;drag=e.X;player.Invalidate();}};
-  nickPlate=Txt(scene,"",444,22,192,32,12,Color.White,true);
+  nickPlate=Literal(Txt(scene,"",444,22,192,32,12,Color.White,true),"");
   nickPlate.BackColor=Color.FromArgb(175,10,12,24);nickPlate.TextAlign=ContentAlignment.MiddleCenter;nickPlate.UseMnemonic=false;
   var skin=Tap(scene,"Сменить скин",448,372,184,43,OpenWardrobe);
   skin.BackColor=Color.FromArgb(45,76,127);skin.FlatAppearance.MouseOverBackColor=Color.FromArgb(54,99,167);
@@ -203,7 +203,7 @@ partial class Camp {
   var strip=Block(home,0,440,CW,116,ink,0);
   var choice=Block(strip,24,16,383,84,tile,0);StepEdge(choice,5);
   profileImage=Put(choice,new PictureBox{SizeMode=PictureBoxSizeMode.StretchImage},4,4,116,76);
-  headline=Txt(choice,"",135,7,235,38,14,Color.White,true);headline.UseMnemonic=false;
+  headline=Literal(Txt(choice,"",135,7,235,38,14,Color.White,true),"");headline.UseMnemonic=false;
   heroVersion=Txt(choice,"",136,43,230,31,9,muted,true);
   ClickArea(choice,()=>Navigate(1));
   profile=Tap(strip,"Папка игры",425,34,130,48,()=>Process.Start(Client));

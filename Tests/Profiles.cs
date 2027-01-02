@@ -99,11 +99,21 @@ class ProfileTests {
     var bytes=System.Text.Encoding.ASCII.GetBytes("\n\0\u0007Version\u0008\0\u0004Name\0\u00061.20.1");gzip.Write(bytes,0,bytes.Length);
    }
    Assert((string)Call("WorldVersion","test.dat")=="1.20.1","world version");
+   Directory.CreateDirectory("Packs/Сервер/client/mods");
+   File.WriteAllText("Packs/Сервер/custom","1");
    Application.EnableVisualStyles();
    using(var form=(Form)Activator.CreateInstance(camp,true)){
     form.StartPosition=FormStartPosition.Manual;form.Location=new Point(-5000,-5000);form.Show();
     var flags=BindingFlags.Instance|BindingFlags.NonPublic;
     var packs=(ComboBox)camp.GetField("packs",flags).GetValue(form);
+    packs.SelectedItem="Сервер";
+    string[] lobby={"Лобби","Lobby","Inicio","Início","Lobby","大厅"};
+    foreach(int lang in new[]{1,2,3,4,5,0}){
+     camp.GetMethod("SelectLanguage",flags).Invoke(form,new object[]{lang});
+     Assert((int)Call("ReadLanguage")==lang,"language persistence");
+     Assert(((Button[])camp.GetField("navigation",flags).GetValue(form))[0].Text==lobby[lang],"live language");
+     Assert(((Label)camp.GetField("headline",flags).GetValue(form)).Text=="Сервер","literal user name");
+    }
     packs.SelectedItem="Test4";
     camp.GetMethod("SelectHost",flags).Invoke(form,new object[]{"Test4"});
     foreach(int i in new[]{1,2,3,4,0}){
