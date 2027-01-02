@@ -1,0 +1,269 @@
+Лобби|Lobby|Inicio|Início|Lobby|大厅
+Сборки|Modpacks|Paquetes|Pacotes|Modpacks|整合包
+Моды|Mods|Mods|Mods|Mods|模组
+Сервер|Server|Servidor|Servidor|Server|服务器
+Друзья|Friends|Amigos|Amigos|Freunde|好友
+Библиотека|Library|Biblioteca|Biblioteca|Bibliothek|资源库
+Поиск|Search|Buscar|Buscar|Suche|搜索
+Локальный профиль|Local profile|Perfil local|Perfil local|Lokales Profil|本地配置
+Мои моды|My mods|Mis mods|Meus mods|Meine Mods|我的模组
+Шейдеры|Shaders|Shaders|Shaders|Shader|光影
+С друзьями|With friends|Con amigos|Com amigos|Mit Freunden|与好友一起
+Обмен сборкой|Share packs|Compartir|Compartilhar|Paket teilen|分享整合包
+Сменить скин|Change skin|Cambiar skin|Trocar skin|Skin ändern|更换皮肤
+Проверка…|Checking…|Verificando…|Verificando…|Prüfung…|检查中…
+Копировать адрес|Copy address|Copiar dirección|Copiar endereço|Adresse kopieren|复制地址
+Скопировать адрес|Copy address|Copiar dirección|Copiar endereço|Adresse kopieren|复制地址
+Скопировать код|Copy code|Copiar código|Copiar código|Code kopieren|复制代码
+Активность и загрузки|Activity & downloads|Actividad y descargas|Atividade e downloads|Aktivität und Downloads|活动与下载
+Мои миры|My worlds|Mis mundos|Meus mundos|Meine Welten|我的世界存档
+Продолжить|Continue|Continuar|Continuar|Weiter|继续
+Папка игры|Game folder|Carpeta|Pasta do jogo|Spielordner|游戏目录
+Только игра|Game only|Solo juego|Só o jogo|Nur Spiel|仅游戏
+Играть|Play|Jugar|Jogar|Spielen|开始游戏
+Создать сервер|Create server|Crear servidor|Criar servidor|Server erstellen|创建服务器
+▶   Играть соло|▶   Singleplayer|▶   Un jugador|▶   Um jogador|▶   Einzelspieler|▶   单人游戏
+▶   Присоединиться|▶   Join|▶   Unirse|▶   Entrar|▶   Beitreten|▶   加入
+▶   Войти в мир|▶   Enter world|▶   Entrar al mundo|▶   Entrar no mundo|▶   Welt betreten|▶   进入世界
+▶   Начать приключение|▶   Start adventure|▶   Iniciar aventura|▶   Iniciar aventura|▶   Abenteuer starten|▶   开始冒险
+Нет ответа|No response|Sin respuesta|Sem resposta|Keine Antwort|无响应
+Нужен код сборки|Pack code required|Se necesita un código|Código necessário|Code erforderlich|需要整合包代码
+Нет адреса|No address|Sin dirección|Sem endereço|Keine Adresse|无地址
+Открыть настройки|Open settings|Abrir ajustes|Abrir ajustes|Einstellungen öffnen|打开设置
+Уведомления|Notifications|Avisos|Notificações|Mitteilungen|通知
+Проверить обновления|Check for updates|Buscar actualizaciones|Verificar atualizações|Nach Updates suchen|检查更新
+Установлена последняя версия|Up to date|Versión al día|Versão atualizada|Auf dem neuesten Stand|已是最新版本
+Повторить проверку|Check again|Volver a comprobar|Verificar novamente|Erneut prüfen|再次检查
+Установлено:|Installed:|Instalados:|Instalados:|Installiert:|已安装：
+В папке:|In folder:|En carpeta:|Na pasta:|Im Ordner:|文件夹中：
+В сети|Online|En línea|Online|Online|在线
+По коду|By code|Por código|Por código|Per Code|通过代码
+Из папки|From folder|De carpeta|Da pasta|Aus Ordner|从文件夹
+Из ZIP или .mrpack|From ZIP or .mrpack|De ZIP o .mrpack|De ZIP ou .mrpack|ZIP oder .mrpack|从 ZIP 或 .mrpack
+Импорт|Import|Importar|Importar|Import|导入
+Экспорт ZIP|Export ZIP|Exportar ZIP|Exportar ZIP|ZIP-Export|导出 ZIP
++ Создать сборку|+ New pack|+ Crear paquete|+ Criar pacote|+ Neues Paket|+ 新建整合包
+Корзина сборок|Recycle bin|Papelera|Lixeira|Papierkorb|整合包回收站
+По этому запросу нет сборок|No matching packs|No hay resultados|Nenhum resultado|Keine Treffer|没有匹配的整合包
+Нет данных|No data|Sin datos|Sem dados|Keine Daten|暂无数据
+Меньше минуты|Under a minute|Menos de 1 min|Menos de 1 min|Unter 1 Min.|不到一分钟
+ВЫБРАНО|SELECTED|ELEGIDO|ATIVO|AKTIV|已选择
+Обложка|Cover|Portada|Capa|Cover|封面
+Настройки|Settings|Ajustes|Ajustes|Optionen|设置
+Удалить|Delete|Eliminar|Excluir|Löschen|删除
+Импорт сборки|Import pack|Importar paquete|Importar pacote|Paket importieren|导入整合包
+Установить RIFTBORN|Install RIFTBORN|Instalar RIFTBORN|Instalar RIFTBORN|RIFTBORN installieren|安装 RIFTBORN
+Список модов|Mod list|Lista de mods|Lista de mods|Modliste|模组列表
+Каталог|Catalog|Catálogo|Catálogo|Katalog|目录
+Моды сервера|Server mods|Mods del servidor|Mods do servidor|Server-Mods|服务器模组
+Серверные моды|Server mods|Mods del servidor|Mods do servidor|Server-Mods|服务器模组
+Клиентские моды|Client mods|Mods del cliente|Mods do cliente|Client-Mods|客户端模组
+Клиент|Client|Cliente|Cliente|Client|客户端
+модов|mods|mods|mods|Mods|模组
++ Добавить JAR|+ Add JAR|+ Añadir JAR|+ Adicionar JAR|+ JAR hinzufügen|+ 添加 JAR
+Папка mods|Mods folder|Carpeta mods|Pasta mods|Mods-Ordner|模组目录
+Анализатор|Analyzer|Analizador|Analisador|Analyse|分析器
+Менеджер|Manager|Gestor|Gerenciador|Verwaltung|管理器
+Обновить|Refresh|Actualizar|Atualizar|Aktualisieren|刷新
+ИНВЕНТАРЬ|INVENTORY|INVENTARIO|INVENTÁRIO|INVENTAR|物品栏
+СВОЙ МИР|MY WORLD|MI MUNDO|MEU MUNDO|MEINE WELT|我的世界
+КООПЕРАТИВ|CO-OP|COOPERATIVO|COOPERATIVO|KOOP|合作
+ПРОФИЛЬ|PROFILE|PERFIL|PERFIL|PROFIL|配置
+СБОРКА СЕРВЕРА|SERVER PACK|PAQUETE DEL SERVIDOR|PACOTE DO SERVIDOR|SERVERPAKET|服务器整合包
+ДЛЯ ДРУЗЕЙ|FOR FRIENDS|PARA AMIGOS|PARA AMIGOS|FÜR FREUNDE|分享给好友
+Выбрать сборку|Choose pack|Elegir paquete|Escolher pacote|Paket wählen|选择整合包
+Запуск|Launch|Inicio|Iniciar|Start|启动
+Мой сервер|My server|Mi servidor|Meu servidor|Mein Server|我的服务器
+Сервер друга|Friend’s server|Servidor de amigo|Servidor de amigo|Server eines Freundes|好友的服务器
+Сборка сервера|Server pack|Paquete del servidor|Pacote do servidor|Serverpaket|服务器整合包
+Мир для запуска|World to load|Mundo para cargar|Mundo para abrir|Welt zum Starten|启动世界
+Копия после остановки|Back up on stop|Copia al detener|Backup ao parar|Backup beim Stoppen|停止后备份
+Управление мирами|Manage worlds|Gestionar mundos|Gerenciar mundos|Welten verwalten|管理世界
+Папка сервера|Server folder|Carpeta del servidor|Pasta do servidor|Serverordner|服务器目录
+Запустить сервер|Start server|Iniciar servidor|Iniciar servidor|Server starten|启动服务器
+Остановить|Stop|Detener|Parar|Stoppen|停止
+Перезапустить|Restart|Reiniciar|Reiniciar|Neustart|重启
+Сохранить мир|Save world|Guardar mundo|Salvar mundo|Welt speichern|保存世界
+Инструменты|Tools|Herramientas|Ferramentas|Werkzeuge|工具
+Мастер сервера|Server wizard|Asistente de servidor|Assistente de servidor|Serverassistent|服务器向导
+Отправить|Send|Enviar|Enviar|Senden|发送
+Журнал|Log|Registro|Registro|Protokoll|日志
+Читать EULA ↗|Read EULA ↗|Leer EULA ↗|Ler EULA ↗|EULA lesen ↗|阅读 EULA ↗
+Принимаю EULA и запускаю|Accept EULA and start|Aceptar EULA e iniciar|Aceitar EULA e iniciar|EULA akzeptieren und starten|接受 EULA 并启动
+Управление|Manage|Gestionar|Gerenciar|Verwalten|管理
+Адрес друга|Friend’s address|Dirección de amigo|Endereço do amigo|Adresse des Freundes|好友地址
+Сервер из папки|Server from folder|Servidor de carpeta|Servidor da pasta|Server aus Ordner|从文件夹导入服务器
+Сервер из ZIP|Server from ZIP|Servidor de ZIP|Servidor de ZIP|Server aus ZIP|从 ZIP 导入服务器
+Создание сервера|Server setup|Crear servidor|Criar servidor|Server erstellen|创建服务器
+Мир|World|Mundo|Mundo|Welt|世界
+Раздача выключена|Sharing off|Sin compartir|Compartilhamento inativo|Freigabe aus|未分享
+Раздача активна|Sharing active|Compartiendo|Compartilhando|Freigabe aktiv|分享中
+Обмен сборками|Pack sharing|Compartir paquetes|Compartilhar pacotes|Pakete teilen|分享整合包
+Получить сборку|Get a pack|Obtener paquete|Receber pacote|Paket erhalten|获取整合包
+Вставь код друга, чтобы скачать сборку в отдельный профиль.|Enter a friend’s code to download a pack into a separate profile.|Introduce el código de tu amigo para descargar el paquete en otro perfil.|Insira o código de um amigo para baixar o pacote em outro perfil.|Gib den Code eines Freundes ein, um das Paket in ein eigenes Profil zu laden.|输入好友的代码，将整合包下载到独立配置中。
+Вставить код|Paste code|Pegar código|Colar código|Code einfügen|粘贴代码
+Скачать сборку|Download pack|Descargar paquete|Baixar pacote|Paket laden|下载整合包
+Обновить выбранный профиль|Update selected profile|Actualizar perfil elegido|Atualizar perfil selecionado|Gewähltes Profil aktualisieren|更新所选配置
+Обновить CampFriends|Update CampFriends|Actualizar CampFriends|Atualizar CampFriends|CampFriends aktualisieren|更新 CampFriends
+Поделиться сборкой|Share a pack|Compartir paquete|Compartilhar pacote|Paket teilen|分享整合包
+Опубликовать|Publish|Publicar|Publicar|Freigeben|发布
+Обновить раздачу|Update share|Actualizar contenido|Atualizar conteúdo|Freigabe aktualisieren|更新分享
+Остановить раздачу|Stop sharing|Dejar de compartir|Parar de compartilhar|Freigabe beenden|停止分享
+Подключись к Radmin VPN, нажми «Скопировать код» и подтверди раздачу.|Connect to Radmin VPN, click Copy code and confirm sharing.|Conéctate a Radmin VPN, pulsa Copiar código y confirma.|Conecte-se ao Radmin VPN, clique em Copiar código e confirme.|Mit Radmin VPN verbinden, „Code kopieren“ wählen und Freigabe bestätigen.|连接 Radmin VPN，点击“复制代码”并确认分享。
+Идёт раздача. Код можно копировать сколько угодно, пока Camp открыт. Отправляй его только друзьям.|Sharing is active. Copy the code anytime while Camp is open. Only send it to friends.|Puedes copiar el código mientras Camp esté abierto. Envíalo solo a tus amigos.|Copie o código enquanto o Camp estiver aberto. Envie apenas aos amigos.|Solange Camp geöffnet ist, kannst du den Code erneut kopieren. Nur an Freunde senden.|分享中。Camp 开启时可随时复制代码。请只发送给好友。
+Параметры игры|Game settings|Ajustes del juego|Ajustes do jogo|Spieloptionen|游戏设置
+Память Minecraft|Minecraft memory|Memoria de Minecraft|Memória do Minecraft|Minecraft-Speicher|Minecraft 内存
+ГБ   •   для игры при следующем запуске|GB   •   next game launch|GB   •   próximo inicio|GB   •   próxima inicialização|GB   •   beim nächsten Spielstart|GB   •   下次启动游戏时生效
+Интерфейс Camp|Camp interface|Interfaz de Camp|Interface do Camp|Camp-Oberfläche|Camp 界面
+Анимация вкладок, персонажа и обложек|Animate tabs, character and covers|Animar pestañas, personaje y portadas|Animar abas, personagem e capas|Tabs, Figur und Cover animieren|启用标签页、角色和封面动画
+Масштаб после перезапуска, если окно помещается на экране|Scale after restart if the window fits the screen|Escala al reiniciar si cabe en pantalla|Escala ao reiniciar se couber na tela|Skalierung nach Neustart, falls das Fenster passt|重启后应用缩放，窗口需能完整显示
+Оформление|Appearance|Apariencia|Aparência|Aussehen|外观
+Первые шаги|Getting started|Primeros pasos|Primeiros passos|Erste Schritte|入门
+Очистить кэш|Clear cache|Vaciar caché|Limpar cache|Cache leeren|清除缓存
+Производительность и Java|Performance and Java|Rendimiento y Java|Desempenho e Java|Leistung und Java|性能和 Java
+Диагностика игры|Diagnostics|Diagnóstico|Diagnóstico|Diagnose|游戏诊断
+Сохранить|Save|Guardar|Salvar|Speichern|保存
+Применить|Apply|Aplicar|Aplicar|Übernehmen|应用
+Отмена|Cancel|Cancelar|Cancelar|Abbrechen|取消
+Закрыть|Close|Cerrar|Fechar|Schließen|关闭
+Понятно|OK|Entendido|Entendi|Verstanden|知道了
+Подтвердить|Confirm|Confirmar|Confirmar|Bestätigen|确认
+Подтверждение|Confirmation|Confirmación|Confirmação|Bestätigung|确认
+Сообщение Camp|Camp message|Mensaje de Camp|Mensagem do Camp|Camp-Nachricht|Camp 消息
+В корзину|Move to bin|A la papelera|Mover à lixeira|In den Papierkorb|移至回收站
+Добро пожаловать в Camp|Welcome to Camp|Bienvenido a Camp|Boas-vindas ao Camp|Willkommen bei Camp|欢迎使用 Camp
+Как хочешь начать?|How do you want to start?|¿Cómo quieres empezar?|Como quer começar?|Wie möchtest du starten?|想如何开始？
+Получить по коду|Use a code|Usar código|Usar código|Code eingeben|使用代码
+Создай профиль или импортируй папку, ZIP или .mrpack.|Create a profile or import a folder, ZIP or .mrpack.|Crea un perfil o importa una carpeta, ZIP o .mrpack.|Crie um perfil ou importe uma pasta, ZIP ou .mrpack.|Erstelle ein Profil oder importiere einen Ordner, ZIP oder .mrpack.|新建配置或导入文件夹、ZIP 或 .mrpack。
+Подключись к сети друга в Radmin VPN и вставь его код.|Join your friend’s Radmin VPN network and paste their code.|Entra en la red Radmin VPN de tu amigo y pega su código.|Entre na rede Radmin VPN do amigo e cole o código.|Tritt dem Radmin-VPN-Netz deines Freundes bei und füge den Code ein.|加入好友的 Radmin VPN 网络并粘贴代码。
+Выбери сборку и открой мастер своего сервера.|Choose a pack and open the server wizard.|Elige un paquete y abre el asistente de servidor.|Escolha um pacote e abra o assistente de servidor.|Wähle ein Paket und öffne den Serverassistenten.|选择整合包并打开服务器向导。
+Эту подсказку можно открыть снова в настройках.|Reopen this guide in Settings.|Puedes volver a ver esta guía en Ajustes.|Abra este guia novamente em Ajustes.|Diese Hilfe findest du in den Einstellungen.|可在设置中再次打开此指南。
+Найти|Search|Buscar|Buscar|Suchen|搜索
+Установить|Install|Instalar|Instalar|Installieren|安装
+Страница проекта|Project page|Página del proyecto|Página do projeto|Projektseite|项目主页
+Обновить моды|Update mods|Actualizar mods|Atualizar mods|Mods aktualisieren|更新模组
+Обновить выбранные|Update selected|Actualizar selección|Atualizar seleção|Auswahl aktualisieren|更新所选项
+Выделить все|Select all|Elegir todo|Selecionar tudo|Alle wählen|全选
+Найти обновления|Find updates|Buscar actualizaciones|Buscar atualizações|Updates suchen|查找更新
+Проверить файлы|Verify files|Verificar archivos|Verificar arquivos|Dateien prüfen|验证文件
+История модов|Mod history|Historial de mods|Histórico de mods|Mod-Verlauf|模组历史
+Исправить|Repair|Reparar|Reparar|Reparieren|修复
+Почему вылетело|Crash analysis|Analizar fallo|Analisar falha|Absturzanalyse|崩溃分析
+Сверить сервер|Compare server|Comparar servidor|Comparar servidor|Server vergleichen|对比服务器
+Создать эталон|Set baseline|Crear referencia|Criar referência|Referenz erstellen|创建基准
+Сравнить версию|Compare version|Comparar versión|Comparar versão|Version vergleichen|对比版本
+Копия мира|Back up world|Copia del mundo|Backup do mundo|Welt sichern|备份世界
+Создать мир|Create world|Crear mundo|Criar mundo|Welt erstellen|创建世界
+Открыть папку|Open folder|Abrir carpeta|Abrir pasta|Ordner öffnen|打开文件夹
+Открыть журнал|Open log|Abrir registro|Abrir registro|Protokoll öffnen|打开日志
+Переименовать|Rename|Renombrar|Renomear|Umbenennen|重命名
+Создать копию|Duplicate|Duplicar|Duplicar|Duplizieren|创建副本
+Сохранить версию|Save version|Guardar versión|Salvar versão|Version speichern|保存版本
+Восстановить|Restore|Restaurar|Restaurar|Wiederherstellen|恢复
+Версии сборки|Pack versions|Versiones|Versões|Versionen|整合包版本
+Включить|Enable|Activar|Ativar|Aktivieren|启用
+Отключить|Disable|Desactivar|Desativar|Deaktivieren|禁用
+Сбросить|Reset|Restablecer|Redefinir|Zurücksetzen|重置
+Импорт ZIP|Import ZIP|Importar ZIP|Importar ZIP|ZIP importieren|导入 ZIP
+Персонаж|Character|Personaje|Personagem|Figur|角色
+Статистика|Statistics|Estadísticas|Estatísticas|Statistik|统计
+Последние запуски|Recent games|Recientes|Recentes|Zuletzt gespielt|最近启动
+Настройки сервера|Server settings|Ajustes del servidor|Ajustes do servidor|Serveroptionen|服务器设置
+В лобби выбрана другая сборка|Different pack in lobby|Otro paquete en inicio|Outro pacote no início|Anderes Paket in Lobby|大厅选择了其他整合包
+Измерить пинг|Measure ping|Medir ping|Medir ping|Ping messen|测量延迟
+Запросить TPS Forge|Check Forge TPS|Ver TPS de Forge|Ver TPS do Forge|Forge-TPS abfragen|查看 Forge TPS
+Экспорт сервера в ZIP|Export server ZIP|Exportar servidor en ZIP|Exportar servidor em ZIP|Server als ZIP exportieren|导出服务器 ZIP
+Поделиться|Share|Compartir|Compartilhar|Teilen|分享
+Поделиться сборкой?|Share this pack?|¿Compartir paquete?|Compartilhar o pacote?|Paket teilen?|分享整合包？
+Проверь, нет ли личных данных в папке config и скриптах.|Check config and scripts for personal data.|Revisa los datos personales en config y scripts.|Confira os dados pessoais em config e scripts.|Prüfe config und Skripte auf persönliche Daten.|请检查 config 和脚本中是否存在个人信息。
+После обновления сборку нужно опубликовать заново.|Publish again after updating the pack.|Vuelve a publicar tras actualizar.|Publique de novo após atualizar.|Nach Updates erneut freigeben.|更新整合包后需重新发布。
+Проверяю…|Checking…|Verificando…|Verificando…|Prüfung…|检查中…
+Новый мир можно создать в «Управлении мирами». Выбор мира применяется при запуске. Резервные копии хранятся в CampBackups.|Create worlds in Manage worlds. The selected world loads on startup. Backups are in CampBackups.|Crea mundos en Gestionar mundos. El mundo elegido se carga al iniciar. Copias en CampBackups.|Crie mundos em Gerenciar mundos. O mundo escolhido abre ao iniciar. Backups em CampBackups.|Welten unter „Welten verwalten“ erstellen. Die Auswahl gilt beim Start. Backups liegen in CampBackups.|在“管理世界”中创建世界。启动时加载所选世界。备份保存在 CampBackups。
+Прочитай соглашение Minecraft. Если согласен, нажми «Принимаю EULA и запускаю».|Read the Minecraft EULA. If you agree, choose Accept EULA and start.|Lee el EULA de Minecraft. Si estás de acuerdo, pulsa Aceptar EULA e iniciar.|Leia o EULA do Minecraft. Se concordar, selecione Aceitar EULA e iniciar.|Lies die Minecraft-EULA. Bei Zustimmung wähle „EULA akzeptieren und starten“.|请阅读 Minecraft EULA。如同意，请点击“接受 EULA 并启动”。
+Раздача остановлена|Sharing stopped|Distribución detenida|Compartilhamento parado|Freigabe beendet|分享已停止
+Язык интерфейса|Interface language|Idioma de la interfaz|Idioma da interface|Sprache|界面语言
+Авто|Auto|Auto|Auto|Auto|自动
+ОЗУ ПК|PC RAM|RAM del PC|RAM do PC|PC-RAM|电脑内存
+потоков|threads|hilos|threads|Threads|线程
+ГБ|GB|GB|GB|GB|GB
+Создать мир в игре|New world in game|Crear mundo en juego|Criar mundo no jogo|Neue Welt im Spiel|在游戏中创建世界
+Адрес сервера|Server address|Dirección del servidor|Endereço do servidor|Serveradresse|服务器地址
+Адрес не указан|No address set|Sin dirección|Sem endereço|Keine Adresse|地址未设置
+Указать адрес друга|Enter friend’s address|Dirección de amigo|Endereço do amigo|Adresse eingeben|输入好友地址
+Присоединиться|Join|Unirse|Entrar|Beitreten|加入
+Сервер без модов|Vanilla server|Servidor sin mods|Servidor sem mods|Server ohne Mods|原版服务器
+Сборка готова к установке|Pack ready to install|Paquete listo|Pacote pronto|Paket bereit|整合包已就绪
+Подбор модов для сервера|Server mod selection|Mods del servidor|Mods do servidor|Server-Mods wählen|选择服务器模组
+Создать сервер из сборки|Create server from pack|Crear servidor del paquete|Criar servidor do pacote|Server aus Paket erstellen|从整合包创建服务器
+Подобрать моды и создать сервер|Choose mods and create server|Elegir mods y crear servidor|Escolher mods e criar servidor|Mods wählen und Server erstellen|选择模组并创建服务器
+У этой сборки нет локального сервера.|No local server for this pack.|Este paquete no tiene servidor local.|Este pacote não tem servidor local.|Kein lokaler Server für dieses Paket.|此整合包没有本地服务器。
+При запуске:|On startup:|Al iniciar:|Ao iniciar:|Beim Start:|启动时：
+Здесь появится журнал сервера, запущенного через Camp.|The server log will appear here when launched via Camp.|Aquí aparecerá el registro al iniciar el servidor con Camp.|O registro aparecerá aqui ao iniciar o servidor pelo Camp.|Hier erscheint das Protokoll beim Serverstart über Camp.|通过 Camp 启动服务器后，日志将在此显示。
+Загрузки и обновления|Downloads and updates|Descargas y actualizaciones|Downloads e atualizações|Downloads und Updates|下载和更新
+Сервер остановлен. Мир сохранён.|Server stopped. World saved.|Servidor detenido. Mundo guardado.|Servidor parado. Mundo salvo.|Server gestoppt. Welt gespeichert.|服务器已停止，世界已保存。
+Сервер сохраняет мир…|Saving world…|Guardando mundo…|Salvando mundo…|Welt wird gespeichert…|正在保存世界…
+При первом запуске сервер создаст выбранный мир. Другой мир можно создать в «Управлении мирами».|The server creates the selected world on first launch. Use Manage worlds to create more.|El mundo se creará al iniciar. Crea otros en Gestionar mundos.|O mundo será criado ao iniciar. Crie outros em Gerenciar mundos.|Die Welt wird beim ersten Start erstellt. Weitere unter „Welten verwalten“.|首次启动时创建所选世界。可在“管理世界”中创建其他世界。
+К сборкам|View packs|Ver paquetes|Ver pacotes|Zu den Paketen|查看整合包
+Игрок|Player|Jugador|Jogador|Spieler|玩家
+Готовый комплект от автора|Server files from the author|Servidor del autor|Servidor do autor|Serverpaket vom Autor|作者提供的服务端
+Camp подготовит {0} и Java. Затем выбери мир и пригласи друзей. Сохранения других игроков не переносятся.|Camp will set up {0} and Java. Choose a world and invite friends. Other players’ saves are not copied.|Camp preparará {0} y Java. Elige un mundo e invita a tus amigos. No se copian otras partidas.|O Camp instalará {0} e Java. Escolha um mundo e convide amigos. Os mundos deles não serão copiados.|Camp richtet {0} und Java ein. Wähle eine Welt und lade Freunde ein. Fremde Spielstände werden nicht übernommen.|Camp 将准备 {0} 和 Java。选择世界并邀请好友。其他玩家的存档不会复制。
+Camp проверит зависимости и предложит список модов. Исключи моды графики и интерфейса перед установкой.|Camp checks dependencies and suggests mods. Exclude graphics and UI mods before installing.|Camp revisa las dependencias y sugiere mods. Excluye los de gráficos e interfaz antes de instalar.|O Camp verifica dependências e sugere mods. Exclua os mods gráficos e de interface antes de instalar.|Camp prüft Abhängigkeiten und schlägt Mods vor. Grafik- und UI-Mods vor der Installation abwählen.|Camp 会检查依赖项并推荐模组。安装前请排除图形和界面模组。
+Можно также обновить сборку по коду владельца.|You can also update using the owner’s code.|También puedes actualizar con el código del propietario.|Também é possível atualizar com o código do proprietário.|Auch ein Update per Freigabecode ist möglich.|也可用分享者的代码更新整合包。
+Ресурспаки|Resource packs|Recursos|Recursos|Ressourcen|资源包
+Карты ZIP|Maps (ZIP)|Mapas ZIP|Mapas ZIP|Karten (ZIP)|地图 ZIP
+Избранное|Favorites|Favoritos|Favoritos|Favoriten|收藏
+Избранные|Favorites|Favoritos|Favoritos|Favoriten|收藏
+По названию|Name|Nombre|Nome|Name|名称
+Время игры|Playtime|Tiempo de juego|Tempo de jogo|Spielzeit|游戏时长
+Недавние|Recent|Recientes|Recentes|Zuletzt|最近
+По размеру|Size|Tamaño|Tamanho|Größe|大小
+Все версии|All versions|Versiones|Versões|Alle Versionen|所有版本
+Все загрузчики|All loaders|Cargadores|Carregadores|Alle Loader|所有加载器
+Обновления модов|Mod updates|Actualizar mods|Atualizações de mods|Mod-Updates|模组更新
+Выбери категорию и нажми «Найти». Для карт выбери папку с ZIP.|Choose a category and click Search. For maps, select a folder with ZIP files.|Elige una categoría y pulsa Buscar. Para mapas elige la carpeta de archivos ZIP.|Escolha uma categoria e clique em Buscar. Para mapas selecione a pasta de arquivos ZIP.|Kategorie auswählen und suchen. Für Karten einen Ordner mit ZIP-Dateien wählen.|选择类别后点击搜索。地图请选择存放 ZIP 的文件夹。
+Нажми «Найти».|Click Search.|Pulsa Buscar.|Clique em Buscar.|Suche starten.|点击搜索。
+Ничего не найдено.|No results.|Sin resultados.|Sem resultados.|Keine Treffer.|没有结果。
+Поиск…|Searching…|Buscando…|Buscando…|Suche läuft…|正在搜索…
+В избранное|Add favorite|Añadir a favoritos|Favoritar|Favorisieren|收藏
+Убрать|Remove|Quitar|Remover|Entfernen|移除
+01    Установка|01    Setup|01    Instalación|01    Instalação|01    Einrichtung|01    安装
+02    Мир и запуск|02    World & launch|02    Mundo e inicio|02    Mundo e início|02    Welt und Start|02    世界与启动
+03    Игроки|03    Players|03    Jugadores|03    Jogadores|03    Spieler|03    玩家
+Добавить в белый список|Add to allowlist|Añadir a la lista|Permitir jogador|Spieler zulassen|加入白名单
+Войти в мир|Enter world|Entrar al mundo|Entrar no mundo|Welt betreten|进入世界
+Играть с друзьями через Radmin VPN|Play with friends via Radmin VPN|Jugar con amigos por Radmin VPN|Jogar com amigos via Radmin VPN|Mit Freunden über Radmin VPN spielen|通过 Radmin VPN 与好友一起玩
+Читать EULA|Read EULA|Leer EULA|Ler EULA|EULA lesen|阅读 EULA
+Из ZIP|From ZIP|De ZIP|De ZIP|Aus ZIP|从 ZIP
+Создать без модов|Create without mods|Crear sin mods|Criar sem mods|Ohne Mods erstellen|创建无模组服务器
+Подобрать моды|Select mods|Elegir mods|Escolher mods|Mods auswählen|选择模组
+Перейти к друзьям|Go to friends|Ir a amigos|Ver amigos|Zu Freunden|前往好友
+Если включён белый список, добавь сначала свой ник, затем ники друзей по одному. Ответ сервера появится в консоли.|If the allowlist is on, add yourself first, then your friends one by one. Check the console for replies.|Si usas lista blanca, añade tu nombre y luego los de tus amigos uno a uno. Consulta la consola.|Se a lista estiver ativa, adicione seu nome e depois cada amigo. Veja a resposta no console.|Bei aktiver Whitelist zuerst dich und dann Freunde einzeln hinzufügen. Antworten stehen in der Konsole.|启用白名单后，先添加自己的昵称，再逐个添加好友。请在控制台查看回复。
+Версия игры и загрузчик|Game version and loader|Versión y cargador|Versão e carregador|Spielversion und Loader|游戏版本和加载器
+Выбери версию для этой сборки|Select a version for this pack|Elige una versión|Escolha a versão|Version für das Paket wählen|为整合包选择版本
+Проверь параметры сборки|Check pack settings|Revisa los ajustes|Confira os ajustes|Paket prüfen|检查整合包设置
+Для профилей Prism доступен экспорт ZIP. Запуск игры — в Prism Launcher. Локальный сервер Camp для них недоступен.|Export Prism profiles as ZIP and launch in Prism Launcher. Local Camp servers are unavailable for these profiles.|Exporta los perfiles Prism como ZIP y ábrelos en Prism Launcher. Sin servidor local en Camp.|Exporte os perfis Prism em ZIP e abra no Prism Launcher. Sem servidor local no Camp.|Prism-Profile als ZIP exportieren und im Prism Launcher starten. Kein lokaler Server in Camp.|Prism 配置可导出为 ZIP 并在 Prism Launcher 中启动，不支持 Camp 本地服务器。
+Установи моды для выбранной версии Minecraft и загрузчика через вкладку «Моды».|Use the Mods tab to install mods for your Minecraft version and loader.|Instala los mods de tu versión y cargador en Mods.|Instale mods da sua versão e carregador na aba Mods.|Passende Mods im Tab „Mods“ installieren.|在模组页面安装与游戏版本和加载器匹配的模组。
+Название сборки|Pack name|Nombre del paquete|Nome do pacote|Paketname|整合包名称
+Открыть|Open|Abrir|Abrir|Öffnen|打开
+Установить обновление|Install update|Instalar actualización|Instalar atualização|Update installieren|安装更新
+Обновить и перезапустить|Update and restart|Actualizar y reiniciar|Atualizar e reiniciar|Update und Neustart|更新并重启
+Для сетевой игры выбери серверную сборку.|Select a server pack for multiplayer.|Elige un paquete de servidor para multijugador.|Escolha um pacote de servidor para multijogador.|Für Mehrspieler ein Serverpaket auswählen.|多人游戏请选择服务器整合包。
+Новый мир после установки|New world after setup|Nuevo mundo tras instalar|Novo mundo após instalar|Neue Welt nach Einrichtung|安装后创建新世界
+Проверяю обновления…|Checking for updates…|Buscando actualizaciones…|Buscando atualizações…|Suche nach Updates…|正在检查更新…
+Ник в игре|Player name|Nombre de jugador|Nome de jogador|Spielername|游戏昵称
+Гардероб   /   PNG 64 × 64|Wardrobe   /   PNG 64 × 64|Vestuario   /   PNG 64 × 64|Guarda-roupa   /   PNG 64 × 64|Garderobe   /   PNG 64 × 64|衣橱   /   PNG 64 × 64
+Вращение модели|Rotate character|Girar personaje|Girar personagem|Figur drehen|旋转角色
++ Добавить PNG|+ Add PNG|+ Añadir PNG|+ Adicionar PNG|+ PNG hinzufügen|+ 添加 PNG
+Установить мод|Install mod|Instalar mod|Instalar mod|Mod installieren|安装模组
+Применить в профиле|Apply to profile|Aplicar al perfil|Aplicar ao perfil|Für Profil übernehmen|应用到配置
+Ручной обмен по коду сборки|Share skins using pack code|Compartir skins por código|Compartilhar skins por código|Skins per Code teilen|通过整合包代码分享皮肤
+Показывать скин на серверах Camp|Show skin on Camp servers|Mostrar skin en servidores Camp|Mostrar skin em servidores Camp|Skin auf Camp-Servern zeigen|在 Camp 服务器上显示皮肤
+В RIFTBORN скин передаётся при входе на сервер Camp. После смены перезапусти игру.|In RIFTBORN your skin is shared when you join a Camp server. Restart the game after changing skins.|En RIFTBORN se comparte tu skin al entrar al servidor Camp. Reinicia el juego tras cambiarla.|No RIFTBORN sua skin é compartilhada ao entrar no servidor Camp. Reinicie o jogo após trocar.|RIFTBORN teilt den Skin beim Beitritt zu einem Camp-Server. Nach einem Wechsel Spiel neu starten.|在 RIFTBORN 中，加入 Camp 服务器时会分享皮肤。更换后请重启游戏。
+Выбери модель и нажми «Применить».|Select a model and apply.|Elige modelo y pulsa Aplicar.|Escolha o modelo e clique em Aplicar.|Modell wählen und übernehmen.|选择模型并点击应用。
+Настройка вступит в силу после перезапуска игры.|Restart the game to apply changes.|Reinicia el juego para aplicar cambios.|Reinicie o jogo para aplicar.|Änderung nach Spielneustart aktiv.|重启游戏后生效。
+Показывать CAMP в активности Discord|Show CAMP in Discord activity|Mostrar CAMP en Discord|Mostrar CAMP no Discord|CAMP in Discord anzeigen|在 Discord 活动中显示 CAMP
+Значок и время с открытия Camp видны, пока лаунчер работает, в том числе в трее.|The icon and elapsed time are visible while Camp runs, even in the system tray.|Se muestran el icono y el tiempo mientras Camp esté abierto, incluso en la bandeja.|O ícone e o tempo ficam visíveis enquanto o Camp estiver aberto, mesmo na bandeja.|Symbol und Laufzeit bleiben sichtbar, auch wenn Camp im Infobereich läuft.|Camp 运行期间会显示图标和时长，包括最小化到托盘时。
+Нужен запущенный Discord для ПК. Видимость для друзей зависит от настроек активности в Discord.|Requires Discord desktop. Visibility depends on Discord activity settings.|Abre Discord para PC. La visibilidad depende de los ajustes de actividad de Discord.|Abra o Discord para PC. A visibilidade depende das configurações de atividade do Discord.|Discord für PC muss laufen. Die Sichtbarkeit hängt von den Discord-Einstellungen ab.|请启动桌面版 Discord。好友可见性取决于 Discord 活动设置。
+Статус выключен|Status off|Estado desactivado|Status desativado|Status aus|已关闭状态
+Discord принял статус|Status accepted by Discord|Discord aceptó el estado|Discord aceitou o status|Discord hat den Status übernommen|Discord 已接受状态
+Ожидаю настольный Discord|Waiting for Discord desktop|Esperando Discord para PC|Aguardando Discord para PC|Warte auf Discord für PC|正在等待桌面版 Discord

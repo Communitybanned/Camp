@@ -31,7 +31,7 @@ partial class Camp {
   }
  }
  static T Put<T>(Control parent,T child,int x,int y,int w,int h) where T:Control{
-  child.SetBounds(x,y,w,h);parent.Controls.Add(child);return child;
+  child.SetBounds(x,y,w,h);parent.Controls.Add(child);BindTranslation(child);return child;
  }
  sealed class SmoothPanel:Panel {
   public SmoothPanel(){DoubleBuffered=true;ResizeRedraw=true;}
@@ -64,7 +64,7 @@ partial class Camp {
   Txt(body,"Поделиться сборкой?",24,50,450,42,19,Color.White,true);
   var card=Block(body,26,105,446,72,rail,0);StepEdge(card,5);
   var cover=PackArt(pack,446,72);Shade(cover,Color.FromArgb(245,13,16,29),Color.FromArgb(68,13,16,29),0);SetArt(card,cover);
-  Txt(card,pack,16,6,414,32,12,Color.White,true).UseMnemonic=false;
+  Literal(Txt(card,pack,16,6,414,32,12,Color.White,true),pack).UseMnemonic=false;
   Txt(card,"Клиент Minecraft   •   Radmin VPN",16,36,414,26,10,muted);
   Txt(body,"Проверь, нет ли личных данных в папке config и скриптах.",26,188,448,46,10,Color.White);
   Txt(body,"После обновления сборку нужно опубликовать заново.",26,234,448,28,10,muted);
@@ -147,7 +147,7 @@ partial class Camp {
   StylePages();
   SetupCountdown();
   FormClosing+=CloseHost;
-  side.CheckedChanged+=delegate{if(!switching)LoadMods();};packs.SelectedIndexChanged+=delegate{side.Checked=false;if(managed==null)console.Text="Здесь появится журнал сервера, запущенного через Camp.";code.Text=File.Exists(Origin)?File.ReadAllText(Origin):"";LoadMods();RefreshHome();Probe();};
+  side.CheckedChanged+=delegate{if(!switching)LoadMods();};packs.SelectedIndexChanged+=delegate{side.Checked=false;if(managed==null)console.Text=Tr("Здесь появится журнал сервера, запущенного через Camp.");code.Text=File.Exists(Origin)?File.ReadAllText(Origin):"";LoadMods();RefreshHome();Probe();};
   Directory.CreateDirectory("Packs");
   if(!Directory.GetDirectories("Packs").Any(p=>Directory.Exists(p+"/client/mods")))Directory.CreateDirectory("Packs/Survival/client/mods");
   foreach(string p in Directory.GetDirectories("Packs"))if(Directory.Exists(p+"/client/mods"))packs.Items.Add(Path.GetFileName(p));

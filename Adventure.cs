@@ -165,7 +165,7 @@ partial class Camp {
    int recommended=SuggestedRam(dir);
    Txt(f,"ОЗУ ПК: "+PhysicalGB()+" ГБ   •   потоков: "+Environment.ProcessorCount,24,114,270,60,10,muted);
    Tap(f,"Авто: "+recommended+" ГБ",300,121,165,44,()=>size.Value=recommended);
-   Txt(f,"Интерфейс Camp",24,180,422,35,13,bright,true);
+   Txt(f,"Интерфейс Camp",24,180,246,35,12,bright,true);Tap(f,"Language / 语言",264,176,197,42,()=>LanguageMenu(f));
    var animate=Put(f,new CheckBox{Text="Анимация вкладок, персонажа и обложек",Checked=motion,ForeColor=bright},24,222,445,36);
    var factor=Put(f,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList},24,270,115,36);
    factor.Items.AddRange(new[]{"100%","110%","125%"});factor.SelectedIndex=zoom>1.2?2:zoom>1?1:0;

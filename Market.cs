@@ -99,8 +99,8 @@ partial class Camp {
  }
  void Market(){
   var p=Platform.Read(Client);string dir=Client;
-  using(var f=new Form{Text="Каталог   /   "+packs.Text,ClientSize=new Size(878,560),BackColor=ink,Font=Font}){
-   Func<int,int,string[],ComboBox> combo=(x,w,items)=>{var c=Put(f,new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList},x,21,w,36);c.Items.AddRange(items);c.SelectedIndex=0;return c;};
+  using(var f=new Form{Text=Tr("Каталог")+"   /   "+packs.Text,ClientSize=new Size(878,560),BackColor=ink,Font=Font}){
+   Func<int,int,string[],ComboBox> combo=(x,w,items)=>{var c=Put(f,new CampSelect{DropDownStyle=ComboBoxStyle.DropDownList},x,21,w,36);c.Items.AddRange(items.Select(Tr).ToArray());c.SelectedIndex=0;return c;};
    var kind=combo(22,192,new[]{"Моды","Сборки","Шейдеры","Ресурспаки","Карты ZIP","★ Избранное"});
    var game=combo(224,164,new[]{"Все версии"}.Concat(Runtimes().Select(x=>x.Game).Distinct()).ToArray());game.SelectedItem=p.Game;
    var loader=combo(397,196,new[]{"Все загрузчики","Fabric","Forge","NeoForge","Quilt"});loader.SelectedItem=p.Loader;

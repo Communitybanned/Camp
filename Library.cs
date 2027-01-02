@@ -53,7 +53,7 @@ partial class Camp {
     string version;
     version=ProfileLabel(root);
     int n=Directory.GetFiles(Path.Combine(root,"mods"),"*.jar").Length;
-    LibraryCard(index++,name,(order.SelectedIndex==4&&disk.ContainsKey(name)?Pretty(disk[name]):version)+"   •   "+n+" мод.",name==packs.Text,()=>{
+    LibraryCard(index++,name,(order.SelectedIndex==4&&disk.ContainsKey(name)?Pretty(disk[name]):version)+"   •   "+n+" "+(locale==0?"мод.":Tr("модов")),name==packs.Text,()=>{
      bool modsView=choosingMods;
      openingCard=true;
      try{if(modsView)filter.Clear();packs.SelectedItem=name;}
@@ -79,7 +79,7 @@ partial class Camp {
   long played=PlaySeconds(title);
   var time=Txt(card,!File.Exists(PlayFile(title))?"Нет данных":played<60?"Меньше минуты":played/3600+" ч "+played/60%60+" мин",16,98,138,26,9,Color.White,true);
   time.BackColor=Color.FromArgb(200,14,17,30);time.TextAlign=ContentAlignment.MiddleCenter;
-  Txt(card,title,16,130,293,33,15,Color.White,true).UseMnemonic=false;
+  Literal(Txt(card,title,16,130,293,33,15,Color.White,true),title).UseMnemonic=false;
   Txt(card,description,17,163,298,27,10,Color.FromArgb(220,230,252));
   if(active){
    var badge=Txt(card,"ВЫБРАНО",14,12,101,28,9,ink,true);

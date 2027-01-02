@@ -51,7 +51,7 @@
 
 ## Архитектура и данные
 
-Windows x64, C# WinForms, .NET Framework. Основной класс `partial class Camp` распределён по файлам в корне. Встроенный компилятор Framework вызывается из `build.cmd`, список исходников и ресурсов задан явно. Новый файл C# добавь в эту команду. Ориентируйся на синтаксис существующего кода. Интерфейс и пользовательские сообщения на русском языке.
+Windows x64, C# WinForms, .NET Framework. Основной класс `partial class Camp` распределён по файлам в корне. Встроенный компилятор Framework вызывается из `build.cmd`, список исходников и ресурсов задан явно. Новый файл C# добавь в эту команду. Ориентируйся на синтаксис существующего кода. Базовый язык интерфейса — русский. Для новых подписей добавляй строки в Languages.txt в порядке ru|en|es|pt|de|zh. Сохраняй подстановки и проверяй размеры кнопок.
 
 - Вход — `Camp.cs`, метод `Main`. Рабочий каталог устанавливается рядом с EXE. Конструктор вызывает `ReadVisuals` и `SetupUi`. При показе окна запускаются уведомления, Discord и проверка обновлений.
 - **Сборка лобби и сборка сервера могут отличаться.** Клиент берётся из `packs.Text` и `Client` в `Camp.cs`. Для вкладки сервера используй `HostPack` и `HostRoot` из `ServerChoice.cs`. Для уже запущенного процесса проверь `managedRoot` в `Host.cs`.
@@ -63,6 +63,7 @@ Windows x64, C# WinForms, .NET Framework. Основной класс `partial c
 
 | Задача | Куда смотреть |
 |---|---|
+| Языки интерфейса | Languages.cs — Tr, SelectLanguage, Literal для пользовательских имён. Словарь Languages.txt встроен в EXE, выбор хранится в .camp/language.txt. Это не перевод модов. |
 | Навигация и обновление экрана | Dashboard.cs — SetupUi, Navigate, SwitchPage, RefreshHome. Lobby.cs — шапка, обложки, гардероб |
 | Темы, окна и анимация | Theme.cs — UpdatePoster, RefreshPosters. DialogTheme.cs — Popup. Visuals.cs — Appearance, Transition, Notices. Experience.cs — масштаб и обучение. Studio.cs — фон и кэш |
 | Библиотека и профили | Library.cs — карточки. Profiles.cs — Platform.Read, Runtimes, NewProfile. Bundles.cs — импорт папки, обложки и выбор раздачи. ManifestImport.cs — манифесты и загрузки |

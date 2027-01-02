@@ -164,7 +164,7 @@ partial class Camp {
   stopHost=Tap(host,"Остановить",270,163,151,44,()=>SendLine("stop"));
   restartHost=Tap(host,"Перезапустить",430,163,167,44,()=>{restartAfter=true;SendLine("stop");});
   saveHost=Tap(host,"Сохранить мир",606,163,166,44,()=>SendLine("save-all flush"));
-  console=Put(host,new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,BackColor=rail,ForeColor=Color.FromArgb(206,221,238),BorderStyle=BorderStyle.None,Font=new Font("Consolas",9),Text="Здесь появится журнал сервера, запущенного через Camp."},2,219,770,142);
+  console=Put(host,new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,BackColor=rail,ForeColor=Color.FromArgb(206,221,238),BorderStyle=BorderStyle.None,Font=new Font("Consolas",9),Text=Tr("Здесь появится журнал сервера, запущенного через Camp.")},2,219,770,142);
   command=Put(host,new TextBox{BackColor=tile,ForeColor=Color.White,Font=new Font("Consolas",12),MaxLength=500},2,381,505,32);
   Action submit=()=>{SendLine(command.Text);command.Clear();};
   sendCommand=Tap(host,"Отправить",518,373,123,40,submit,true);
