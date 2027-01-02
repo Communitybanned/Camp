@@ -1,4 +1,4 @@
-# Camp 1.12.2 • Windows x64
+# Camp 1.13.0 • Windows x64
 
 <img src="./Camp-Discord.png" width="144" height="144" alt="CAMP — палатка и костёр">
 
